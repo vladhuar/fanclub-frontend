@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { QRCodeCanvas } from 'qrcode.react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
+import { brandName, club } from '../club'
 import { Avatar } from '../components/Avatar'
 import { Alert, FieldLabel, Spinner, inputClass } from '../components/ui'
 import { ApiError, api } from '../lib/api'
@@ -66,7 +68,7 @@ function CredentialCard({ user }: { user: SessionUser }) {
   if (state.status === 'missing' || state.status === 'inactive') {
     return (
       <div className="rounded-2xl border border-dashed border-line bg-panel p-6">
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand">Credencial digital</p>
+        <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand">{club.labels.credential}</p>
         <p className="mt-2 font-display text-2xl uppercase">
           {state.status === 'inactive' ? 'Credencial inactiva' : 'Todavía sin credencial'}
         </p>
@@ -99,44 +101,44 @@ function CredentialCard({ user }: { user: SessionUser }) {
       const ctx = canvas.getContext('2d')
       if (!ctx) return
 
-      ctx.fillStyle = '#0e0e12'
+      ctx.fillStyle = club.theme.ink
       ctx.fillRect(0, 0, canvas.width, canvas.height)
-      ctx.fillStyle = '#2f9e62'
+      ctx.fillStyle = club.theme.brand
       ctx.fillRect(0, 0, canvas.width, 14)
 
-      ctx.fillStyle = '#2f9e62'
+      ctx.fillStyle = club.theme.brand
       ctx.font = 'bold 46px sans-serif'
-      ctx.fillText('HUB3', 60, 104)
+      ctx.fillText(brandName.toUpperCase(), 60, 104)
 
-      ctx.fillStyle = '#f5f3ee'
+      ctx.fillStyle = club.theme.paper
       ctx.font = 'bold 22px sans-serif'
-      ctx.fillText('CREDENCIAL DE MIEMBRO', 60, 156)
+      ctx.fillText(club.labels.credential.toUpperCase(), 60, 156)
 
       ctx.font = 'bold 54px sans-serif'
       ctx.fillText(user.name, 60, 246)
 
-      ctx.fillStyle = '#a1a1aa'
+      ctx.fillStyle = club.theme.mute
       ctx.font = '30px sans-serif'
       ctx.fillText(`@${user.username}`, 60, 292)
 
-      ctx.fillStyle = '#2f9e62'
+      ctx.fillStyle = club.theme.brand
       ctx.font = 'bold 18px monospace'
       ctx.fillText('SERIAL', 60, 380)
 
-      ctx.fillStyle = '#f5f3ee'
+      ctx.fillStyle = club.theme.paper
       ctx.font = 'bold 30px monospace'
       ctx.fillText(state.data.serial_number, 60, 420)
 
-      ctx.fillStyle = '#f5f3ee'
+      ctx.fillStyle = club.theme.paper
       ctx.fillRect(720, 150, 220, 220)
       ctx.drawImage(qr, 735, 165, 190, 190)
 
-      ctx.fillStyle = '#71717a'
+      ctx.fillStyle = club.theme.mute
       ctx.font = '20px sans-serif'
       ctx.fillText('Verificá esta credencial escaneando el QR.', 60, 560)
 
       const link = document.createElement('a')
-      link.download = `hub3-credencial-${state.data.serial_number}.png`
+      link.download = `${club.slug}-${club.labels.credentialFile}-${state.data.serial_number}.png`
       link.href = canvas.toDataURL('image/png')
       link.click()
     } finally {
@@ -147,21 +149,22 @@ function CredentialCard({ user }: { user: SessionUser }) {
   return (
     <div className="print-credential overflow-hidden rounded-2xl border border-brand/30 bg-panel">
       <div className="flex flex-col gap-6 p-6 sm:flex-row sm:items-center">
-        <div className="mx-auto rounded-2xl bg-paper p-3 sm:mx-0">
+        <div className="mx-auto w-full max-w-[10rem] shrink-0 rounded-2xl bg-paper p-3 sm:mx-0 sm:w-[11rem] sm:max-w-none">
           <QRCodeCanvas
             ref={qrCanvasRef}
             value={verifyURL}
             size={512}
-            bgColor="#f5f3ee"
-            fgColor="#0e0e12"
+            bgColor={club.theme.paper}
+            fgColor={club.theme.ink}
             level="M"
-            title="QR de tu credencial Hub3"
-            className="h-[164px] w-[164px]"
+            title={`QR de tu credencial ${brandName}`}
+            style={{ width: '100%', height: 'auto' }}
+            className="block"
           />
         </div>
         <div className="min-w-0 flex-1">
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand">
-            Credencial digital
+            {club.labels.credential}
           </p>
           <p className="mt-2 truncate font-display text-2xl uppercase leading-tight">
             {user.name}
@@ -204,6 +207,7 @@ function CredentialCard({ user }: { user: SessionUser }) {
 /** Formulario de edición del perfil propio. */
 function EditProfileForm({ user, onClose }: { user: SessionUser; onClose: () => void }) {
   const { refreshUser } = useAuth()
+  const queryClient = useQueryClient()
   const [username, setUsername] = useState(user.username)
   const [name, setName] = useState(user.name)
   const [phone, setPhone] = useState(user.phone ?? '')
@@ -231,6 +235,8 @@ function EditProfileForm({ user, onClose }: { user: SessionUser; onClose: () => 
         avatar_url: avatarUrl.trim() || null,
       })
       await refreshUser()
+      // Nombre y avatar del autor están embebidos en cada post del feed.
+      await queryClient.invalidateQueries({ queryKey: ['posts'] })
       setSuccess(response.message || 'Perfil actualizado.')
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'No pudimos actualizar el perfil.')

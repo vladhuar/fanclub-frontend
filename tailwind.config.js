@@ -7,13 +7,16 @@ export default {
         display: ['Anton', 'Impact', 'sans-serif'],
         body: ['"DM Sans"', 'system-ui', 'sans-serif'],
       },
+      // Los colores se leen de variables CSS que `applyClubTheme` escribe al
+      // arrancar con la paleta de `src/club.ts`. Se usan canales RGB para que
+      // sigan funcionando los modificadores de opacidad (`bg-ink/90`).
       colors: {
-        ink: '#0e0e12',
-        panel: '#17171d',
-        line: '#2a2a33',
-        brand: '#2f9e62',
-        paper: '#f5f3ee',
-        mute: '#a3a3b0',
+        ink: 'rgb(var(--color-ink) / <alpha-value>)',
+        panel: 'rgb(var(--color-panel) / <alpha-value>)',
+        line: 'rgb(var(--color-line) / <alpha-value>)',
+        brand: 'rgb(var(--color-brand) / <alpha-value>)',
+        paper: 'rgb(var(--color-paper) / <alpha-value>)',
+        mute: 'rgb(var(--color-mute) / <alpha-value>)',
       },
     },
   },

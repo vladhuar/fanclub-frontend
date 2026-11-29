@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
 import { Navigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
+import { club } from '../club'
 import { Avatar } from '../components/Avatar'
 import { Alert, Spinner, inputClass } from '../components/ui'
 import { api } from '../lib/api'
@@ -101,6 +102,9 @@ export function AdminPage() {
   const [offset, setOffset] = useState(0)
   const [updatingId, setUpdatingId] = useState<string | null>(null)
   const [updatingRoleId, setUpdatingRoleId] = useState<string | null>(null)
+  const [resettingId, setResettingId] = useState<string | null>(null)
+  const [temporary, setTemporary] = useState<{ userName: string; password: string } | null>(null)
+  const [copied, setCopied] = useState(false)
   const [tab, setTab] = useState<'users' | 'credentials'>('users')
 
   // La búsqueda se envía al backend con un pequeño debounce.
@@ -192,6 +196,34 @@ export function AdminPage() {
       setError(messageOf(cause))
     } finally {
       setUpdatingRoleId(null)
+    }
+  }
+
+  // Genera una clave temporal y revoca las sesiones del usuario. La clave se
+  // muestra una sola vez: no queda guardada en ningún lado del panel.
+  const resetPassword = async (target: AdminUser) => {
+    if (resettingId) return
+    setResettingId(target.id)
+    setError(null)
+    setNotice(null)
+    try {
+      const response = await api.resetUserPassword(target.id)
+      setCopied(false)
+      setTemporary({ userName: target.name, password: response.temporary_password })
+    } catch (cause) {
+      setError(messageOf(cause))
+    } finally {
+      setResettingId(null)
+    }
+  }
+
+  const copyTemporary = async () => {
+    if (!temporary) return
+    try {
+      await navigator.clipboard.writeText(temporary.password)
+      setCopied(true)
+    } catch {
+      setCopied(false)
     }
   }
 
@@ -417,6 +449,15 @@ export function AdminPage() {
                               </select>
                             </label>
                           )}
+
+                          <button
+                            type="button"
+                            onClick={() => void resetPassword(target)}
+                            disabled={resettingId === target.id}
+                            className="rounded-md border border-line px-4 py-2 text-sm font-bold transition-colors hover:border-brand hover:text-brand disabled:opacity-60"
+                          >
+                            {resettingId === target.id ? 'Generando…' : 'Restablecer clave'}
+                          </button>
                         </>
                       ) : (
                         <span className="max-w-[10rem] text-xs leading-relaxed text-mute">
@@ -441,6 +482,52 @@ export function AdminPage() {
         )}
 
         {tab === 'credentials' && <CredentialsPanel />}
+
+        {temporary && (
+          <div
+            className="fixed inset-0 z-50 grid place-items-center bg-ink/80 p-5"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Contraseña temporal"
+            onClick={() => setTemporary(null)}
+          >
+            <div
+              className="w-full max-w-md rounded-2xl border border-brand/40 bg-panel p-6"
+              onClick={(event) => event.stopPropagation()}
+            >
+              <h2 className="font-display text-3xl uppercase">Contraseña temporal</h2>
+              <p className="mt-2 text-sm text-mute">
+                Entregá esta clave a {temporary.userName}. Se muestra una sola vez y sus sesiones
+                anteriores quedaron cerradas.
+              </p>
+
+              <p className="mt-5 break-all rounded-xl border border-line bg-ink px-4 py-3 text-center font-mono text-lg tracking-wider text-brand">
+                {temporary.password}
+              </p>
+
+              <div className="mt-5 flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  onClick={() => void copyTemporary()}
+                  className="rounded-md bg-brand px-4 py-2 font-bold text-ink transition-colors hover:bg-white"
+                >
+                  {copied ? 'Copiada' : 'Copiar'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setTemporary(null)}
+                  className="rounded-md border border-line px-4 py-2 font-bold transition-colors hover:border-brand hover:text-brand"
+                >
+                  Cerrar
+                </button>
+              </div>
+
+              <p className="mt-4 text-xs text-mute">
+                Pedile al usuario que la cambie desde su perfil al iniciar sesión.
+              </p>
+            </div>
+          </div>
+        )}
       </div>
     </section>
   )
@@ -867,8 +954,8 @@ function CredentialsPanel() {
               <QRCodeSVG
                 value={verifyURL(qr.data.token)}
                 size={200}
-                bgColor="#f5f3ee"
-                fgColor="#0e0e12"
+                bgColor={club.theme.paper}
+                fgColor={club.theme.ink}
                 level="M"
                 title={`QR de ${qr.credential.serial_number}`}
               />

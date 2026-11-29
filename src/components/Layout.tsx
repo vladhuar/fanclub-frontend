@@ -1,7 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
+import { brandName, club } from '../club'
+import { usePlayer } from '../player/PlayerContext'
 import { Avatar } from './Avatar'
+import { SupportModal } from './SupportModal'
 
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
   `transition-colors hover:text-brand ${isActive ? 'text-brand' : ''}`
@@ -9,10 +12,15 @@ const navLinkClass = ({ isActive }: { isActive: boolean }) =>
 /** Cabecera, contenido y pie comunes a todas las rutas. */
 export function Layout() {
   const { user, logout } = useAuth()
+  const { mode: playerMode } = usePlayer()
   const [menuOpen, setMenuOpen] = useState(false)
+  const [supportOpen, setSupportOpen] = useState(false)
   const location = useLocation()
   const navigate = useNavigate()
   const isAdmin = user?.role === 'admin' || user?.role === 'superadmin'
+  const year = new Date().getFullYear()
+
+  const closeSupport = useCallback(() => setSupportOpen(false), [])
 
   // Cierra el menú móvil y vuelve arriba al cambiar de ruta.
   useEffect(() => {
@@ -27,7 +35,11 @@ export function Layout() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-ink text-paper">
+    <div
+      className={`flex min-h-screen flex-col bg-ink text-paper ${
+        playerMode === 'mini' ? 'pb-24' : ''
+      }`}
+    >
       <header
         className="sticky z-50 border-b border-line bg-ink/90 backdrop-blur"
         style={{ top: 'env(safe-area-inset-top, 0px)' }}
@@ -36,15 +48,22 @@ export function Layout() {
           <Link
             to="/"
             className="flex items-center gap-2 font-display text-3xl leading-none tracking-wide"
-            aria-label="Hub3, inicio"
+            aria-label={`${brandName}, inicio`}
           >
-            <span className="grid h-9 w-9 place-items-center rounded-md bg-brand text-ink">H</span>
+            <span className="grid h-9 w-9 place-items-center overflow-hidden rounded-md bg-brand text-ink">
+              {club.logoImage ? (
+                <img src={club.logoImage} alt="" className="h-full w-full object-cover" />
+              ) : (
+                club.logoMark
+              )}
+            </span>
             <span>
-              HUB<span className="text-brand">3</span>
+              {club.name}
+              <span className="text-brand">{club.nameAccent}</span>
             </span>
           </Link>
 
-          <nav className="hidden items-center gap-8 text-sm font-medium md:flex" aria-label="Principal">
+          <nav className="hidden items-center gap-5 text-sm font-medium md:flex lg:gap-8" aria-label="Principal">
             <NavLink to="/" end className={navLinkClass}>
               Inicio
             </NavLink>
@@ -54,6 +73,13 @@ export function Layout() {
             <NavLink to="/discografia" className={navLinkClass}>
               Discografía
             </NavLink>
+            {/*<button
+              type="button"
+              onClick={() => setSupportOpen(true)}
+              className="transition-colors hover:text-brand"
+            >
+              Apoyo
+            </button>*/}
             <NavLink to="/crear" className={navLinkClass}>
               Publicar
             </NavLink>
@@ -126,6 +152,16 @@ export function Layout() {
             <NavLink to="/discografia" className="block py-3">
               Discografía
             </NavLink>
+            <button
+              type="button"
+              onClick={() => {
+                setMenuOpen(false)
+                setSupportOpen(true)
+              }}
+              className="block w-full py-3 text-left"
+            >
+              Apoyo
+            </button>
             <NavLink to="/crear" className="block py-3">
               Publicar
             </NavLink>
@@ -164,28 +200,32 @@ export function Layout() {
       <footer className="border-t border-line bg-panel">
         <div className="mx-auto flex max-w-6xl flex-col gap-6 px-5 py-10 md:flex-row md:items-center md:justify-between">
           <Link to="/" className="font-display text-3xl">
-            HUB<span className="text-brand">3</span>
+            {club.name}
+            <span className="text-brand">{club.nameAccent}</span>
           </Link>
           <div className="text-sm text-mute">
-            <p>Comunidad tech de la ciudad</p>
-            <p>hola@hub3.club</p>
+            <p>{club.tagline}</p>
+            <p>{club.email}</p>
           </div>
           <div className="flex gap-5 text-sm font-medium">
-            <a className="hover:text-brand" href="#" aria-label="Instagram">
-              Instagram
-            </a>
-            <a className="hover:text-brand" href="#" aria-label="LinkedIn">
-              LinkedIn
-            </a>
-            <a className="hover:text-brand" href="#" aria-label="X">
-              X
-            </a>
+            {club.socials.map((social) => (
+              <a
+                key={social.label}
+                className="hover:text-brand"
+                href={social.url}
+                aria-label={social.label}
+              >
+                {social.label}
+              </a>
+            ))}
           </div>
         </div>
         <p className="border-t border-line px-5 py-4 text-center text-xs text-mute">
-          © 2026 Hub3. Construimos comunidad y relato, un logro a la vez.
+          © {year} {brandName}. {club.description}
         </p>
       </footer>
+
+      <SupportModal open={supportOpen} onClose={closeSupport} />
     </div>
   )
 }

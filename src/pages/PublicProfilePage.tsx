@@ -113,7 +113,7 @@ export function PublicProfilePage() {
         </header>
 
         <div className="mt-10">
-          <PostFeed heading="Publicaciones" authorId={profile.id} />
+          <PostFeed heading="Publicaciones" authorId={profile.id} variant="profile" />
         </div>
       </div>
     </section>

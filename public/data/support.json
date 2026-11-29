@@ -1,0 +1,34 @@
+{
+  "title": "Apoyo al proyecto",
+  "intro": "Este club se sostiene con el aporte de su comunidad. Si querés ayudar a cubrir hosting, dominio, eventos y materiales, acá están las formas de hacerlo.",
+  "updated_at": "2026-11-26",
+  "blocks": [
+    {
+      "title": "¿Para qué se usa?",
+      "body": "Los aportes se destinan a mantener el sitio en línea, organizar encuentros y producir materiales para la comunidad."
+    },
+    {
+      "title": "Otras formas de ayudar",
+      "body": "Compartir el proyecto, participar en el feed o sumar a alguien que pueda aportar también cuenta."
+    }
+  ],
+  "qrs": [
+    {
+      "label": "Aporte por link",
+      "description": "Escaneá el QR o abrí el enlace desde tu teléfono.",
+      "value": "https://ejemplo.com/apoyar"
+    }
+  ],
+  "links": [
+    {
+      "label": "Contacto",
+      "url": "mailto:hola@hub3.club",
+      "description": "Escribinos para coordinar un aporte o proponer una colaboración."
+    },
+    {
+      "label": "GitHub",
+      "url": "https://github.com/tu-usuario/tu-proyecto",
+      "description": "Código y avances del proyecto."
+    }
+  ]
+}

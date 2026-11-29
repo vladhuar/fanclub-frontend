@@ -7,6 +7,7 @@ import {
   useState,
   type ReactNode,
 } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { api, clearTokens, getTokens, subscribeSession } from '../lib/api'
 import type { PendingRegistrationResponse, RegisterPayload, SessionUser } from '../types'
 
@@ -26,6 +27,7 @@ const AuthContext = createContext<AuthContextValue | null>(null)
 
 /** Proveedor de sesión: restaura tokens, renueva ante 401 y cierra sesión. */
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const queryClient = useQueryClient()
   const [user, setUser] = useState<SessionUser | null>(null)
   const [ready, setReady] = useState(false)
 
@@ -59,19 +61,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  const login = useCallback(async (identifier: string, password: string) => {
-    const auth = await api.login(identifier, password)
-    setUser(auth.user)
-    // /auth/login devuelve UserPublic; /users/me completa email y estado.
-    void api.me().then(setUser).catch(() => undefined)
-    return auth.user
-  }, [])
+  const login = useCallback(
+    async (identifier: string, password: string) => {
+      const auth = await api.login(identifier, password)
+      // El feed anónimo cacheado tiene liked_by_me=false; al entrar con sesión
+      // hay que pedirlo de nuevo.
+      queryClient.removeQueries({ queryKey: ['posts'] })
+      setUser(auth.user)
+      // /auth/login devuelve UserPublic; /users/me completa email y estado.
+      void api.me().then(setUser).catch(() => undefined)
+      return auth.user
+    },
+    [queryClient],
+  )
 
   const register = useCallback((payload: RegisterPayload) => api.register(payload), [])
 
   const logout = useCallback(async () => {
     const refreshToken = getTokens()?.refresh_token
     clearTokens()
+    // Sin sesión los likes del miembro no deben sobrevivir en el cache.
+    queryClient.removeQueries({ queryKey: ['posts'] })
     setUser(null)
     if (refreshToken) {
       try {
@@ -80,7 +90,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // El token local ya se borró; un fallo remoto no debe bloquear la salida.
       }
     }
-  }, [])
+  }, [queryClient])
 
   const refreshUser = useCallback(async () => {
     if (!getTokens()) {

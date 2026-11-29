@@ -29,7 +29,7 @@ export function FeedPage() {
         </div>
 
         <div className="mt-10">
-          <PostFeed />
+          <PostFeed variant="feed" />
         </div>
       </div>
     </section>

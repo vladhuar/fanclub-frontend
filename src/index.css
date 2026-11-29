@@ -2,8 +2,18 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Ajustes base tomados de la plantilla Hub3. */
+/* Paleta por defecto. `applyClubTheme` la reemplaza en runtime con los valores
+   de `src/club.ts`; estos canales solo evitan un parpadeo antes de hidratar. */
 :root {
+  --color-ink: 14 14 18;
+  --color-panel: 23 23 29;
+  --color-line: 42 42 51;
+  --color-brand: 47 158 98;
+  --color-paper: 245 243 238;
+  --color-mute: 163 163 176;
+  --color-brand-bright: 91 177 129;
+  --color-brand-deep: 33 98 64;
+
   color-scheme: dark;
   box-sizing: border-box;
   padding-top: env(safe-area-inset-top, 0px);
@@ -16,8 +26,8 @@ html {
 }
 
 body {
-  background: #0e0e12;
-  color: #f5f3ee;
+  background: rgb(var(--color-ink));
+  color: rgb(var(--color-paper));
   font-family: 'DM Sans', system-ui, sans-serif;
 }
 
@@ -26,16 +36,24 @@ body::before {
   position: fixed;
   inset: 0 0 auto;
   height: env(safe-area-inset-top, 0px);
-  background: #0e0e12;
+  background: rgb(var(--color-ink));
   z-index: 60;
 }
 
 /* Textura de puntos del hero y secciones destacadas. */
 .grunge {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1.5px),
-    radial-gradient(rgba(47, 158, 98, 0.06) 1px, transparent 1.5px);
+  background-image: radial-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1.5px),
+    radial-gradient(rgb(var(--color-brand) / 0.06) 1px, transparent 1.5px);
   background-size: 14px 14px, 23px 23px;
   background-position: 0 0, 7px 9px;
+}
+
+/* La barra global oculta el video: el iframe de YouTube queda invisible, pero
+   sigue sonando. La API reemplaza el nodo contenedor por su propio iframe, así
+   que la regla tiene que apuntar al iframe y no al div de montaje. */
+.player-video-hidden iframe {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .stamp {
@@ -58,11 +76,16 @@ body::before {
   position: absolute;
   inset: -22%;
   background:
-    radial-gradient(38% 46% at 20% 32%, rgba(47, 158, 98, 0.68), transparent 70%),
-    radial-gradient(30% 40% at 74% 16%, rgba(58, 194, 121, 0.48), transparent 72%),
-    radial-gradient(52% 58% at 68% 80%, rgba(18, 100, 58, 0.78), transparent 74%),
-    linear-gradient(145deg, #0b0b0f 0%, #10231a 46%, #0e0e12 100%);
-  filter: blur(3px) saturate(1.15);
+    radial-gradient(38% 46% at 20% 32%, rgb(var(--color-brand) / 0.68), transparent 70%),
+    radial-gradient(30% 40% at 74% 16%, rgb(var(--color-brand-bright) / 0.48), transparent 72%),
+    radial-gradient(52% 58% at 68% 80%, rgb(var(--color-brand-deep) / 0.78), transparent 74%),
+    linear-gradient(
+      145deg,
+      rgb(var(--color-ink)) 0%,
+      rgb(var(--color-brand-deep) / 0.55) 46%,
+      rgb(var(--color-ink)) 100%
+    );
+  filter: saturate(1.15);
   animation: aurora-drift 20s ease-in-out infinite alternate;
 }
 
@@ -79,9 +102,9 @@ body::before {
   background: conic-gradient(
     from 0deg,
     transparent 0deg,
-    rgba(47, 158, 98, 0.32) 70deg,
+    rgb(var(--color-brand) / 0.32) 70deg,
     transparent 150deg,
-    rgba(58, 194, 121, 0.18) 250deg,
+    rgb(var(--color-brand-bright) / 0.18) 250deg,
     transparent 340deg
   );
   animation: spin-slow 30s linear infinite;
@@ -95,11 +118,41 @@ body::before {
   background: linear-gradient(
     105deg,
     transparent 28%,
-    rgba(58, 194, 121, 0.16) 45%,
+    rgb(var(--color-brand-bright) / 0.16) 45%,
     rgba(255, 255, 255, 0.05) 50%,
     transparent 68%
   );
   animation: sheen 11s ease-in-out infinite;
+}
+
+/* Con media de fondo, las animaciones decorativas compiten por GPU y hacen que
+   la reproducción del video se entrecorte. Se retiran o se congelan. */
+.hero-has-media .hero-ring,
+.hero-has-media .hero-sheen {
+  display: none;
+}
+
+.hero-has-media .hero-aurora,
+.hero-has-media .hero-card {
+  animation: none;
+}
+
+/* Fondo de YouTube: el iframe cubre el hero con el recorte "cover" calculado
+   a partir del aspect real del video. Las unidades de contenedor permiten
+   recortar sin deformar también en móvil. */
+.hero-media {
+  container-type: size;
+}
+
+.hero-media iframe {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100cqw, calc(100cqh * var(--hero-media-aspect, 1.7778)));
+  height: max(100cqh, calc(100cqw / var(--hero-media-aspect, 1.7778)));
+  border: 0;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
 }
 
 @keyframes sheen {
@@ -151,7 +204,7 @@ body::before {
 }
 
 :focus-visible {
-  outline: 3px solid #2f9e62;
+  outline: 3px solid rgb(var(--color-brand));
   outline-offset: 3px;
 }
 
@@ -160,7 +213,7 @@ body::before {
   width: 8px;
 }
 .thin-scroll::-webkit-scrollbar-thumb {
-  background: #2a2a33;
+  background: rgb(var(--color-line));
   border-radius: 999px;
 }
 
@@ -183,11 +236,11 @@ body::before {
     width: 100%;
     border: 0 !important;
     background: #ffffff !important;
-    color: #0e0e12 !important;
+    color: rgb(var(--color-ink)) !important;
   }
   .print-credential .text-mute,
   .print-credential .text-brand {
-    color: #2f9e62 !important;
+    color: rgb(var(--color-brand)) !important;
   }
   .no-print {
     display: none !important;

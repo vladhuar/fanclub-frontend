@@ -8,7 +8,7 @@ Consume la API en Go del repositorio [`vladhuar/Fanclub`](https://github.com/vla
 
 - Vite 5 + React 18 + TypeScript
 - React Router 6
-- Tailwind CSS 3 con tokens propios (`ink`, `panel`, `line`, `brand`, `paper`, `mute`)
+- Tailwind CSS 3 con tokens propios (`ink`, `panel`, `line`, `brand`, `paper`, `mute`) leídos de variables CSS
 - `qrcode.react` para generar el QR de la credencial en el navegador
 
 ## Requisitos
@@ -39,11 +39,34 @@ Solo se exponen las variables con prefijo `VITE_`. Se leen en `src/config.ts`.
 | Variable | Obligatoria | Descripción |
 |---|---|---|
 | `VITE_API_URL` | Sí | URL pública del backend, sin barra final |
-| `VITE_HERO_MEDIA_URL` | No | Ruta del GIF/imagen o mini-video del hero |
-| `VITE_HERO_MEDIA_TYPE` | No | `image` o `video`; si se omite se detecta por extensión |
-| `VITE_HERO_POSTER_URL` | No | Imagen de portada mientras carga el video |
+| `VITE_HERO_MEDIA_URL` | No | URL de YouTube, video propio o imagen del hero |
+| `VITE_HERO_MEDIA_TYPE` | No | `youtube`, `video` o `image`; si se omite se detecta por la URL |
+| `VITE_HERO_VIDEO_START` | No | Segundo donde arranca el fragmento (0 = inicio) |
+| `VITE_HERO_VIDEO_END` | No | Segundo donde termina el fragmento (0 = video completo) |
+| `VITE_HERO_POSTER_URL` | No | Imagen de portada mientras carga el video o si falla |
+| `VITE_HERO_VIDEO_ASPECT` | No | Relación de aspecto del video (`4/3`, `16/9`, `1.333`); por defecto 16/9 |
 
 Sin `VITE_API_URL` la constante `API_URL` queda vacía y las peticiones apuntan al mismo origen que sirve la app.
+
+## Personalización por club
+
+Cada despliegue atiende a un solo club y comparte el mismo código. La identidad
+visual y los textos estáticos se editan en `src/club.ts`:
+
+| Campo | Contenido |
+|---|---|
+| `name`, `nameAccent`, `logoMark`, `slug` | Marca visible y prefijo de archivos descargados |
+| `theme` | Paleta hex: `ink`, `panel`, `line`, `brand`, `paper`, `mute` |
+| `hero` | Badge, título, subtítulo, llamadas a la acción, viñetas y credencial de muestra |
+| `home` | Lema del marquee, encabezado del feed, sección de membresía y tarjetas |
+| `labels` | Etiqueta de la credencial y nombre del archivo PNG |
+| `tagline`, `description`, `email`, `socials` | Pie de página y contacto |
+
+`src/theme.ts` convierte esos colores en variables CSS al arrancar y actualiza
+`<title>` y `theme-color`. Tailwind mapea `ink`, `panel`, `line`, `brand`,
+`paper` y `mute` a esas variables, así que cambiar la paleta repinta toda la
+aplicación sin tocar componentes. La discografía sigue siendo independiente:
+se edita `public/data/discography.json`.
 
 ## Rutas
 
@@ -65,29 +88,169 @@ El acceso se resuelve con `ProtectedRoute`; el rol se valida contra el backend, 
 
 ## Hero animado
 
-El hero acepta un GIF/imagen o un mini-video liviano. Los archivos van en `public/hero/` y se configuran en `.env`:
+El hero acepta tres tipos de media, configurados en `.env`. Si no hay media o falla la carga, se muestra la animación CSS de respaldo.
+
+### Club de artista: YouTube
+
+Para contenido de artistas usá la **IFrame Player API oficial** de YouTube. No descargues ni rehostees el video: la reproducción ocurre en el reproductor de YouTube, silenciada, sin controles y en loop.
 
 ```bash
-# Mini-video (recomendado: WebM/MP4 de 3-6 MB, sin audio)
-VITE_HERO_MEDIA_URL=/hero/hero.webm
-VITE_HERO_MEDIA_TYPE=video
-VITE_HERO_POSTER_URL=/hero/hero-poster.jpg
-
-# O un GIF/imagen (hasta ~5 MB para no demorar la primera carga)
-VITE_HERO_MEDIA_URL=/hero/hero.gif
-VITE_HERO_MEDIA_TYPE=image
+VITE_HERO_MEDIA_TYPE=youtube
+VITE_HERO_MEDIA_URL=https://www.youtube.com/watch?v=Lsx-dckDa3c
+VITE_HERO_VIDEO_START=30
+VITE_HERO_VIDEO_END=90
+VITE_HERO_POSTER_URL=https://i.ytimg.com/vi/Lsx-dckDa3c/maxresdefault.jpg
+VITE_HERO_VIDEO_ASPECT=16/9
 ```
 
-El video se reproduce en loop, silenciado y con `playsInline`. Con `prefers-reduced-motion` no arranca automáticamente y el parallax se desactiva. Si no hay archivo o falla la carga, se muestra la animación CSS de respaldo.
+- Se aceptan `watch?v=`, `youtu.be/`, `embed/`, `shorts/` y `youtube-nocookie.com`.
+- Si `VITE_HERO_VIDEO_END` es `0` o menor que `START`, se reproduce el video completo.
+- El loop del fragmento se controla con JavaScript (`seekTo` + `getCurrentTime`), porque los parámetros `start`/`end`/`loop` de la URL no son exactos.
+- Si el video no permite inserción (`101`/`150`), queda el poster y la aurora CSS.
+- Una URL de YouTube se detecta automáticamente aunque `VITE_HERO_MEDIA_TYPE` diga `video`.
+- `VITE_HERO_VIDEO_ASPECT` recorta el video en "cover" para que llene todo el hero sin barras negras; ajustalo a la relación real del video (por ejemplo, `4/3` o `1.4556`).
+
+### Club sin contenido de artista: video propio
+
+Los archivos van en `public/hero/` y se usan con ruta absoluta.
+
+```bash
+VITE_HERO_MEDIA_TYPE=video
+VITE_HERO_MEDIA_URL=/hero/hero.webm
+VITE_HERO_VIDEO_START=0
+VITE_HERO_VIDEO_END=0
+VITE_HERO_POSTER_URL=/hero/hero-poster.jpg
+```
+
+Se reproduce en loop, silenciado y con `playsInline`. Si definís `START` y `END`, el componente loopea solo ese fragmento; si `END` es `0`, reproduce el video completo.
+
+### Imagen
+
+```bash
+VITE_HERO_MEDIA_TYPE=image
+VITE_HERO_MEDIA_URL=/hero/hero.gif
+```
+
+Con `prefers-reduced-motion` no arranca ningún video: se muestra el poster o la imagen fija, y el parallax se desactiva.
+
+## Apoyo al proyecto
+
+La cabecera incluye **Apoyo**, que abre un modal sin cambiar de ruta. El contenido es estático y se edita en `public/data/support.json`; las imágenes opcionales van en `public/support/`. No requiere cambios en el backend ni volver a compilar.
+
+```json
+{
+  "title": "Apoyo al proyecto",
+  "intro": "Texto de presentación.",
+  "blocks": [{ "title": "¿Para qué se usa?", "body": "Detalle del destino de los aportes." }],
+  "qrs": [{ "label": "Aporte por link", "description": "Escaneá el QR.", "value": "https://ejemplo.com/apoyar" }],
+  "links": [{ "label": "Contacto", "url": "mailto:hola@ejemplo.com", "description": "Escribinos." }]
+}
+```
+
+- `qrs[].value` genera el QR en el navegador con `qrcode.react`, sin descargar imágenes.
+- `qrs[].image` muestra una imagen propia (por ejemplo, el QR de un banco). Si hay `value`, tiene prioridad.
+- Los links externos abren en otra pestaña; los `mailto:` se abren en el cliente de correo.
+- Si el JSON falta o es inválido, el modal muestra el error y un botón **Reintentar**.
 
 ## Discografía
 
-El contenido es estático: se edita `public/data/discography.json` y la página lo carga con `fetch` al entrar a `/discografia`. No requiere cambios en el backend.
+El contenido es estático: se edita `public/data/discography.json` y la página lo carga con `fetch` al entrar a `/discografia`. No requiere cambios en el backend ni volver a compilar: al recargar se sirve el JSON actualizado.
+
+La página agrupa los lanzamientos en dos pestañas de sección, **Discografía** y **Singles**, y muestra una tira de pestañas con la portada de cada álbum. Al elegir una pestaña, la tarjeta cambia y el color de acento del lanzamiento tiñe la pestaña, el borde, el badge y la portada. La pestaña activa se refleja en la URL (`/discografia?album=<id>`), así se puede compartir.
+
+Para agregar un álbum o playlist solo hace falta su URL pública de YouTube:
+
+```json
+{
+  "releases": [
+    { "youtubePlaylistUrl": "https://www.youtube.com/playlist?list=PLxxxxxxxxxxxxxxxx" }
+  ]
+}
+```
+
+El único campo obligatorio es `youtubePlaylistUrl` (también se acepta un ID suelto o el antiguo `youtubePlaylistId`). Todo lo demás es opcional y la página aplica valores por defecto:
+
+| Campo | Si se omite |
+|---|---|
+| `title` | Se muestra `Playlist N` |
+| `type` | `Playlist` |
+| `section` | Se deduce del `type`: `Single` va a Singles y el resto a Discografía |
+| `accent` | Color rotativo de la paleta del club |
+| `cover` | Miniatura de YouTube del primer tema con ID; si no hay, degradado con iniciales |
+| `year` | Se oculta el año |
+| `description` | Se oculta el párrafo |
+| `tracks` | Se oculta la lista de canciones |
+| `updated_at` | Se oculta la línea de última actualización |
+
+Si quieres la tarjeta completa, añade los campos que necesites. El reproductor usa una fachada: el reproductor de YouTube solo se carga al pulsar **Reproducir playlist**, y solo funciona con playlists públicas o no listadas que permitan la inserción.
+
+### Pestañas y secciones
+
+```json
+{
+  "id": "nuevo-album",
+  "title": "Nuevo álbum",
+  "section": "discografia",
+  "type": "Álbum",
+  "year": 2026,
+  "accent": "#3ac279",
+  "cover": "/data/covers/nuevo-album.jpg",
+  "youtubePlaylistUrl": "https://www.youtube.com/playlist?list=PLxxxxxxxxxxxxxxxx",
+  "tracks": []
+}
+```
+
+- `section` acepta `discografia` o `singles` (también `single`). Si se omite, un `type` que contenga “Single” va a Singles y el resto a Discografía.
+- `accent` es el color de la pestaña activa y de la tarjeta; si falta, rota la paleta del club.
+- `cover` es opcional. Si falta, se usa la miniatura de YouTube del primer tema con `youtubeVideoId`/`youtubeUrl`; si no hay, se dibuja un degradado con las iniciales.
+- Las pestañas se navegan con clic, flechas izquierda/derecha, Home y End. La tarjeta conserva el reproductor y la lista de temas sin cambios.
+
+### Playlist clicable y reproducción continua
+
+Cuando un release tiene `youtubePlaylistUrl` y `tracks`, la tarjeta muestra el reproductor a la izquierda (50 % en desktop) y la lista a la derecha. Cada fila de tema funciona así:
+
+- **Pulsa el título (o el espacio hasta el botón)** para reproducir ese tema dentro del sitio.
+- El botón **▶ / ❚❚** inicia, pausa o reanuda; es el único lugar donde se pausa.
+- Si defines `youtubeUrl` o `youtubeVideoId`, aparece un enlace **↗** al final de la fila para abrirlo en YouTube.
+
+```json
+{
+  "title": "Nuevo álbum",
+  "youtubePlaylistUrl": "https://www.youtube.com/playlist?list=PLxxxxxxxxxxxxxxxx",
+  "tracks": [
+    {
+      "title": "Canción 1",
+      "duration": "3:20",
+      "youtubeUrl": "https://www.youtube.com/watch?v=VIDEO1&list=PLxxxxxxxxxxxxxxxx&index=1"
+    },
+    { "title": "Canción 2", "duration": "4:01", "youtubeVideoId": "VIDEO2", "featured": true },
+    { "title": "Canción 3" }
+  ]
+}
+```
+
+- `youtubeUrl` acepta la URL completa que copias de YouTube; también se acepta un ID suelto en `youtubeVideoId`.
+- Si un tema no tiene ID, no aparece el enlace **↗** y la reproducción usa la posición (`index=N`) dentro de la playlist. Para que los links y la reproducción sean exactos, añade el ID a todos los temas.
+- `duration` y `featured` son opcionales.
+- Para repetir con otro álbum, agrega otro objeto al array `releases`. No hay que tocar código.
+
+El reproductor es **global**: al cambiar de ruta (Inicio, Feed, etc.) se convierte en una **card flotante en la esquina inferior derecha** y el audio sigue. Al volver a `/discografia` se acopla de nuevo a la tarjeta que está sonando. Solo suena una pista a la vez y la reproducción se corta si se recarga la página o se cierra la pestaña.
+
+### Card flotante
+
+Fuera de `/discografia` el reproductor se reduce a una card pequeña con la portada (miniatura del video), el título del tema, `Tema X de N` y solo tres botones: **anterior**, **reproducir/pausar** y **siguiente**. No hay temporal, volumen, aleatorio ni repetir.
+
+- **Video desplegable**: por defecto solo suena el audio y la portada va encima del reproductor. Al pulsar la portada (la flecha ▲ indica que se puede desplegar), el video se abre como **dropup** justo encima de la card, con el mismo ancho que la card y los controles de YouTube. La flecha ▼ del panel lo vuelve a cerrar sin cortar el audio.
+- En `/discografia` el video se ve dentro de la tarjeta, como siempre.
+- Si el tema no permite inserción, la card muestra el error en lugar del título.
+
+YouTube exige que su reproductor sea visible mientras suena el audio; ocultar el video es una decisión de diseño del sitio, no una función oficial de la API.
 
 ## Panel de administración
 
 - `/admin` lista usuarios y credenciales con **paginación y búsqueda server-side**: cada cambio de texto o de filtro consulta `GET /users` o `GET /credentials` con `q`, `status`, `limit` y `offset`.
 - Los usuarios muestran tarjetas con totales globales (`counts`) provistos por el backend; aprobar, desactivar o cambiar un rol recarga la página actual y los totales.
+- **Restablecer clave** genera una contraseña temporal de 12 caracteres, la muestra una sola vez y revoca las sesiones del usuario. Respeta la jerarquía: un admin solo gestiona `member`/`staff` y no puede restablecer su propia cuenta.
 - Al emitir una credencial, los candidatos se piden a `GET /users?status=active&credential=none`, así que el formulario no depende de descargar todos los usuarios.
 - Cada credencial ya trae `user_name`, `user_username` y `user_avatar_url`; el panel no necesita cruzar listas en el navegador.
 
@@ -107,20 +270,21 @@ El contenido es estático: se edita `public/data/discography.json` y la página 
 
 ## Despliegue
 
-1. Configurar `VITE_API_URL` con el dominio del backend en el panel del hosting (Vercel, Netlify, Cloudflare Pages, etc.).
-2. Publicar el resultado de `npm run build` (`dist/`).
-3. Habilitar **SPA fallback** (redirigir rutas desconocidas a `index.html`) para que `/feed`, `/discografia`, `/verificar/:token`, `/u/:username`, `/publicaciones/:id/editar`, `/admin` y `/perfil` funcionen al recargar.
-4. Agregar el dominio del frontend a `CORS_ALLOWED_ORIGINS` y a `QR_BASE_URL` en el backend, y a la política CORS del bucket R2 (`PUT` y `Content-Type`) para que funcionen las subidas firmadas.
+1. Configurar `VITE_API_URL` con el dominio del backend en el panel del hosting (Vercel, Netlify, Cloudflare Pages, etc.). En Cloudflare Pages va en **Environment variables** de Production y Preview; Vite la incrusta en el build, así que cambiarla requiere redeploy.
+2. Publicar el resultado de `npm run build` (`dist/`). El repo incluye `.nvmrc` con Node 22.
+3. El SPA fallback ya viene en `public/_redirects` (`/* /index.html 200`): así `/feed`, `/discografia`, `/verificar/:token`, `/u/:username`, `/publicaciones/:id/editar`, `/admin` y `/perfil` funcionan al recargar o entrar directo.
+4. `public/_headers` cachea los assets con hash y fuerza la revalidación de `/data/*.json`.
+5. Agregar el dominio del frontend a `CORS_ALLOWED_ORIGINS` y a `QR_BASE_URL` en el backend, y a la política CORS del bucket R2 (`PUT` y `Content-Type`) para que funcionen las subidas firmadas.
 
 ## Estructura
 
 ```
 src/
 ├── auth/         # Contexto de sesión y refresh automático
-├── components/   # Layout, hero, tarjetas, comentarios y UI compartida
-├── lib/          # Cliente HTTP, formato y países
+├── components/   # Layout, hero, tarjetas, discografía, comentarios y UI compartida
+├── lib/          # Cliente HTTP, discografía, formato y países
 └── pages/        # Inicio, feed, discografía, verificación, login, registro, crear, perfil y admin
 public/
-├── data/         # JSON estático de la discografía
+├── data/         # JSON estático de la discografía y del modal Apoyo
 └── hero/         # Media opcional del hero
 ```

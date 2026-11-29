@@ -1,8 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { ApiError, api } from '../lib/api'
 import { formatPostDate, pluralize } from '../lib/format'
+import { removePostFromCache, updatePostInCache } from '../lib/postsQuery'
 import type { Post, PostMedia } from '../types'
 import { Avatar } from './Avatar'
 import { CommentSection } from './CommentSection'
@@ -110,6 +112,7 @@ export function PostCard({
   onDeleted?: (id: number) => void
 }) {
   const { user } = useAuth()
+  const queryClient = useQueryClient()
   const navigate = useNavigate()
   const location = useLocation()
 
@@ -117,11 +120,24 @@ export function PostCard({
   const [likesCount, setLikesCount] = useState(post.likes_count)
   const [commentsCount, setCommentsCount] = useState(post.comments_count ?? 0)
   const [busy, setBusy] = useState(false)
+  const busyRef = useRef(false)
   const [commentsOpen, setCommentsOpen] = useState(false)
   const [lightbox, setLightbox] = useState<string | null>(null)
   const [menuOpen, setMenuOpen] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [actionError, setActionError] = useState<string | null>(null)
+
+  // Mantiene el estado sincronizado cuando el feed se recarga (login, logout,
+  // cambio de orden). No pisa el like optimista mientras hay una petición.
+  useEffect(() => {
+    busyRef.current = busy
+  }, [busy])
+
+  useEffect(() => {
+    if (busyRef.current) return
+    setLiked(post.liked_by_me)
+    setLikesCount(post.likes_count)
+  }, [post.id, post.liked_by_me, post.likes_count])
 
   const isAuthor = user?.id === post.author.id
   const canEdit = isAuthor
@@ -136,6 +152,9 @@ export function PostCard({
     setActionError(null)
     try {
       await api.deletePost(post.id)
+      // Quitarla de todas las superficies cacheadas evita que reaparezca al
+      // volver a Inicio, /feed o un perfil.
+      removePostFromCache(queryClient, post.id)
       onDeleted?.(post.id)
     } catch (cause) {
       setActionError(
@@ -144,6 +163,17 @@ export function PostCard({
     } finally {
       setDeleting(false)
     }
+  }
+
+  // Refleja el like en la tarjeta y en el cache compartido del feed.
+  const applyLike = (nextLiked: boolean, nextCount: number) => {
+    setLiked(nextLiked)
+    setLikesCount(nextCount)
+    updatePostInCache(queryClient, post.id, (item) => ({
+      ...item,
+      liked_by_me: nextLiked,
+      likes_count: nextCount,
+    }))
   }
 
   const handleLike = async () => {
@@ -158,26 +188,23 @@ export function PostCard({
     const nextLiked = !liked
 
     setBusy(true)
-    setLiked(nextLiked)
-    setLikesCount((count) => Math.max(0, count + (nextLiked ? 1 : -1)))
+    applyLike(nextLiked, Math.max(0, likesCount + (nextLiked ? 1 : -1)))
 
     try {
       const result = nextLiked ? await api.likePost(post.id) : await api.unlikePost(post.id)
-      setLiked(result.liked)
-      setLikesCount(result.likes_count)
+      applyLike(result.liked, result.likes_count)
     } catch (error) {
       // 409 = el like ya existía; 404 = ya no existía. Sincronizamos el contador.
       if (error instanceof ApiError && (error.status === 409 || error.status === 404)) {
-        setLiked(error.status === 409)
+        const finalLiked = error.status === 409
         try {
           const list = await api.listPostLikers(post.id)
-          setLikesCount(list.likes_count)
+          applyLike(finalLiked, list.likes_count)
         } catch {
-          setLikesCount(previousCount)
+          applyLike(finalLiked, previousCount)
         }
       } else {
-        setLiked(previousLiked)
-        setLikesCount(previousCount)
+        applyLike(previousLiked, previousCount)
       }
     } finally {
       setBusy(false)
@@ -330,9 +357,15 @@ export function PostCard({
         <div id={`comments-${post.id}`} className="mt-5 border-t border-line pt-5">
           <CommentSection
             postId={post.id}
-            onCountChange={(delta) =>
+            onCountChange={(delta) => {
               setCommentsCount((current) => Math.max(0, current + delta))
-            }
+              // El contador vive en la tarjeta y en el cache del feed: al
+              // volver de otra ruta tiene que seguir actualizado.
+              updatePostInCache(queryClient, post.id, (item) => ({
+                ...item,
+                comments_count: Math.max(0, (item.comments_count ?? 0) + delta),
+              }))
+            }}
           />
         </div>
       )}

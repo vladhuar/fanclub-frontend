@@ -176,6 +176,13 @@ export interface UserUpdateResponse {
   user: AdminUser
 }
 
+/** Respuesta de POST /users/{id}/password-reset (solo admin). */
+export interface ResetPasswordResponse {
+  message: string
+  /** Clave temporal en claro. Se muestra una vez al operador. */
+  temporary_password: string
+}
+
 /** Respuesta de /credentials/me/qr y /credentials/{id}/qr. */
 export interface QRTokenResponse {
   serial_number: string

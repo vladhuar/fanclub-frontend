@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { Avatar } from '../components/Avatar'
@@ -21,6 +22,7 @@ interface SelectedImage {
 /** Crea un post subiendo imágenes con URL firmada y aceptando video por URL. */
 export function CreatePostPage() {
   const { user } = useAuth()
+  const queryClient = useQueryClient()
   const navigate = useNavigate()
 
   const [title, setTitle] = useState('')
@@ -151,6 +153,8 @@ export function CreatePostPage() {
       }
 
       await api.createPost({ title: cleanTitle, content: cleanContent, media })
+      // El inicio cachea 10 min: invalidar garantiza que el post nuevo aparezca.
+      await queryClient.invalidateQueries({ queryKey: ['posts'] })
       navigate('/', { replace: true })
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'No pudimos crear la publicación.')

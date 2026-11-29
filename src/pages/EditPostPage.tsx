@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { Alert, FieldLabel, Spinner, inputClass } from '../components/ui'
@@ -10,6 +11,7 @@ import type { MediaInput, Post } from '../types'
 export function EditPostPage() {
   const { id } = useParams<{ id: string }>()
   const { user } = useAuth()
+  const queryClient = useQueryClient()
   const navigate = useNavigate()
 
   const postID = Number(id)
@@ -125,6 +127,8 @@ export function EditPostPage() {
         // Enviar la lista (incluso vacía) reemplaza la media actual.
         media,
       })
+      // Refresca el feed (Inicio cachea 10 min) tras editar.
+      await queryClient.invalidateQueries({ queryKey: ['posts'] })
       navigate(`/u/${post.author.username}`, { replace: true })
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'No pudimos guardar los cambios.')

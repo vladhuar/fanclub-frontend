@@ -1,14 +1,13 @@
 {
   "title": "Discografía",
   "intro": "Lanzamientos, sesiones y colaboraciones del club. Este archivo es estático: la página lo pide por fetch al entrar y no consulta al backend.",
-  "updated_at": "2026-11-01",
+  "updated_at": "2026-11-24",
   "releases": [
     {
       "id": "sesiones-vol-1",
       "title": "Sesiones, Vol. 1",
-      "year": 2026,
-      "type": "EP",
-      "accent": "#2f9e62",
+      "section": "discografia",
+      "youtubePlaylistUrl": "https://www.youtube.com/playlist?list=PLZlZFx4Ru12AAfiLXT8wpHM4dLkNoeKNR",
       "description": "Cuatro temas grabados en vivo durante el primer encuentro del club.",
       "tracks": [
         { "title": "Punto de partida", "duration": "3:42", "featured": true },
@@ -20,6 +19,7 @@
     {
       "id": "primer-logro",
       "title": "Primer logro",
+      "section": "singles",
       "year": 2025,
       "type": "Single",
       "accent": "#3ac279",
@@ -32,6 +32,7 @@
     {
       "id": "archivo-2024",
       "title": "Archivo 2024",
+      "section": "discografia",
       "year": 2024,
       "type": "Recopilatorio",
       "accent": "#12643a",

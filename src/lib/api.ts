@@ -20,6 +20,7 @@ import type {
   PresignResponse,
   QRTokenResponse,
   RegisterPayload,
+  ResetPasswordResponse,
   SessionUser,
   UpdateCommentResponse,
   UpdatePostPayload,
@@ -184,6 +185,10 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
     method,
     headers,
     body: body === undefined ? undefined : JSON.stringify(body),
+    // El feed anónimo se cachea como `public` sin `Vary: Authorization`.
+    // Sin esto, el navegador puede reutilizar esa copia (con liked_by_me=false)
+    // para una petición autenticada a la misma URL.
+    cache: auth ? 'no-store' : 'default',
   }).catch(() => {
     throw new ApiError(
       0,
@@ -372,6 +377,14 @@ export const api = {
     return request<UserUpdateResponse>(`/users/${id}/role`, {
       method: 'PATCH',
       body: { role },
+      auth: true,
+    })
+  },
+
+  /** Genera una contraseña temporal y revoca las sesiones del usuario. */
+  resetUserPassword(id: string): Promise<ResetPasswordResponse> {
+    return request<ResetPasswordResponse>(`/users/${id}/password-reset`, {
+      method: 'POST',
       auth: true,
     })
   },

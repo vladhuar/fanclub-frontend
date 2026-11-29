@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
+import { brandName } from '../club'
 import { Alert, FieldLabel, inputClass } from '../components/ui'
 import { COUNTRIES } from '../lib/countries'
 
@@ -128,7 +129,7 @@ export function RegisterPage() {
         <div>
           <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-line bg-panel px-4 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-mute">
             <span className="h-2 w-2 rounded-full bg-brand" aria-hidden="true" />
-            Membresía Hub3
+            Membresía {brandName}
           </p>
           <h1 className="font-display text-[clamp(3rem,8vw,5.5rem)] uppercase leading-[.92]">
             Sumate

@@ -2,12 +2,18 @@
 
 interface ImportMetaEnv {
   readonly VITE_API_URL?: string
-  /** URL del GIF/imagen o mini-video de fondo del hero. */
+  /** URL de YouTube, video propio o imagen de fondo del hero. */
   readonly VITE_HERO_MEDIA_URL?: string
-  /** "video" o "image"; si se omite se detecta por la extensión. */
+  /** "youtube", "video" o "image"; si se omite se detecta por la URL. */
   readonly VITE_HERO_MEDIA_TYPE?: string
-  /** Imagen que se muestra mientras carga el video del hero. */
+  /** Segundo donde arranca el fragmento del hero (0 = inicio). */
+  readonly VITE_HERO_VIDEO_START?: string
+  /** Segundo donde termina el fragmento (0 = video completo). */
+  readonly VITE_HERO_VIDEO_END?: string
+  /** Imagen que se muestra mientras carga el video o si falla. */
   readonly VITE_HERO_POSTER_URL?: string
+  /** Relación de aspecto del video (4/3, 16/9 o 1.4556); por defecto 16/9. */
+  readonly VITE_HERO_VIDEO_ASPECT?: string
 }
 
 interface ImportMeta {

@@ -1,48 +1,30 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { ReleaseCard } from '../components/discography/ReleaseCard'
+import { ReleaseTabs } from '../components/discography/ReleaseTabs'
 import { Alert, Spinner } from '../components/ui'
-
-interface Track {
-  title: string
-  duration: string
-  featured: boolean
-}
-
-interface Release {
-  id: string
-  title: string
-  year: number
-  type: string
-  accent: string
-  description: string
-  tracks: Track[]
-}
-
-interface Discography {
-  title: string
-  intro: string
-  updated_at: string
-  releases: Release[]
-}
+import {
+  SECTIONS,
+  normalizeRelease,
+  type Discography,
+  type DiscographyFile,
+  type Release,
+  type ReleaseGroup,
+  type SectionId,
+} from '../lib/discography'
+import { usePlayer } from '../player/PlayerContext'
 
 type State =
   | { status: 'loading' }
   | { status: 'ready'; data: Discography }
   | { status: 'error'; message: string }
 
-/** Iniciales para la portada generada de cada lanzamiento. */
-function initials(title: string): string {
-  return title
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((word) => word[0]?.toUpperCase() ?? '')
-    .join('')
-}
-
 /** Sección estática: carga la discografía desde un JSON con fetch. */
 export function DiscographyPage() {
   const [state, setState] = useState<State>({ status: 'loading' })
   const [attempt, setAttempt] = useState(0)
+  const [searchParams, setSearchParams] = useSearchParams()
+  const { current } = usePlayer()
 
   const load = useCallback(async () => {
     setState({ status: 'loading' })
@@ -51,8 +33,19 @@ export function DiscographyPage() {
       if (!response.ok) {
         throw new Error(`No pudimos cargar la discografía (${response.status}).`)
       }
-      const data = (await response.json()) as Discography
-      setState({ status: 'ready', data })
+      const file = (await response.json()) as DiscographyFile
+      if (!Array.isArray(file.releases)) {
+        throw new Error('El archivo de discografía no tiene una lista de lanzamientos.')
+      }
+      setState({
+        status: 'ready',
+        data: {
+          title: file.title ?? 'Discografía',
+          intro: file.intro ?? '',
+          updated_at: file.updated_at,
+          releases: file.releases.map(normalizeRelease),
+        },
+      })
     } catch (cause) {
       setState({
         status: 'error',
@@ -64,6 +57,43 @@ export function DiscographyPage() {
   useEffect(() => {
     void load()
   }, [load, attempt])
+
+  const groups = useMemo<ReleaseGroup[]>(() => {
+    if (state.status !== 'ready') return []
+
+    return SECTIONS.map((section) => ({
+      ...section,
+      releases: state.data.releases.filter((release) => release.section === section.id),
+    })).filter((group) => group.releases.length > 0)
+  }, [state])
+
+  const selected = useMemo<Release | undefined>(() => {
+    if (state.status !== 'ready') return undefined
+
+    const requested = searchParams.get('album')
+    return (
+      state.data.releases.find((release) => release.id === requested) ??
+      groups[0]?.releases[0]
+    )
+  }, [state, searchParams, groups])
+
+  // Mantiene la URL apuntando al lanzamiento visible sin agregar historial.
+  useEffect(() => {
+    if (state.status !== 'ready' || !selected) return
+    if (searchParams.get('album') === selected.id) return
+    setSearchParams({ album: selected.id }, { replace: true })
+  }, [state.status, selected, searchParams, setSearchParams])
+
+  const selectRelease = (releaseId: string) => {
+    if (releaseId === selected?.id) return
+    setSearchParams({ album: releaseId })
+  }
+
+  const selectSection = (section: SectionId) => {
+    const group = groups.find((item) => item.id === section)
+    const first = group?.releases[0]
+    if (first) selectRelease(first.id)
+  }
 
   const totalTracks =
     state.status === 'ready'
@@ -110,67 +140,39 @@ export function DiscographyPage() {
               <span className="text-brand">Contenido estático · JSON</span>
             </div>
 
-            <div className="mt-10 space-y-6">
-              {state.data.releases.map((release) => (
-                <article
-                  key={release.id}
-                  className="grid gap-6 rounded-2xl border border-line bg-panel p-6 md:grid-cols-[11rem_1fr] md:p-7"
+            {selected ? (
+              <>
+                <div className="mt-8">
+                  <ReleaseTabs
+                    groups={groups}
+                    activeSection={selected.section}
+                    activeReleaseId={selected.id}
+                    playingReleaseId={current?.sourceId}
+                    onSectionChange={selectSection}
+                    onReleaseChange={selectRelease}
+                  />
+                </div>
+
+                <div
+                  id="release-panel"
+                  role="tabpanel"
+                  aria-labelledby={`release-tab-${selected.id}`}
+                  className="mt-6"
                 >
-                  <div
-                    className="relative grid aspect-square w-full max-w-[11rem] place-items-center overflow-hidden rounded-xl"
-                    style={{
-                      background: `linear-gradient(145deg, ${release.accent} 0%, #0e0e12 130%)`,
-                    }}
-                    aria-hidden="true"
-                  >
-                    <span className="absolute inset-0 opacity-30 [background-image:radial-gradient(rgba(255,255,255,.35)_1px,transparent_1.5px)] [background-size:16px_16px]" />
-                    <span className="relative font-display text-5xl uppercase text-ink">
-                      {initials(release.title)}
-                    </span>
-                    <span className="absolute bottom-2 right-3 text-[10px] font-bold uppercase tracking-[0.2em] text-ink/70">
-                      {release.year}
-                    </span>
-                  </div>
+                  <ReleaseCard key={selected.id} release={selected} />
+                </div>
+              </>
+            ) : (
+              <div className="mt-10 rounded-2xl border border-line bg-panel p-10 text-center text-mute">
+                Todavía no hay lanzamientos publicados.
+              </div>
+            )}
 
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="font-display text-4xl uppercase leading-none">{release.title}</h2>
-                      <span className="rounded-full border border-brand/40 bg-brand/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-brand">
-                        {release.type}
-                      </span>
-                      <span className="text-sm text-mute">{release.year}</span>
-                    </div>
-                    <p className="mt-2 max-w-2xl text-mute">{release.description}</p>
-
-                    <ol className="mt-5 divide-y divide-line border-t border-line">
-                      {release.tracks.map((track, index) => (
-                        <li
-                          key={`${release.id}-${track.title}`}
-                          className="flex items-center gap-3 py-2.5 text-sm"
-                        >
-                          <span className="w-6 shrink-0 text-right font-mono text-xs text-mute">
-                            {String(index + 1).padStart(2, '0')}
-                          </span>
-                          <span className="min-w-0 flex-1 truncate font-medium">
-                            {track.title}
-                            {track.featured && (
-                              <span className="ml-2 rounded border border-brand/40 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-brand">
-                                Destacada
-                              </span>
-                            )}
-                          </span>
-                          <span className="shrink-0 font-mono text-xs text-mute">{track.duration}</span>
-                        </li>
-                      ))}
-                    </ol>
-                  </div>
-                </article>
-              ))}
-            </div>
-
-            <p className="mt-8 text-xs text-mute">
-              Última actualización del archivo: {state.data.updated_at}.
-            </p>
+            {state.data.updated_at && (
+              <p className="mt-8 text-xs text-mute">
+                Última actualización del archivo: {state.data.updated_at}.
+              </p>
+            )}
           </>
         )}
       </div>
