@@ -154,7 +154,7 @@ La cabecera incluye **Apoyo**, que abre un modal sin cambiar de ruta. El conteni
 
 ## Discografía
 
-El contenido es estático: se edita `public/data/discography.json` y la página lo carga con `fetch` al entrar a `/discografia`. No requiere cambios en el backend ni volver a compilar: al recargar se sirve el JSON actualizado.
+El contenido es estático: se edita `public/data/discography.json` y la página lo carga con `fetch` al entrar a `/discografia`. No requiere cambios en el backend; para verlo en producción hay que volver a publicar el sitio, porque el JSON se copia a `dist/data/` en cada build.
 
 La página agrupa los lanzamientos en dos pestañas de sección, **Discografía** y **Singles**, y muestra una tira de pestañas con la portada de cada álbum. Al elegir una pestaña, la tarjeta cambia y el color de acento del lanzamiento tiñe la pestaña, el borde, el badge y la portada. La pestaña activa se refleja en la URL (`/discografia?album=<id>`), así se puede compartir.
 
@@ -168,7 +168,7 @@ Para agregar un álbum o playlist solo hace falta su URL pública de YouTube:
 }
 ```
 
-El único campo obligatorio es `youtubePlaylistUrl` (también se acepta un ID suelto o el antiguo `youtubePlaylistId`). Todo lo demás es opcional y la página aplica valores por defecto:
+El único campo necesario para que la tarjeta tenga reproductor es `youtubePlaylistUrl` (también se acepta un ID suelto o el antiguo `youtubePlaylistId`). Todo lo demás es opcional y la página aplica valores por defecto:
 
 | Campo | Si se omite |
 |---|---|
@@ -275,6 +275,7 @@ YouTube exige que su reproductor sea visible mientras suena el audio; ocultar el
 3. El SPA fallback ya viene en `public/_redirects` (`/* /index.html 200`): así `/feed`, `/discografia`, `/verificar/:token`, `/u/:username`, `/publicaciones/:id/editar`, `/admin` y `/perfil` funcionan al recargar o entrar directo.
 4. `public/_headers` cachea los assets con hash y fuerza la revalidación de `/data/*.json`.
 5. Agregar el dominio del frontend a `CORS_ALLOWED_ORIGINS` y a `QR_BASE_URL` en el backend, y a la política CORS del bucket R2 (`PUT` y `Content-Type`) para que funcionen las subidas firmadas.
+6. Si el hero usa YouTube o un video propio, configurá también las variables `VITE_HERO_*` en el mismo panel. Sin ellas se muestra la animación CSS de respaldo.
 
 ## Estructura
 
