@@ -1,10 +1,11 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   accentAlpha,
   accentForeground,
   buildQueue,
   initials,
   readableText,
+  releaseCover,
   trackLink,
   type Release,
 } from '../../lib/discography'
@@ -22,9 +23,12 @@ function TrackList({ release }: { release: Release }) {
       {release.tracks.map((track, index) => {
         const active = activeIndex === index
         const link = trackLink(track, playlistId)
+        // Se puede reproducir si hay playlist de respaldo o si el tema trae
+        // su propio video ID.
+        const canPlay = Boolean(playlistId) || Boolean(queue[index]?.videoId)
 
         const start = () => {
-          if (!playlistId) return
+          if (!canPlay) return
           if (active) {
             toggle()
             return
@@ -41,7 +45,7 @@ function TrackList({ release }: { release: Release }) {
 
         // La fila solo inicia o reanuda. Pausar queda únicamente en el botón.
         const playOnly = () => {
-          if (!playlistId) return
+          if (!canPlay) return
           if (active) {
             if (!isPlaying) toggle()
             return
@@ -72,7 +76,7 @@ function TrackList({ release }: { release: Release }) {
               {String(index + 1).padStart(2, '0')}
             </span>
 
-            {playlistId ? (
+            {canPlay ? (
               <button
                 type="button"
                 onClick={playOnly}
@@ -105,7 +109,7 @@ function TrackList({ release }: { release: Release }) {
               </span>
             )}
 
-            {playlistId && (
+            {canPlay && (
               <button
                 type="button"
                 onClick={start}
@@ -248,6 +252,9 @@ function ReleasePlayer({ release }: { release: Release }) {
  */
 export function ReleaseCard({ release }: { release: Release }) {
   const accent = release.accent
+  const cover = releaseCover(release)
+  const [coverFailed, setCoverFailed] = useState(false)
+  const showCover = Boolean(cover) && !coverFailed
 
   return (
     <article
@@ -267,21 +274,35 @@ export function ReleaseCard({ release }: { release: Release }) {
 
       <div className="relative grid gap-6 md:grid-cols-[11rem_1fr]">
         <div
-          className="relative grid aspect-square w-full max-w-[11rem] place-items-center overflow-hidden rounded-xl"
+          className="relative aspect-square w-full max-w-[11rem] overflow-hidden rounded-xl"
           style={{
             background: `linear-gradient(145deg, ${accent} 0%, rgb(var(--color-ink)) 130%)`,
           }}
           aria-hidden="true"
         >
-          <span className="absolute inset-0 opacity-30 [background-image:radial-gradient(rgba(255,255,255,.35)_1px,transparent_1.5px)] [background-size:16px_16px]" />
-          <span
-            className="relative font-display text-5xl uppercase"
-            style={{ color: readableText(accent) }}
-          >
-            {initials(release.title)}
-          </span>
+          {showCover ? (
+            <img
+              src={cover ?? ''}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              onError={() => setCoverFailed(true)}
+              className="h-full w-full object-cover"
+            />
+          ) : (
+            <>
+              <span className="absolute inset-0 opacity-30 [background-image:radial-gradient(rgba(255,255,255,.35)_1px,transparent_1.5px)] [background-size:16px_16px]" />
+              <span
+                className="relative grid h-full w-full place-items-center font-display text-5xl uppercase"
+                style={{ color: readableText(accent) }}
+              >
+                {initials(release.title)}
+              </span>
+            </>
+          )}
+          <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/60 via-transparent to-transparent" />
           {release.year !== undefined && (
-            <span className="absolute bottom-2 right-3 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-paper/70">
+            <span className="absolute bottom-2 right-3 rounded bg-ink/70 px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-paper">
               {release.year}
             </span>
           )}

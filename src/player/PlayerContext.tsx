@@ -19,13 +19,14 @@ export interface PlaybackTrack {
   title: string
   /** ID de YouTube. Si falta, se usa `index` dentro de la playlist. */
   videoId?: string
-  /** Posición 1-based en la playlist, para el fallback sin `videoId`. */
+  /** Posición 0-based en la playlist, para el fallback sin `videoId`. */
   index: number
 }
 
 export interface PlaybackRequest {
   sourceId: string
-  playlistId: string
+  /** Playlist de contexto; opcional si los temas traen su propio `videoId`. */
+  playlistId?: string
   /** Título del lanzamiento; se usa como contexto y respaldo. */
   title: string
   /** Color del lanzamiento, para la portada cuando no hay miniatura. */
@@ -36,7 +37,7 @@ export interface PlaybackRequest {
 
 export interface PlaybackInfo {
   sourceId: string
-  playlistId: string
+  playlistId?: string
   /** Título del tema en curso. */
   title: string
   /** Título del lanzamiento o playlist que lo contiene. */
@@ -120,10 +121,14 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const pendingRef = useRef<number | null>(null)
   const queueRef = useRef<{
     sourceId: string
-    playlistId: string
+    playlistId?: string
     tracks: PlaybackTrack[]
   } | null>(null)
   const cursorRef = useRef(0)
+  /** Cómo se cargó la pista actual: video suelto o playlist completa. */
+  const modeRef = useRef<'video' | 'playlist'>('video')
+  /** Playlist ya cargada, para usar `playVideoAt` en vez de recargarla. */
+  const loadedPlaylistRef = useRef<string | null>(null)
   const slotsRef = useRef(new Map<string, HTMLDivElement>())
   const currentRef = useRef<PlaybackInfo | null>(null)
   const locationRef = useRef(location)
@@ -155,16 +160,31 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         : prev,
     )
 
-    if (track) {
-      if (track.videoId) {
-        player.loadVideoById({ videoId: track.videoId })
-      } else {
-        player.loadPlaylist({ list: queue.playlistId, index: track.index })
-      }
-    } else {
-      // Release con playlist pero sin lista de temas: arranca desde el inicio.
-      player.loadPlaylist({ list: queue.playlistId, index: 1 })
+    // Canción concreta: `loadVideoById` es determinista y no depende del estado
+    // de la playlist, así que cambiar de álbum nunca arrastra la anterior.
+    if (track?.videoId) {
+      modeRef.current = 'video'
+      loadedPlaylistRef.current = null
+      player.loadVideoById({ videoId: track.videoId })
+      return
     }
+
+    if (!queue.playlistId) return
+
+    // Respaldo para temas sin ID. La API usa índices 0-based y conviene pasar
+    // `listType` explícito para que el cambio de lista sea fiable.
+    if (modeRef.current === 'playlist' && loadedPlaylistRef.current === queue.playlistId) {
+      player.playVideoAt(track ? track.index : 0)
+      return
+    }
+
+    modeRef.current = 'playlist'
+    loadedPlaylistRef.current = queue.playlistId
+    player.loadPlaylist({
+      list: queue.playlistId,
+      listType: 'playlist',
+      index: track ? track.index : 0,
+    })
   }, [])
 
   const play = useCallback(
@@ -226,7 +246,13 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 
   endedRef.current = () => {
     const queue = queueRef.current
-    if (!queue || queue.tracks.length === 0) return
+    if (!queue) return
+
+    // En modo playlist YouTube avanza solo al siguiente video. No recargamos
+    // para no pisar ese avance; el cursor se sincroniza en `onStateChange`.
+    if (modeRef.current === 'playlist') return
+
+    if (queue.tracks.length === 0) return
     if (cursorRef.current + 1 < queue.tracks.length) {
       apply(cursorRef.current + 1)
     } else {
@@ -267,24 +293,62 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
               if (data === PLAYING) {
                 setIsPlaying(true)
                 setError(null)
-                const video = playerRef.current?.getVideoData()
+                const player = playerRef.current
+                const video = player?.getVideoData()
                 const queue = queueRef.current
-                if (video?.video_id) {
-                  const videoId = video.video_id
+                const videoId = video?.video_id
+
+                if (videoId) {
                   setCurrent((prev) =>
                     prev && prev.videoId !== videoId ? { ...prev, videoId } : prev,
                   )
-                  const match = queue
-                    ? queue.tracks.findIndex((track) => track.videoId === videoId)
-                    : -1
-                  if (queue && match >= 0 && match !== cursorRef.current) {
+                }
+
+                if (!queue) return
+
+                // En modo playlist el orden lo maneja YouTube; sincronizamos el
+                // cursor con el índice real para que siguiente/anterior y el
+                // contador no se desfasen.
+                if (modeRef.current === 'playlist' && player) {
+                  const index = player.getPlaylistIndex()
+                  if (index >= 0 && index < queue.tracks.length) {
+                    const track = queue.tracks[index]
+                    if (index !== cursorRef.current) {
+                      cursorRef.current = index
+                      setCurrent((prev) =>
+                        prev
+                          ? {
+                              ...prev,
+                              cursor: index,
+                              title: track?.title ?? prev.title,
+                              videoId,
+                            }
+                          : prev,
+                      )
+                    }
+                  } else if (queue.tracks.length === 0 && video?.title) {
+                    setCurrent((prev) =>
+                      prev ? { ...prev, title: video.title ?? prev.title } : prev,
+                    )
+                  }
+                  return
+                }
+
+                if (videoId) {
+                  const match = queue.tracks.findIndex((track) => track.videoId === videoId)
+                  if (match >= 0 && match !== cursorRef.current) {
                     cursorRef.current = match
                     setCurrent((prev) =>
                       prev
-                        ? { ...prev, cursor: match, title: queue.tracks[match].title, videoId }
+                        ? {
+                            ...prev,
+                            cursor: match,
+                            title: queue.tracks[match].title,
+                            videoId,
+                          }
                         : prev,
                     )
-                  } else if (queue && match < 0 && queue.tracks.length === 0 && video.title) {
+                  } else if (queue.tracks.length === 0 && video?.title) {
                     setCurrent((prev) =>
                       prev ? { ...prev, title: video.title ?? prev.title } : prev,
                     )
@@ -297,6 +361,9 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
               if (data === 0) endedRef.current()
             },
             onError: (event) => {
+              // Si falló la carga de una playlist, la próxima vez volvemos a
+              // intentar `loadPlaylist` en lugar de `playVideoAt`.
+              loadedPlaylistRef.current = null
               setError(
                 event.data === 101 || event.data === 150
                   ? 'No se puede reproducir fuera de YouTube.'

@@ -14,7 +14,12 @@ export interface YTPlayer {
   getDuration: () => number
   getPlayerState: () => number
   loadVideoById: (options: { videoId: string }) => void
-  loadPlaylist: (options: { list: string; index?: number }) => void
+  loadPlaylist: (options: { list: string; listType?: string; index?: number }) => void
+  playVideoAt: (index: number) => void
+  nextVideo: () => void
+  previousVideo: () => void
+  getPlaylist: () => string[] | undefined
+  getPlaylistIndex: () => number
   getVideoData: () => { video_id?: string; title?: string } | undefined
   destroy: () => void
 }

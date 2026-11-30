@@ -7,6 +7,7 @@ export interface Track {
   featured?: boolean
   /** URL completa de YouTube. También se acepta un ID suelto en `youtubeVideoId`. */
   youtubeUrl?: string
+  /** ID de video de YouTube (11 caracteres). Es lo que permite reproducir canción por canción. */
   youtubeVideoId?: string
 }
 
@@ -142,12 +143,16 @@ export function trackLink(track: Track, playlistId?: string): string | null {
   return url.toString()
 }
 
-/** Cola interna del reproductor: mantiene el orden y los IDs del JSON. */
+/**
+ * Cola interna del reproductor: mantiene el orden y los IDs del JSON.
+ * `index` es 0-based porque así lo espera la API de YouTube en `loadPlaylist`
+ * y `playVideoAt`.
+ */
 export function buildQueue(release: Release) {
   return release.tracks.map((track, index) => ({
     title: track.title,
     videoId: parseVideoId(track),
-    index: index + 1,
+    index,
   }))
 }
 

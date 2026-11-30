@@ -4,35 +4,91 @@
   "updated_at": "2026-11-24",
   "releases": [
     {
-      "id": "sesiones-vol-1",
-      "title": "Sesiones, Vol. 1",
+      "id": "1",
+      "title": "Querido...",
+      "cover": "https://i9.ytimg.com/s_p/OLAK5uy_mCgrBoTo9bxJc9fWIQE50nUUA6LMunPKQ/maxresdefault.jpg?sqp=CJijs9gGir7X7AMICLG66NQGEAE=&rs=AOn4CLA0JN1RHA7e89aql8FKQ63BfaZfNw&v=1788484913",
+      "year": 2026,
+      "accent": "",
       "section": "discografia",
       "youtubePlaylistUrl": "https://www.youtube.com/playlist?list=PLZlZFx4Ru12AAfiLXT8wpHM4dLkNoeKNR",
       "description": "Cuatro temas grabados en vivo durante el primer encuentro del club.",
       "tracks": [
-        { "title": "Punto de partida", "duration": "3:42", "featured": true },
-        { "title": "Ruido de fondo", "duration": "4:05", "featured": false },
-        { "title": "La red", "duration": "3:18", "featured": false },
-        { "title": "Cierre", "duration": "5:11", "featured": true }
+        { "title": "¿y ahora que?", "duration": "4:39", "youtubeVideoId": "pH3zonR6M4g", "featured": false },
+        { "title": "Dedos rotos y funerales", "duration": "4:09", "youtubeVideoId": "F7dyFU3SqfU", "featured": true },
+        { "title": "Semestre de Otoño", "duration": "3:40", "youtubeVideoId": "LEgqCgXEEBE", "featured": true },
+        { "title": "Cursiva la Letra", "duration": "3:37", "youtubeVideoId": "olIKzaokYK0", "featured": true },
+        { "title": "Arrópame", "duration": "3:47", "youtubeVideoId": "r6_kN_Q585M", "featured": true },
+        { "title": "Para Su Consideración", "duration": "3:23", "youtubeVideoId": "KORxfhk2okY", "featured": true },
+        { "title": "Postales desde el Fin del Mundo", "duration": "3:15", "youtubeVideoId": "OWg0d44hcIQ", "featured": true },
+        { "title": "Tragedia Termina", "duration": "3:48", "youtubeVideoId": "TGs1uMHT678", "featured": true },
+        { "title": "El Ruiseñor", "duration": "4:27", "youtubeVideoId": "tHs-4Ps0Gv8", "featured": true },
+        { "title": "Especial de Medianoche", "duration": "3:47", "youtubeVideoId": "OjgwoIJneoI", "featured": true },
+        { "title": "Sigilosamente", "duration": "4:14", "youtubeVideoId": "AN8rqiS_H9Y", "featured": true },
+        { "title": "Hombre Piedra", "duration": "3:10", "youtubeVideoId": "cCSe5-yDumY", "featured": true },
+        { "title": "A Pesar de Mí", "duration": "4:13", "youtubeVideoId": "l8p8pie3Dg8", "featured": true }
+  
       ]
     },
     {
-      "id": "primer-logro",
-      "title": "Primer logro",
-      "section": "singles",
-      "year": 2025,
-      "type": "Single",
-      "accent": "#3ac279",
-      "description": "El primer lanzamiento del sello, con la participación de miembros de la comunidad.",
+      
+      "id": "2",
+      "title": "Sarajevo",
+      "cover": "https://i9.ytimg.com/s_p/OLAK5uy_noqFTFpYhkJy6Fva6yjt9gCqKpBZIHCx0/maxresdefault.jpg?sqp=CPCns9gGir7X7AMICJ2er70GEAE=&rs=AOn4CLC5wLTVPOAUHL45AZ9Vgmc38Thxzg&v=1739312925",
+      "year": 2024,
+      "accent": "#9D00FF",
+      "section": "discografia",
+      "youtubePlaylistUrl": "https://youtube.com/playlist?list=OLAK5uy_noqFTFpYhkJy6Fva6yjt9gCqKpBZIHCx0&si=2KezrgWCbIehnqeY",
+      "description": "Cuatro temas grabados en vivo durante el primer encuentro del club.",
       "tracks": [
-        { "title": "Primer logro", "duration": "3:29", "featured": true },
-        { "title": "Primer logro (acústico)", "duration": "3:47", "featured": false }
+        { "title": "Hablemos del Campo", "duration": "4:23", "youtubeVideoId": "d34qL6AWbNo", "featured": false },
+        { "title": "Cum Laude", "duration": "4:00", "youtubeVideoId": "yFir9oHlBCo", "featured": true },
+        { "title": "Dia de Mayo", "duration": "3:50", "youtubeVideoId": "7U_4poJhmaQ", "featured": true },
+        { "title": "Rey Ahogado (ft Lasso)", "duration": "4:04", "youtubeVideoId": "zMpDDQLUTiA", "featured": true },
+        { "title": "Suspira sobre mí", "duration": "3:59", "youtubeVideoId": "cMXMx_5A2yA", "featured": true },
+        { "title": "Gardenias '87", "duration": "3:57", "youtubeVideoId": "1LRqzRquBt8", "featured": true },
+        { "title": "Dafne (ft Sofía Thompson)", "duration": "4:37", "youtubeVideoId": "ZHS0mwvIJps", "featured": true },
+        { "title": "Érase Una Bestia", "duration": "4:13", "youtubeVideoId": "ZtfuTNw0Zrg", "featured": true },
+        { "title": "Baila Conmigo", "duration": "3:54", "youtubeVideoId": "Tzfmc4Oadwo", "featured": true },
+        { "title": "Nueve Vidas", "duration": "3:49", "youtubeVideoId": "BHk8gD2arZI", "featured": true },
+        { "title": "Luciérnaga", "duration": "5:31", "youtubeVideoId": "5BXifseEmkQ", "featured": true },
+        { "title": "Noble Gas", "duration": "4:51", "youtubeVideoId": "kZhzRd74VZM", "featured": true }
+       
+  
+      ]
+    },
+
+     {
+      
+      "id": "3",
+      "title": "Giallo",
+      "cover": "https://i.ytimg.com/vi/gm4VFI0z_AQ/hqdefault.jpg?sqp=-oaymwEXCNACELwBSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLCoqG7SEtuDuRrOY3f-gxWouDcvkw",
+      "year": 2022,
+      "accent": "#FFDE21",
+      "section": "discografia",
+      "youtubePlaylistUrl": "https://youtube.com/playlist?list=PLAJJI3fAlP-vJTbHqhFQj7YjF5rDI83zl&si=IjApuvsMDCAaYapa",
+      "description": "Quintó álbum solista de José Madero Vizcaíno.",
+      "tracks": [
+        { "title": "Quita Esa Cara", "duration": "4:18", "youtubeVideoId": "td--MagS-R8", "featured": false },
+        { "title": "Soy El Diluvio", "duration": "3:18", "youtubeVideoId": "G7uviLQFoUo", "featured": true },
+        { "title": "Cantar de Gesta", "duration": "3:35", "youtubeVideoId": "CTwIHE-4ZB4", "featured": true },
+        { "title": "Quince Mil Días", "duration": "4:14", "youtubeVideoId": "IFpk3asyC-s", "featured": true },
+        { "title": "Cerraron Chipinque", "duration": "4:22", "youtubeVideoId": "rjRelBT91cw", "featured": true },
+        { "title": "La Herida", "duration": "3:57", "youtubeVideoId": "C3HNP4mh0o", "featured": true },
+        { "title": "A Tu Merced", "duration": "4:20", "youtubeVideoId": "gxB2IReEkTE", "featured": true },
+        { "title": "Nadie más Vendrá", "duration": "3:44", "youtubeVideoId": "vial5q9950c", "featured": true },
+        { "title": "En Vano", "duration": "4:21", "youtubeVideoId": "3h3NSTyc6mM", "featured": true },
+        { "title": "Providencia a la Izquierda", "duration": "4:39", "youtubeVideoId": "rJ7mQ2-znOg", "featured": true },
+        { "title": "Documentales", "duration": "3:59", "youtubeVideoId": "fUlwXxx0zLY", "featured": true },
+        { "title": "Siempre Vos", "duration": "3:27", "youtubeVideoId": "sXi1iDtTGZY", "featured": true },
+        { "title": "Lo Dorado Desvanece", "duration": "3:22", "youtubeVideoId": "gm4VFI0z_AQ", "featured": true }
+       
+  
       ]
     },
     {
       "id": "archivo-2024",
       "title": "Archivo 2024",
-      "section": "discografia",
+      "section": "singles",
       "year": 2024,
       "type": "Recopilatorio",
       "accent": "#12643a",
@@ -44,6 +100,14 @@
         { "title": "Archivo", "duration": "2:40", "featured": false },
         { "title": "Fuera de toma", "duration": "1:55", "featured": false }
       ]
+    },
+    {
+      "id": "sesiones-vol-3",
+      "title": "Sesiones, Vol. 1",
+      "cover": "https://i.ytimg.com/vi/gm4VFI0z_AQ/hqdefault.jpg?sqp=-oaymwEXCNACELwBSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLCoqG7SEtuDuRrOY3f-gxWouDcvkw",
+      "accent": "#FFDE21",
+      "section": "discografia",
+      "youtubePlaylistUrl": "https://youtube.com/playlist?list=PL3Id6a5SbMeiIEPXr9LeNRlW1Oe6N0ZLw&si=X3JnrHOPX_0GHd-O"
     }
   ]
 }
