@@ -253,13 +253,15 @@ YouTube exige que su reproductor sea visible mientras suena el audio; ocultar el
 - **Restablecer clave** genera una contraseña temporal de 12 caracteres, la muestra una sola vez y revoca las sesiones del usuario. Respeta la jerarquía: un admin solo gestiona `member`/`staff` y no puede restablecer su propia cuenta.
 - Al emitir una credencial, los candidatos se piden a `GET /users?status=active&credential=none`, así que el formulario no depende de descargar todos los usuarios.
 - Cada credencial ya trae `user_name`, `user_username` y `user_avatar_url`; el panel no necesita cruzar listas en el navegador.
+- El nivel (`Standard`, `VIP` o `Founder`) se puede cambiar desde cada credencial con el selector **Nivel** y el botón **Aplicar**. El serial se mantiene y el diseño de la tarjeta cambia al recargar el perfil.
 
 ## Credencial y QR
 
 - `GET /credentials/me/qr` devuelve el serial y el token de la credencial propia.
 - El QR se genera localmente con `qrcode.react` y apunta a `{QR_BASE_URL}/verificar/{token}`; esa base la define el backend con la variable `QR_BASE_URL`.
 - `/verificar/:token` consulta `GET /credentials/verify/{token}` y muestra si la credencial es válida.
-- La credencial se puede descargar como PNG (se compone en un canvas con el QR) o imprimir con el botón **Imprimir**; la hoja de impresión oculta el resto de la página.
+- La credencial se puede descargar como **dos PNG** (frente y reverso) de `1011 × 638 px` a 300 DPI, equivalentes a `85.6 × 53.98 mm` (tamaño cédula / tarjeta). La impresión usa hoja carta y coloca cada cara a tamaño real en su propia página.
+- El nivel de una credencial ya emitida se puede cambiar desde el panel admin (`Standard`, `VIP` o `Founder`). El serial se conserva para no invalidar credenciales impresas ni el QR.
 
 ## Perfiles, edición y media
 

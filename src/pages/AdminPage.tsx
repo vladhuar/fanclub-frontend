@@ -10,6 +10,7 @@ import { formatLongDate } from '../lib/format'
 import type {
   AdminUser,
   Credential,
+  CredentialTier,
   Pagination,
   QRTokenResponse,
   UserCounts,
@@ -536,6 +537,11 @@ export function AdminPage() {
 const TIERS = ['Standard', 'VIP', 'Founder'] as const
 type Tier = (typeof TIERS)[number]
 
+/** Normaliza un tier desconocido del backend al valor seguro Standard. */
+function normalizeTier(tier: string): CredentialTier {
+  return TIERS.includes(tier as Tier) ? (tier as CredentialTier) : 'Standard'
+}
+
 /** URL interna de verificación para el QR que se muestra en el panel. */
 function verifyURL(token: string): string {
   return `${window.location.origin}/verificar/${token}`
@@ -561,6 +567,8 @@ function CredentialsPanel() {
   const [creating, setCreating] = useState(false)
 
   const [qr, setQr] = useState<{ credential: Credential; data: QRTokenResponse } | null>(null)
+  // Borradores de nivel por credencial: el cambio se aplica con el botón.
+  const [tierDrafts, setTierDrafts] = useState<Record<string, CredentialTier>>({})
 
   // La búsqueda se envía al backend con un pequeño debounce.
   useEffect(() => {
@@ -674,6 +682,30 @@ function CredentialsPanel() {
           ? `La credencial ${updated.serial_number} fue activada.`
           : `La credencial ${updated.serial_number} fue desactivada.`,
       )
+      await load()
+    } catch (cause) {
+      setError(messageOf(cause))
+    } finally {
+      setBusyId(null)
+    }
+  }
+
+  const changeTier = async (credential: Credential) => {
+    const nextTier = tierDrafts[credential.id]
+    if (!nextTier || busyId || nextTier === normalizeTier(credential.tier)) return
+    setBusyId(credential.id)
+    setError(null)
+    setNotice(null)
+    try {
+      const updated = await api.setCredentialTier(credential.id, nextTier)
+      setNotice(
+        `La credencial ${updated.serial_number} ahora es ${updated.tier}. El serial no cambia.`,
+      )
+      setTierDrafts((previous) => {
+        const copy = { ...previous }
+        delete copy[credential.id]
+        return copy
+      })
       await load()
     } catch (cause) {
       setError(messageOf(cause))
@@ -889,7 +921,39 @@ function CredentialsPanel() {
                     {credential.is_active ? 'Activa' : 'Inactiva'}
                   </span>
 
-                  <div className="flex shrink-0 flex-wrap gap-2">
+                  <div className="flex shrink-0 flex-wrap items-end gap-2">
+                    <label className="text-[10px] font-bold uppercase tracking-wide text-mute">
+                      Nivel
+                      <select
+                        value={tierDrafts[credential.id] ?? normalizeTier(credential.tier)}
+                        onChange={(event) =>
+                          setTierDrafts((previous) => ({
+                            ...previous,
+                            [credential.id]: event.target.value as CredentialTier,
+                          }))
+                        }
+                        disabled={busyId === credential.id}
+                        className="mt-1 block rounded-md border border-line bg-ink px-2 py-2 text-xs font-bold text-paper focus:border-brand focus:outline-none disabled:opacity-60"
+                      >
+                        {TIERS.map((value) => (
+                          <option key={value} value={value}>
+                            {value}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => void changeTier(credential)}
+                      disabled={
+                        busyId === credential.id ||
+                        !tierDrafts[credential.id] ||
+                        tierDrafts[credential.id] === normalizeTier(credential.tier)
+                      }
+                      className="rounded-md border border-line px-3 py-2 text-sm font-bold transition-colors hover:border-brand hover:text-brand disabled:opacity-40"
+                    >
+                      Aplicar
+                    </button>
                     <button
                       type="button"
                       onClick={() => void showQR(credential)}

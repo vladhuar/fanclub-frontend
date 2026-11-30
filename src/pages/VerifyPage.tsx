@@ -157,6 +157,17 @@ export function VerifyPage() {
                 <dd className="mt-1 font-bold">{formatDate(state.data.profile.joined_at)}</dd>
               </div>
             </dl>
+
+            {state.data.profile.favorite_quote && (
+              <blockquote className="border-t border-line px-6 py-6 text-center">
+                <p className="font-serif text-2xl italic leading-snug">
+                  “{state.data.profile.favorite_quote}”
+                </p>
+                <footer className="mt-3 text-[10px] font-bold uppercase tracking-[0.18em] text-mute">
+                  Frase favorita del artista
+                </footer>
+              </blockquote>
+            )}
           </div>
         )}
       </div>

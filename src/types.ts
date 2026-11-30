@@ -183,11 +183,18 @@ export interface ResetPasswordResponse {
   temporary_password: string
 }
 
+/** Niveles de credencial aceptados por el backend. */
+export type CredentialTier = 'Standard' | 'VIP' | 'Founder'
+
 /** Respuesta de /credentials/me/qr y /credentials/{id}/qr. */
 export interface QRTokenResponse {
   serial_number: string
   token: string
   qr_url: string
+  /** Nivel de la credencial; el frontend lo usa para elegir el diseño. */
+  tier?: string
+  /** Frase que se imprime en el reverso. */
+  favorite_quote?: string | null
 }
 
 /** Credencial tal como la devuelve GET /credentials. */
@@ -197,6 +204,7 @@ export interface Credential {
   serial_number: string
   tier: string
   avatar_url?: string | null
+  favorite_quote?: string | null
   is_active: boolean
   issued_at: string
   /** Datos del dueño incluidos por el backend en el listado admin. */
@@ -221,7 +229,7 @@ export interface CredentialListResponse {
 
 export interface CreateCredentialPayload {
   user_id: string
-  tier: 'Standard' | 'VIP' | 'Founder'
+  tier: CredentialTier
 }
 
 /** Respuesta de GET /credentials/verify/{token}. */
@@ -234,6 +242,7 @@ export interface CredentialVerification {
     name: string
     tier: string
     avatar_url?: string | null
+    favorite_quote?: string | null
     issued_at: string
     joined_at: string
   }

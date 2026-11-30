@@ -11,6 +11,7 @@ import type {
   Credential,
   CredentialListParams,
   CredentialListResponse,
+  CredentialTier,
   CredentialVerification,
   FeedSort,
   LikeResponse,
@@ -209,6 +210,17 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
   return data as T
 }
 
+/** El backend envuelve las mutaciones de credencial en `{ credential }`. */
+type CredentialMutationResponse = Credential | { credential?: Credential | null }
+
+function unwrapCredential(response: CredentialMutationResponse): Credential {
+  if (response && typeof response === 'object' && 'credential' in response) {
+    if (!response.credential) throw new ApiError(500, 'El servidor no devolvió la credencial.')
+    return response.credential
+  }
+  return response as Credential
+}
+
 export const api = {
   async login(identifier: string, password: string): Promise<AuthResponse> {
     const auth = await request<AuthResponse>('/auth/login', {
@@ -314,6 +326,16 @@ export const api = {
     return request<QRTokenResponse>('/credentials/me/qr', { auth: true })
   },
 
+  updateMyQuote(
+    favoriteQuote: string | null,
+  ): Promise<{ message: string; favorite_quote: string | null }> {
+    return request<{ message: string; favorite_quote: string | null }>('/credentials/me/quote', {
+      method: 'PATCH',
+      body: { favorite_quote: favoriteQuote },
+      auth: true,
+    })
+  },
+
   listCredentials(params: CredentialListParams = {}): Promise<CredentialListResponse> {
     const query = new URLSearchParams()
     if (params.q) query.set('q', params.q)
@@ -332,11 +354,19 @@ export const api = {
   },
 
   setCredentialActive(id: string, isActive: boolean): Promise<Credential> {
-    return request<Credential>(`/credentials/${id}`, {
+    return request<CredentialMutationResponse>(`/credentials/${id}`, {
       method: 'PATCH',
       body: { is_active: isActive },
       auth: true,
-    })
+    }).then(unwrapCredential)
+  },
+
+  setCredentialTier(id: string, tier: CredentialTier): Promise<Credential> {
+    return request<CredentialMutationResponse>(`/credentials/${id}`, {
+      method: 'PATCH',
+      body: { tier },
+      auth: true,
+    }).then(unwrapCredential)
   },
 
   credentialQR(id: string): Promise<QRTokenResponse> {
