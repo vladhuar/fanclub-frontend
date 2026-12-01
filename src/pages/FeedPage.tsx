@@ -1,10 +1,18 @@
 import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { PostFeed } from '../components/PostFeed'
+import { useSeo } from '../lib/seo'
 
 /** Página de publicaciones: solo el listado y sus filtros. */
 export function FeedPage() {
   const { user } = useAuth()
+
+  useSeo({
+    title: 'Publicaciones de la comunidad — JMV Fans',
+    description:
+      'Noticias, historias y publicaciones de los fans de José Madero en la comunidad de JMV Fans.',
+    path: '/feed',
+  })
 
   return (
     <section className="border-b border-line">

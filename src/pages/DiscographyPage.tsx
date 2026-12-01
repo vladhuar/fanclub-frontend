@@ -12,6 +12,7 @@ import {
   type ReleaseGroup,
   type SectionId,
 } from '../lib/discography'
+import { useSeo } from '../lib/seo'
 import { usePlayer } from '../player/PlayerContext'
 
 type State =
@@ -25,6 +26,15 @@ export function DiscographyPage() {
   const [attempt, setAttempt] = useState(0)
   const [searchParams, setSearchParams] = useSearchParams()
   const { current } = usePlayer()
+
+  // El álbum seleccionado vive en `?album=`, así que el canonical siempre
+  // apunta a la página base para evitar URLs duplicadas.
+  useSeo({
+    title: 'Discografía de José Madero — JMV Fans',
+    description:
+      'Discografía completa de José Madero: álbumes, EPs y colaboraciones con enlaces para escuchar.',
+    path: '/discografia',
+  })
 
   const load = useCallback(async () => {
     setState({ status: 'loading' })

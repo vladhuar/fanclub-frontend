@@ -6,6 +6,7 @@ import { PostFeed } from '../components/PostFeed'
 import { Alert, Spinner } from '../components/ui'
 import { ApiError, api } from '../lib/api'
 import { formatLongDate } from '../lib/format'
+import { useSeo } from '../lib/seo'
 import type { UserPublic } from '../types'
 
 /** Perfil público por @username: datos básicos y solo sus publicaciones. */
@@ -16,6 +17,16 @@ export function PublicProfilePage() {
   const [profile, setProfile] = useState<UserPublic | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+
+  useSeo({
+    title: profile ? `${profile.name} (@${profile.username}) — JMV Fans` : 'Perfil — JMV Fans',
+    description: profile
+      ? `Conoce el perfil de ${profile.name} (@${profile.username}) en la comunidad de fans de José Madero.`
+      : 'Perfil de un miembro de la comunidad de fans de José Madero.',
+    path: `/u/${username}`,
+    image: profile?.avatar_url ?? undefined,
+    type: 'profile',
+  })
 
   useEffect(() => {
     let active = true

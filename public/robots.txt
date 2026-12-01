@@ -1,2 +1,11 @@
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /perfil
+Disallow: /login
+Disallow: /register
+Disallow: /crear
+Disallow: /publicaciones/*/editar
+Disallow: /verificar/
+
+Sitemap: https://josemaderovfans.website/sitemap.xml

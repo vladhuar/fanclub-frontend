@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { Avatar } from '../components/Avatar'
 import { Spinner } from '../components/ui'
 import { ApiError, api } from '../lib/api'
+import { useSeo } from '../lib/seo'
 import type { CredentialVerification } from '../types'
 
 type State =
@@ -29,6 +30,14 @@ export function VerifyPage() {
   const [state, setState] = useState<State>({ status: 'loading' })
   const [attempt, setAttempt] = useState(0)
   const inFlight = useRef(false)
+
+  // Los enlaces de verificación son privados y no deben indexarse.
+  useSeo({
+    title: 'Verificar credencial — JMV Fans',
+    description: 'Comprueba la autenticidad de una credencial digital de JMV Fans.',
+    path: token ? `/verificar/${token}` : '/verificar',
+    noindex: true,
+  })
 
   const load = useCallback(async () => {
     if (inFlight.current) return

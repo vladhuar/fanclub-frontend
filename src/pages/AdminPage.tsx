@@ -7,6 +7,7 @@ import { Avatar } from '../components/Avatar'
 import { Alert, Spinner, inputClass } from '../components/ui'
 import { api } from '../lib/api'
 import { formatLongDate } from '../lib/format'
+import { useSeo } from '../lib/seo'
 import type {
   AdminUser,
   Credential,
@@ -107,6 +108,12 @@ export function AdminPage() {
   const [temporary, setTemporary] = useState<{ userName: string; password: string } | null>(null)
   const [copied, setCopied] = useState(false)
   const [tab, setTab] = useState<'users' | 'credentials'>('users')
+
+  useSeo({
+    title: 'Administración — JMV Fans',
+    path: '/admin',
+    noindex: true,
+  })
 
   // La búsqueda se envía al backend con un pequeño debounce.
   useEffect(() => {

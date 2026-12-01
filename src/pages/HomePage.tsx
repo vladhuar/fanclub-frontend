@@ -3,10 +3,18 @@ import { useAuth } from '../auth/AuthContext'
 import { club } from '../club'
 import { Hero } from '../components/Hero'
 import { PostFeed } from '../components/PostFeed'
+import { useSeo } from '../lib/seo'
 
 /** Inicio: hero, lema, últimas publicaciones y llamada a sumarse. */
 export function HomePage() {
   const { user } = useAuth()
+
+  useSeo({
+    title: 'JMV Fans — Fan Club de José Madero | Noticias, música y comunidad',
+    description:
+      'Fan club no oficial de José Madero: noticias, discografía, historias de fans, credencial digital y comunidad maderista.',
+    path: '/',
+  })
   const marqueeItems = [
     ...club.home.marquee,
     ...club.home.marquee,

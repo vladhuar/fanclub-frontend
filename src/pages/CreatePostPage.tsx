@@ -11,6 +11,7 @@ import {
   MAX_VIDEOS,
 } from '../config'
 import { api, uploadFileToStorage } from '../lib/api'
+import { useSeo } from '../lib/seo'
 import type { MediaInput } from '../types'
 
 interface SelectedImage {
@@ -24,6 +25,12 @@ export function CreatePostPage() {
   const { user } = useAuth()
   const queryClient = useQueryClient()
   const navigate = useNavigate()
+
+  useSeo({
+    title: 'Crear publicación — JMV Fans',
+    path: '/crear',
+    noindex: true,
+  })
 
   const [title, setTitle] = useState('')
   const [content, setContent] = useState('')

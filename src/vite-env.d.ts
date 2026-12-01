@@ -2,6 +2,8 @@
 
 interface ImportMetaEnv {
   readonly VITE_API_URL?: string
+  /** URL pública del sitio para canonical, Open Graph y sitemap. */
+  readonly VITE_SITE_URL?: string
   /** URL de YouTube, video propio o imagen de fondo del hero. */
   readonly VITE_HERO_MEDIA_URL?: string
   /** "youtube", "video" o "image"; si se omite se detecta por la URL. */

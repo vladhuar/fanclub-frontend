@@ -14,6 +14,7 @@ import { COUNTRIES } from '../lib/countries'
 import { credentialDesign } from '../lib/credentialDesigns'
 import { formatLongDate } from '../lib/format'
 import { canvasToPng } from '../lib/png'
+import { useSeo } from '../lib/seo'
 import type { QRTokenResponse, SessionUser } from '../types'
 
 const ROLE_LABELS: Record<string, string> = {
@@ -993,6 +994,12 @@ export function ProfilePage() {
   const navigate = useNavigate()
   const [editing, setEditing] = useState(false)
   const [changingPassword, setChangingPassword] = useState(false)
+
+  useSeo({
+    title: 'Mi perfil — JMV Fans',
+    path: '/perfil',
+    noindex: true,
+  })
 
   if (!user) return null
 

@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { Alert, FieldLabel, inputClass } from '../components/ui'
+import { useSeo } from '../lib/seo'
 
 /** Formulario de acceso con email o nombre de usuario. */
 export function LoginPage() {
@@ -12,6 +13,12 @@ export function LoginPage() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
+
+  useSeo({
+    title: 'Iniciar sesión — JMV Fans',
+    path: '/login',
+    noindex: true,
+  })
 
   const state = location.state as { from?: unknown } | null
   const from =

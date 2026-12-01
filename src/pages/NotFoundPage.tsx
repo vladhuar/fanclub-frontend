@@ -1,7 +1,14 @@
 import { Link } from 'react-router-dom'
+import { useSeo } from '../lib/seo'
 
 /** Pantalla para rutas inexistentes. */
 export function NotFoundPage() {
+  useSeo({
+    title: 'Página no encontrada — JMV Fans',
+    path: window.location.pathname,
+    noindex: true,
+  })
+
   return (
     <section className="grunge">
       <div className="mx-auto grid min-h-[60vh] max-w-3xl place-content-center px-5 py-20 text-center">

@@ -5,6 +5,7 @@ import { useAuth } from '../auth/AuthContext'
 import { Alert, FieldLabel, Spinner, inputClass } from '../components/ui'
 import { MAX_MEDIA_ITEMS, MAX_VIDEOS } from '../config'
 import { ApiError, api } from '../lib/api'
+import { useSeo } from '../lib/seo'
 import type { MediaInput, Post } from '../types'
 
 /** Edita una publicación propia. Los admins solo pueden eliminarla, no editarla. */
@@ -25,6 +26,12 @@ export function EditPostPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
+
+  useSeo({
+    title: 'Editar publicación — JMV Fans',
+    path: `/publicaciones/${id ?? ''}/editar`,
+    noindex: true,
+  })
 
   useEffect(() => {
     let active = true

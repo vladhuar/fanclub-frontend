@@ -4,6 +4,7 @@ import { useAuth } from '../auth/AuthContext'
 import { brandName } from '../club'
 import { Alert, FieldLabel, inputClass } from '../components/ui'
 import { COUNTRIES } from '../lib/countries'
+import { useSeo } from '../lib/seo'
 
 interface FormState {
   username: string
@@ -14,6 +15,7 @@ interface FormState {
   city: string
   password: string
   confirm: string
+  quote: string
 }
 
 const emptyForm: FormState = {
@@ -25,6 +27,7 @@ const emptyForm: FormState = {
   city: '',
   password: '',
   confirm: '',
+  quote: '',
 }
 
 const USERNAME_REGEX = /^[a-zA-Z0-9_.-]{3,50}$/
@@ -57,6 +60,12 @@ export function RegisterPage() {
   const [error, setError] = useState<string | null>(null)
   const [pendingMessage, setPendingMessage] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
+
+  useSeo({
+    title: 'Unirme al fan club — JMV Fans',
+    path: '/register',
+    noindex: true,
+  })
 
   // Un miembro con sesión no necesita ver el formulario de solicitud.
   if (user) return <Navigate to="/" replace />
@@ -108,7 +117,7 @@ export function RegisterPage() {
             <h1 className="mt-6 font-display text-5xl uppercase leading-none">Solicitud enviada</h1>
             <p className="mx-auto mt-4 max-w-md text-mute">{pendingMessage}</p>
             <p className="mx-auto mt-2 max-w-md text-sm text-mute">
-              Cuando un administrador apruebe tu cuenta vas a poder iniciar sesión con tu email o
+              Cuando un administrador apruebe tu cuenta podras iniciar sesión con tu email o
               usuario.
             </p>
             <Link
@@ -137,7 +146,7 @@ export function RegisterPage() {
             al <span className="text-brand">club</span>
           </h1>
           <p className="mt-6 max-w-md text-lg text-mute">
-            Contanos quién sos. Un administrador revisa cada solicitud antes de activar la cuenta.
+            Cuentanos quien eres. Un administrador revisa cada solicitud antes de activar la cuenta.
           </p>
           <ul className="mt-8 space-y-3 text-sm text-mute">
             <li className="flex gap-3">
@@ -150,17 +159,17 @@ export function RegisterPage() {
               <span className="text-brand" aria-hidden="true">
                 ★
               </span>
-              Seguí las historias de la comunidad.
+              Sigue las historias de la comunidad.
             </li>
             <li className="flex gap-3">
               <span className="text-brand" aria-hidden="true">
                 ★
               </span>
-              Accedé a la credencial digital del club.
+              Accede a la credencial digital del club.
             </li>
           </ul>
           <p className="mt-8 text-sm text-mute">
-            ¿Ya tenés cuenta?{' '}
+            ¿Ya tienes cuenta?{' '}
             <Link to="/login" className="font-bold text-brand hover:text-white">
               Ingresar
             </Link>
@@ -301,10 +310,28 @@ export function RegisterPage() {
                 maxLength={72}
                 autoComplete="new-password"
                 className={inputClass}
-                placeholder="Repetí la contraseña"
+                placeholder="Repite la contraseña"
                 value={form.confirm}
                 onChange={(event) => update('confirm')(event.target.value)}
               />
+            </div>
+
+            <div className="sm:col-span-2">
+              <FieldLabel htmlFor="quote" optional>
+                Frase o estrofa favorita
+              </FieldLabel>
+              <textarea
+                id="quote"
+                rows={3}
+                maxLength={160}
+                className={inputClass}
+                placeholder="Una frase o estrofa de José Madero que te acompañe."
+                value={form.quote}
+                onChange={(event) => update('quote')(event.target.value)}
+              />
+              <p className="mt-1 text-xs text-mute">
+                Es solo para ambientar tu solicitud; no se guarda ni se envía.
+              </p>
             </div>
           </div>
 
@@ -323,8 +350,7 @@ export function RegisterPage() {
           </button>
 
           <p className="mt-4 text-xs leading-relaxed text-mute">
-            Tu cuenta quedará pendiente hasta que un administrador la apruebe. No se emiten tokens
-            durante el registro.
+            Tu cuenta quedará pendiente hasta que un administrador la apruebe.
           </p>
         </form>
       </div>
