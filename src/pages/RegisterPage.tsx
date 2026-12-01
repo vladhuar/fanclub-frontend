@@ -329,9 +329,7 @@ export function RegisterPage() {
                 value={form.quote}
                 onChange={(event) => update('quote')(event.target.value)}
               />
-              <p className="mt-1 text-xs text-mute">
-                Es solo para ambientar tu solicitud; no se guarda ni se envía.
-              </p>
+            
             </div>
           </div>
 
