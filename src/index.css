@@ -21,6 +21,9 @@
 }
 
 html {
+  /* Reserva el ancho de la barra de scroll: al abrir modales que bloquean el
+     scroll (bienvenida, apoyo, visor) el contenido no se desplaza. */
+  scrollbar-gutter: stable;
   scroll-padding-top: calc(72px + env(safe-area-inset-top, 0px));
   scroll-behavior: smooth;
 }

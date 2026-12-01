@@ -40,6 +40,11 @@ type State =
 
 // El JSON es estático: se pide una sola vez y se comparte entre aperturas.
 let supportPromise: Promise<SupportFile> | null = null
+let supportDataCache: SupportFile | null = null
+
+function getCachedSupport(): SupportFile | null {
+  return supportDataCache
+}
 
 function loadSupport(): Promise<SupportFile> {
   if (!supportPromise) {
@@ -48,7 +53,9 @@ function loadSupport(): Promise<SupportFile> {
         if (!response.ok) {
           throw new Error(`No pudimos cargar el apoyo (${response.status}).`)
         }
-        return (await response.json()) as SupportFile
+        const data = (await response.json()) as SupportFile
+        supportDataCache = data
+        return data
       })
       .catch((cause: unknown) => {
         // Permite reintentar si fue un error de red o el JSON no existía.
@@ -64,7 +71,10 @@ function loadSupport(): Promise<SupportFile> {
  * el contenido vive en `public/data/support.json` y no toca el backend.
  */
 export function SupportModal({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const [state, setState] = useState<State>({ status: 'loading' })
+  const [state, setState] = useState<State>(() => {
+    const cached = getCachedSupport()
+    return cached ? { status: 'ready', data: cached } : { status: 'loading' }
+  })
   const [attempt, setAttempt] = useState(0)
   const dialogRef = useRef<HTMLDivElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
@@ -73,7 +83,10 @@ export function SupportModal({ open, onClose }: { open: boolean; onClose: () => 
   useEffect(() => {
     if (!open) return
     let active = true
-    setState((prev) => (prev.status === 'ready' ? prev : { status: 'loading' }))
+    const cachedData = getCachedSupport()
+    setState((prev) =>
+      prev.status === 'ready' ? prev : cachedData ? { status: 'ready', data: cachedData } : { status: 'loading' },
+    )
 
     loadSupport()
       .then((data) => {

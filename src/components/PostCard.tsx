@@ -27,14 +27,17 @@ function MediaItem({ item, onOpen }: { item: PostMedia; onOpen: (src: string) =>
       )
     }
     return (
-      <video
-        controls
-        preload="metadata"
-        src={item.url}
-        className="w-full rounded-xl border border-line bg-ink"
-      >
-        Tu navegador no puede reproducir este video.
-      </video>
+      <div className="aspect-video w-full overflow-hidden rounded-xl border border-line bg-ink">
+        <video
+          controls
+          playsInline
+          preload="metadata"
+          src={item.url}
+          className="h-full w-full object-contain"
+        >
+          Tu navegador no puede reproducir este video.
+        </video>
+      </div>
     )
   }
 
@@ -76,29 +79,36 @@ function PostMediaView({
 
   if (items.length === 0) return null
 
-  if (items.length === 1) {
-    const only = items[0]
-    if (only.kind === 'video') {
-      return (
-        <div className="mt-5">
-          <MediaItem item={only} onOpen={onOpen} />
-        </div>
-      )
-    }
-    return (
-      <div className="mt-5 aspect-[16/10] w-full overflow-hidden rounded-xl border border-line bg-ink">
-        <MediaItem item={only} onOpen={onOpen} />
-      </div>
-    )
-  }
+  // Los videos siempre ocupan todo el ancho: en una columna de la galería
+  // quedan demasiado pequeños en móvil y el reproductor no se puede usar.
+  const videos = items.filter((item) => item.kind === 'video')
+  const images = items.filter((item) => item.kind !== 'video')
 
   return (
-    <div className={`mt-5 grid gap-1.5 ${items.length === 2 ? 'grid-cols-2' : 'grid-cols-2 sm:grid-cols-3'}`}>
-      {items.map((item, index) => (
-        <div key={`${item.url}-${index}`} className="aspect-square overflow-hidden">
-          <MediaItem item={item} onOpen={onOpen} />
-        </div>
+    <div className="mt-5 space-y-1.5">
+      {videos.map((item, index) => (
+        <MediaItem key={`${item.url}-video-${index}`} item={item} onOpen={onOpen} />
       ))}
+
+      {images.length === 1 && (
+        <div className="aspect-[16/10] w-full overflow-hidden rounded-xl border border-line bg-ink">
+          <MediaItem item={images[0]} onOpen={onOpen} />
+        </div>
+      )}
+
+      {images.length > 1 && (
+        <div
+          className={`grid gap-1.5 ${
+            images.length === 2 ? 'grid-cols-2' : 'grid-cols-2 sm:grid-cols-3'
+          }`}
+        >
+          {images.map((item, index) => (
+            <div key={`${item.url}-${index}`} className="aspect-square overflow-hidden">
+              <MediaItem item={item} onOpen={onOpen} />
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   )
 }

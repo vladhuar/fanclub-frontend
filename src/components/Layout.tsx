@@ -198,6 +198,7 @@ export function Layout() {
             <NavLink to="/discografia" className="block py-3">
               Discografía
             </NavLink>
+            {/*
             <button
               type="button"
               onClick={() => {
@@ -207,7 +208,7 @@ export function Layout() {
               className="block w-full py-3 text-left"
             >
               Apoyo
-            </button>
+            </button>*/}
             <NavLink to="/crear" className="block py-3">
               Publicar
             </NavLink>

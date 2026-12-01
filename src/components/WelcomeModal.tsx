@@ -32,6 +32,12 @@ type State =
 
 // El JSON es estático: se pide una sola vez y se comparte entre aperturas.
 let welcomePromise: Promise<WelcomeFile> | null = null
+let welcomeDataCache: WelcomeFile | null = null
+
+/** Devuelve el aviso ya cargado, para abrir el modal sin salto de altura. */
+export function getCachedWelcome(): WelcomeFile | null {
+  return welcomeDataCache
+}
 
 /** Carga el aviso de bienvenida desde `public/data/welcome.json`. */
 export function loadWelcome(): Promise<WelcomeFile> {
@@ -41,7 +47,9 @@ export function loadWelcome(): Promise<WelcomeFile> {
         if (!response.ok) {
           throw new Error(`No pudimos cargar la información (${response.status}).`)
         }
-        return (await response.json()) as WelcomeFile
+        const data = (await response.json()) as WelcomeFile
+        welcomeDataCache = data
+        return data
       })
       .catch((cause: unknown) => {
         // Permite reintentar si fue un error de red o el JSON no existía.
@@ -84,7 +92,10 @@ async function copyToClipboard(text: string): Promise<boolean> {
  * El contenido vive en `public/data/welcome.json` y no toca el backend.
  */
 export function WelcomeModal({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const [state, setState] = useState<State>({ status: 'loading' })
+  const [state, setState] = useState<State>(() => {
+    const cached = getCachedWelcome()
+    return cached ? { status: 'ready', data: cached } : { status: 'loading' }
+  })
   const [attempt, setAttempt] = useState(0)
   const [copiedEmail, setCopiedEmail] = useState<string | null>(null)
   const dialogRef = useRef<HTMLDivElement>(null)
@@ -95,7 +106,14 @@ export function WelcomeModal({ open, onClose }: { open: boolean; onClose: () => 
   useEffect(() => {
     if (!open) return
     let active = true
-    setState((previous) => (previous.status === 'ready' ? previous : { status: 'loading' }))
+    const cachedData = getCachedWelcome()
+    setState((previous) =>
+      previous.status === 'ready'
+        ? previous
+        : cachedData
+          ? { status: 'ready', data: cachedData }
+          : { status: 'loading' },
+    )
 
     loadWelcome()
       .then((data) => {
