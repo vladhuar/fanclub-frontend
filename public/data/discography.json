@@ -12,20 +12,20 @@
       "accent": "",
       "section": "discografia",
       "youtubePlaylistUrl": "https://www.youtube.com/playlist?list=PLZlZFx4Ru12AAfiLXT8wpHM4dLkNoeKNR",
-      "description": "Cuatro temas grabados en vivo durante el primer encuentro del club.",
+      "description": "13 canciones  para recordar, el mas reciente album de Jose Madero.",
       "tracks": [
         { "title": "¿y ahora que?", "duration": "4:39", "youtubeVideoId": "pH3zonR6M4g", "featured": false },
         { "title": "Dedos rotos y funerales", "duration": "4:09", "youtubeVideoId": "F7dyFU3SqfU", "featured": true },
-        { "title": "Semestre de Otoño", "duration": "3:40", "youtubeVideoId": "LEgqCgXEEBE", "featured": true },
+        { "title": "Semestre de Otoño", "duration": "3:40", "youtubeVideoId": "LEgqCgXEEBE", "featured": false },
         { "title": "Cursiva la Letra", "duration": "3:37", "youtubeVideoId": "olIKzaokYK0", "featured": true },
-        { "title": "Arrópame", "duration": "3:47", "youtubeVideoId": "r6_kN_Q585M", "featured": true },
-        { "title": "Para Su Consideración", "duration": "3:23", "youtubeVideoId": "KORxfhk2okY", "featured": true },
+        { "title": "Arrópame", "duration": "3:47", "youtubeVideoId": "r6_kN_Q585M", "featured": false },
+        { "title": "Para Su Consideración", "duration": "3:23", "youtubeVideoId": "KORxfhk2okY", "featured": false },
         { "title": "Postales desde el Fin del Mundo", "duration": "3:15", "youtubeVideoId": "OWg0d44hcIQ", "featured": true },
         { "title": "Tragedia Termina", "duration": "3:48", "youtubeVideoId": "TGs1uMHT678", "featured": true },
-        { "title": "El Ruiseñor", "duration": "4:27", "youtubeVideoId": "tHs-4Ps0Gv8", "featured": true },
-        { "title": "Especial de Medianoche", "duration": "3:47", "youtubeVideoId": "OjgwoIJneoI", "featured": true },
-        { "title": "Sigilosamente", "duration": "4:14", "youtubeVideoId": "AN8rqiS_H9Y", "featured": true },
-        { "title": "Hombre Piedra", "duration": "3:10", "youtubeVideoId": "cCSe5-yDumY", "featured": true },
+        { "title": "El Ruiseñor", "duration": "4:27", "youtubeVideoId": "tHs-4Ps0Gv8", "featured": false },
+        { "title": "Especial de Medianoche", "duration": "3:47", "youtubeVideoId": "OjgwoIJneoI", "featured": false },
+        { "title": "Sigilosamente", "duration": "4:14", "youtubeVideoId": "AN8rqiS_H9Y", "featured": false },
+        { "title": "Hombre Piedra", "duration": "3:10", "youtubeVideoId": "cCSe5-yDumY", "featured": false },
         { "title": "A Pesar de Mí", "duration": "4:13", "youtubeVideoId": "l8p8pie3Dg8", "featured": true }
   
       ]
@@ -40,18 +40,18 @@
       "accent": "#9D00FF",
       "section": "discografia",
       "youtubePlaylistUrl": "https://youtube.com/playlist?list=OLAK5uy_noqFTFpYhkJy6Fva6yjt9gCqKpBZIHCx0&si=2KezrgWCbIehnqeY",
-      "description": "Cuatro temas grabados en vivo durante el primer encuentro del club.",
+      "description": "Jose Madero Sarajevo Album Completo",
       "tracks": [
         { "title": "Hablemos del Campo", "duration": "4:23", "youtubeVideoId": "d34qL6AWbNo", "featured": false },
         { "title": "Cum Laude", "duration": "4:00", "youtubeVideoId": "yFir9oHlBCo", "featured": true },
         { "title": "Dia de Mayo", "duration": "3:50", "youtubeVideoId": "7U_4poJhmaQ", "featured": true },
-        { "title": "Rey Ahogado (ft Lasso)", "duration": "4:04", "youtubeVideoId": "zMpDDQLUTiA", "featured": true },
+        { "title": "Rey Ahogado (ft Lasso)", "duration": "4:04", "youtubeVideoId": "zMpDDQLUTiA", "featured": false },
         { "title": "Suspira sobre mí", "duration": "3:59", "youtubeVideoId": "cMXMx_5A2yA", "featured": true },
-        { "title": "Gardenias '87", "duration": "3:57", "youtubeVideoId": "1LRqzRquBt8", "featured": true },
-        { "title": "Dafne (ft Sofía Thompson)", "duration": "4:37", "youtubeVideoId": "ZHS0mwvIJps", "featured": true },
-        { "title": "Érase Una Bestia", "duration": "4:13", "youtubeVideoId": "ZtfuTNw0Zrg", "featured": true },
-        { "title": "Baila Conmigo", "duration": "3:54", "youtubeVideoId": "Tzfmc4Oadwo", "featured": true },
-        { "title": "Nueve Vidas", "duration": "3:49", "youtubeVideoId": "BHk8gD2arZI", "featured": true },
+        { "title": "Gardenias '87", "duration": "3:57", "youtubeVideoId": "1LRqzRquBt8", "featured": false },
+        { "title": "Dafne (ft Sofía Thompson)", "duration": "4:37", "youtubeVideoId": "ZHS0mwvIJps", "featured": false },
+        { "title": "Érase Una Bestia", "duration": "4:13", "youtubeVideoId": "ZtfuTNw0Zrg", "featured": false },
+        { "title": "Baila Conmigo", "duration": "3:54", "youtubeVideoId": "Tzfmc4Oadwo", "featured": false },
+        { "title": "Nueve Vidas", "duration": "3:49", "youtubeVideoId": "BHk8gD2arZI", "featured": false },
         { "title": "Luciérnaga", "duration": "5:31", "youtubeVideoId": "5BXifseEmkQ", "featured": true },
         { "title": "Noble Gas", "duration": "4:51", "youtubeVideoId": "kZhzRd74VZM", "featured": true }
        
@@ -72,18 +72,18 @@
       "description": "Quintó álbum solista de José Madero Vizcaíno.",
       "tracks": [
         { "title": "Quita Esa Cara", "duration": "4:18", "youtubeVideoId": "td--MagS-R8", "featured": false },
-        { "title": "Soy El Diluvio", "duration": "3:18", "youtubeVideoId": "G7uviLQFoUo", "featured": true },
+        { "title": "Soy El Diluvio", "duration": "3:18", "youtubeVideoId": "G7uviLQFoUo", "featured": false },
         { "title": "Cantar de Gesta", "duration": "3:35", "youtubeVideoId": "CTwIHE-4ZB4", "featured": true },
         { "title": "Quince Mil Días", "duration": "4:14", "youtubeVideoId": "IFpk3asyC-s", "featured": true },
         { "title": "Cerraron Chipinque", "duration": "4:22", "youtubeVideoId": "rjRelBT91cw", "featured": true },
-        { "title": "La Herida", "duration": "3:57", "youtubeVideoId": "C3HNP4mh0o", "featured": true },
-        { "title": "A Tu Merced", "duration": "4:20", "youtubeVideoId": "gxB2IReEkTE", "featured": true },
-        { "title": "Nadie más Vendrá", "duration": "3:44", "youtubeVideoId": "vial5q9950c", "featured": true },
-        { "title": "En Vano", "duration": "4:21", "youtubeVideoId": "3h3NSTyc6mM", "featured": true },
+        { "title": "La Herida", "duration": "3:57", "youtubeVideoId": "C3HNP4mh0o", "featured": false },
+        { "title": "A Tu Merced", "duration": "4:20", "youtubeVideoId": "gxB2IReEkTE", "featured": false },
+        { "title": "Nadie más Vendrá", "duration": "3:44", "youtubeVideoId": "vial5q9950c", "featured": false },
+        { "title": "En Vano", "duration": "4:21", "youtubeVideoId": "3h3NSTyc6mM", "featured": false },
         { "title": "Providencia a la Izquierda", "duration": "4:39", "youtubeVideoId": "rJ7mQ2-znOg", "featured": true },
-        { "title": "Documentales", "duration": "3:59", "youtubeVideoId": "fUlwXxx0zLY", "featured": true },
-        { "title": "Siempre Vos", "duration": "3:27", "youtubeVideoId": "sXi1iDtTGZY", "featured": true },
-        { "title": "Lo Dorado Desvanece", "duration": "3:22", "youtubeVideoId": "gm4VFI0z_AQ", "featured": true }
+        { "title": "Documentales", "duration": "3:59", "youtubeVideoId": "fUlwXxx0zLY", "featured": false },
+        { "title": "Siempre Vos", "duration": "3:27", "youtubeVideoId": "sXi1iDtTGZY", "featured": false },
+        { "title": "Lo Dorado Desvanece", "duration": "3:22", "youtubeVideoId": "gm4VFI0z_AQ", "featured": false }
        
   
       ]
@@ -104,15 +104,15 @@
         { "title": "Lamentable", "duration": "3:53", "youtubeVideoId": "gsFDLaXkyGA", "featured": false },
         { "title": "Violencia", "duration": "4:28", "youtubeVideoId": "AlGDoqlml6k", "featured": true },
         { "title": "Chambelán (nunca fui)", "duration": "4:36", "youtubeVideoId": "oJUuSa4F6g4", "featured": true },
-        { "title": "Codependientes", "duration": "4:00", "youtubeVideoId": "qOwHXCpAIME", "featured": true },
-        { "title": "O Discordia", "duration": "3:57", "youtubeVideoId": "ZJ8ft6syu-A", "featured": true },
+        { "title": "Codependientes", "duration": "4:00", "youtubeVideoId": "qOwHXCpAIME", "featured": false },
+        { "title": "O Discordia", "duration": "3:57", "youtubeVideoId": "ZJ8ft6syu-A", "featured": false },
         { "title": "Sin Ampersand", "duration": "4:04", "youtubeVideoId": "hhxNi0OcLqc", "featured": true },
         { "title": "Padre Nuestro", "duration": "4:33", "youtubeVideoId": "g8A4vVeDkRI", "featured": true },
-        { "title": "Tu Dedo Medio", "duration": "3:16", "youtubeVideoId": "4GByi-xWC4s", "featured": true },
-        { "title": "SSDD", "duration": "3:32", "youtubeVideoId": "7huCf60qfbk", "featured": true },
-        { "title": "Cara o Cruz", "duration": "4:02", "youtubeVideoId": "GTqvcyfB8r0", "featured": true },
-        { "title": "La Dama y El Moribundo", "duration": "5:26", "youtubeVideoId": "LCcVTo-Ceng", "featured": true },
-        { "title": "Imposible", "duration": "2:53", "youtubeVideoId": "NUKSOdHONR8", "featured": true }
+        { "title": "Tu Dedo Medio", "duration": "3:16", "youtubeVideoId": "4GByi-xWC4s", "featured": false },
+        { "title": "SSDD", "duration": "3:32", "youtubeVideoId": "7huCf60qfbk", "featured": false },
+        { "title": "Cara o Cruz", "duration": "4:02", "youtubeVideoId": "GTqvcyfB8r0", "featured": false },
+        { "title": "La Dama y El Moribundo", "duration": "5:26", "youtubeVideoId": "LCcVTo-Ceng", "featured": false },
+        { "title": "Imposible", "duration": "2:53", "youtubeVideoId": "NUKSOdHONR8", "featured": false }
         
        
   
@@ -123,24 +123,24 @@
       
       "id": "alba",
       "title": "Alba",
-      "cover": "https://youtube.com/playlist?list=PLAJJI3fAlP-tXRAGj8miUwVtEGQO2O1Zj&si=cqAxxWWQPjctU1wj",
+      "cover": "https://i.ytimg.com/vi/R4AYIpT9l3E/hqdefault.jpg?sqp=-oaymwEXCNACELwBSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLDH4-UAgrVlpmS9gYvZ2qeV963qiQ",
       "year": 2018,
       "type": "Album",
       "accent": "#D3D3D3",
       "section": "discografia",
-      "youtubePlaylistUrl": "https://youtube.com/playlist?list=PLhuQmd478lebxmnlA4m_cal-szjaVDtPL&si=yGVWv-TTrJn7DysS",
+      "youtubePlaylistUrl": "https://youtube.com/playlist?list=PLAJJI3fAlP-tXRAGj8miUwVtEGQO2O1Zj&si=SOWuMxEfyGdPAn-D",
       "description": "Tercer álbum solista de José Madero Vizcaíno.",
       "tracks": [
         { "title": "Willkommen", "duration": "2:53", "youtubeVideoId": "eqQ-r6_HUbo", "featured": false },
         { "title": "Aún Hay Más", "duration": "2:48", "youtubeVideoId": "iMenMXjVhu4", "featured": true },
         { "title": "Los de Septiembre", "duration": "3:15", "youtubeVideoId": "yWkVJwME1po", "featured": true },
-        { "title": "La Célula No Explotó", "duration": "2:51", "youtubeVideoId": "xPE6qEl5RHs", "featured": true },
+        { "title": "La Célula No Explotó", "duration": "2:51", "youtubeVideoId": "xPE6qEl5RHs", "featured": false },
         { "title": "Caballeros Británicos", "duration": "3:28", "youtubeVideoId": "0R5MZ7GScTg", "featured": true },
-        { "title": "Ahora y Hoy", "duration": "2:54", "youtubeVideoId": "JPOfj2dci7k", "featured": true },
+        { "title": "Ahora y Hoy", "duration": "2:54", "youtubeVideoId": "JPOfj2dci7k", "featured": false },
         { "title": "No Lo Cambio Por Nada", "duration": "3:15", "youtubeVideoId": "FEOeoHBOBpc", "featured": true },
         { "title": "Etrusco Único", "duration": "3:59", "youtubeVideoId": "wQYLFOyNCfc", "featured": true },
         { "title": "Maldita Rueda", "duration": "4:16", "youtubeVideoId": "U_ehOp-EJOM", "featured": true },
-        { "title": "Carrusel de Adultos", "duration": "3:38", "youtubeVideoId": "xPu-sjYQkfI", "featured": true }
+        { "title": "Carrusel de Adultos", "duration": "3:38", "youtubeVideoId": "xPu-sjYQkfI", "featured": false }
         
         
        
@@ -159,19 +159,19 @@
       "youtubePlaylistUrl": "https://youtube.com/playlist?list=OLAK5uy_k8PZ7RCWmx_PfufTJyAzRiD4t5deB1Aek&si=pwD02CSvgni3WBjG",
       "description": "El nuevo disco completo de Jose Madero | Noche",
       "tracks": [
-        { "title": "Noche de Lluvia", "duration": "2:26", "youtubeVideoId": "mHI-Z7qToL0", "featured": false },
+        { "title": "Noche de Lluvia", "duration": "2:26", "youtubeVideoId": "mHI-Z7qToL0", "featured": true },
         { "title": "Lo Sobrenatural", "duration": "2:57", "youtubeVideoId": "jcK2n-cIyOc", "featured": false },
         { "title": "MCMLXXX", "duration": "4:33", "youtubeVideoId": "eLwR3-R5Kmc", "featured": true },
         { "title": "Grandes Éxitos", "duration": "3:48", "youtubeVideoId": "SHZGb1TMx10", "featured": true },
         { "title": "El Ser Supremo", "duration": "4:01", "youtubeVideoId": "eLw-jMJp_BA", "featured": true },
         { "title": "Noche de Brujas", "duration": "4:28", "youtubeVideoId": "qF6CDiPb488", "featured": true },
-        { "title": "Una Nueva Identidad", "duration": "3:33", "youtubeVideoId": "RvyIwUT5rl8", "featured": true },
-        { "title": "Fantasmas", "duration": "3:28", "youtubeVideoId": "XVVWom8zJaQ", "featured": true },
-        { "title": "Noche de Baile", "duration": "3:45", "youtubeVideoId": "1kqDVLuiZWE", "featured": true },
-        { "title": "¡Esta Noche Es La Reunión!", "duration": "4:25", "youtubeVideoId": "IRTTduNz_Bg", "featured": true },
-        { "title": "Noche de Discoteque", "duration": "4:51", "youtubeVideoId": "wKy8ThEX3W8", "featured": true },
-        { "title": "Sonámbulos", "duration": "3:46", "youtubeVideoId": "IaXqDm9sk_0", "featured": true },
-        { "title": "Natt I Stockholm", "duration": "3:54", "youtubeVideoId": "_1hn88KNibQ", "featured": true }
+        { "title": "Una Nueva Identidad", "duration": "3:33", "youtubeVideoId": "RvyIwUT5rl8", "featured": false },
+        { "title": "Fantasmas", "duration": "3:28", "youtubeVideoId": "XVVWom8zJaQ", "featured": false },
+        { "title": "Noche de Baile", "duration": "3:45", "youtubeVideoId": "1kqDVLuiZWE", "featured": false },
+        { "title": "¡Esta Noche Es La Reunión!", "duration": "4:25", "youtubeVideoId": "IRTTduNz_Bg", "featured": false },
+        { "title": "Noche de Discoteque", "duration": "4:51", "youtubeVideoId": "wKy8ThEX3W8", "featured": false },
+        { "title": "Sonámbulos", "duration": "3:46", "youtubeVideoId": "IaXqDm9sk_0", "featured": false },
+        { "title": "Natt I Stockholm", "duration": "3:54", "youtubeVideoId": "_1hn88KNibQ", "featured": false }
        
   
       ]
