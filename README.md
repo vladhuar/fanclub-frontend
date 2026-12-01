@@ -152,11 +152,34 @@ La cabecera incluye **Apoyo**, que abre un modal sin cambiar de ruta. El conteni
 - Los links externos abren en otra pestaña; los `mailto:` se abren en el cliente de correo.
 - Si el JSON falta o es inválido, el modal muestra el error y un botón **Reintentar**.
 
+## Aviso de bienvenida
+
+La primera visita del día abre un modal con el disclaimer del proyecto: de quién es, para quién es, de dónde salen los recursos y los términos de uso. Se muestra **una vez por navegador y por día** (guarda la fecha en `localStorage`) y se puede reabrir desde **Información** en el pie de página.
+
+Todo el contenido vive en `public/data/welcome.json`, así que se puede editar sin tocar el backend:
+
+```json
+{
+  "enabled": true,
+  "badge": "Antes de entrar",
+  "title": "Bienvenido a JMV Fans",
+  "intro": "Texto de presentación.",
+  "blocks": [{ "title": "Un proyecto de fans", "body": "Disclaimer, alcance y fuentes." }],
+  "links": [{ "label": "Contacto", "url": "mailto:hola@ejemplo.com", "description": "Escribinos." }],
+  "updated_at": "2026-11-30",
+  "acceptLabel": "Entendido"
+}
+```
+
+- `enabled: false` desactiva la apertura automática; el link **Información** sigue disponible.
+- Si el JSON falta o falla, el sitio carga sin aviso y no bloquea la navegación.
+- La fecha y la clave de `localStorage` (`hub3-welcome-date`) se controlan en `src/components/Layout.tsx`.
+
 ## Discografía
 
 El contenido es estático: se edita `public/data/discography.json` y la página lo carga con `fetch` al entrar a `/discografia`. No requiere cambios en el backend; para verlo en producción hay que volver a publicar el sitio, porque el JSON se copia a `dist/data/` en cada build.
 
-La página agrupa los lanzamientos en dos pestañas de sección, **Discografía** y **Singles**, y muestra una tira de pestañas con la portada de cada álbum. Al elegir una pestaña, la tarjeta cambia y el color de acento del lanzamiento tiñe la pestaña, el borde, el badge y la portada. La pestaña activa se refleja en la URL (`/discografia?album=<id>`), así se puede compartir.
+La página agrupa los lanzamientos en tres pestañas de sección, **Discografía**, **Singles** y **Otros**, y muestra una tira de pestañas con la portada de cada álbum. Al elegir una pestaña, la tarjeta cambia y el color de acento del lanzamiento tiñe la pestaña, el borde, el badge y la portada. La pestaña activa se refleja en la URL (`/discografia?album=<id>`), así se puede compartir.
 
 Para agregar un álbum o playlist solo hace falta su URL pública de YouTube:
 
@@ -174,7 +197,7 @@ El único campo necesario para que la tarjeta tenga reproductor es `youtubePlayl
 |---|---|
 | `title` | Se muestra `Playlist N` |
 | `type` | `Playlist` |
-| `section` | Se deduce del `type`: `Single` va a Singles y el resto a Discografía |
+| `section` | Se deduce del `type`: `Single` va a Singles y el resto a Discografía. Usa `Otros` para recopilatorios, deluxes y material especial |
 | `accent` | Color rotativo de la paleta del club |
 | `cover` | Miniatura de YouTube del primer tema con ID; si no hay, degradado con iniciales |
 | `year` | Se oculta el año |
@@ -200,7 +223,7 @@ Si quieres la tarjeta completa, añade los campos que necesites. El reproductor 
 }
 ```
 
-- `section` acepta `discografia` o `singles` (también `single`). Si se omite, un `type` que contenga “Single” va a Singles y el resto a Discografía.
+- `section` acepta `discografia`, `singles` u `otros` (también `single`). Si se omite, un `type` que contenga “Single” va a Singles y el resto a Discografía.
 - `accent` es el color de la pestaña activa y de la tarjeta; si falta, rota la paleta del club.
 - `cover` es opcional. Si falta, se usa la miniatura de YouTube del primer tema con `youtubeVideoId`/`youtubeUrl`; si no hay, se dibuja un degradado con las iniciales.
 - Las pestañas se navegan con clic, flechas izquierda/derecha, Home y End. La tarjeta conserva el reproductor y la lista de temas sin cambios.
@@ -260,7 +283,8 @@ YouTube exige que su reproductor sea visible mientras suena el audio; ocultar el
 - `GET /credentials/me/qr` devuelve el serial y el token de la credencial propia.
 - El QR se genera localmente con `qrcode.react` y apunta a `{QR_BASE_URL}/verificar/{token}`; esa base la define el backend con la variable `QR_BASE_URL`.
 - `/verificar/:token` consulta `GET /credentials/verify/{token}` y muestra si la credencial es válida.
-- La credencial se puede descargar como **dos PNG** (frente y reverso) de `1011 × 638 px` a 300 DPI, equivalentes a `85.6 × 53.98 mm` (tamaño cédula / tarjeta). La impresión usa hoja carta y coloca cada cara a tamaño real en su propia página.
+- La credencial se puede descargar como **dos PNG** (frente y reverso) de `1011 × 638 px` a 300 DPI, equivalentes a `85.6 × 53.98 mm` (tamaño cédula / tarjeta). El botón **Descargar** agrupa las opciones: ambas caras, solo frente o solo reverso.
+- La impresión usa hoja carta y respeta ese tamaño real. El botón **Imprimir** ofrece **ambas caras en 1 hoja** (lado a lado, para recortar) o **una cara por hoja** (para imprimir a doble faz desde el diálogo del navegador).
 - El nivel de una credencial ya emitida se puede cambiar desde el panel admin (`Standard`, `VIP` o `Founder`). El serial se conserva para no invalidar credenciales impresas ni el QR.
 
 ## Perfiles, edición y media
@@ -288,6 +312,6 @@ src/
 ├── lib/          # Cliente HTTP, discografía, formato y países
 └── pages/        # Inicio, feed, discografía, verificación, login, registro, crear, perfil y admin
 public/
-├── data/         # JSON estático de la discografía y del modal Apoyo
+├── data/         # JSON estático de la discografía, Apoyo y aviso de bienvenida
 └── hero/         # Media opcional del hero
 ```

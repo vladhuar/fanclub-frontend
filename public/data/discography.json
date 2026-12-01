@@ -1,13 +1,14 @@
 {
   "title": "Discografía",
-  "intro": "Lanzamientos, sesiones y colaboraciones del club. Este archivo es estático: la página lo pide por fetch al entrar y no consulta al backend.",
+  "intro": "Lanzamientos, sencillos y colaboraciones de Jose Madero.",
   "updated_at": "2026-11-24",
   "releases": [
     {
-      "id": "1",
+      "id": "querido",
       "title": "Querido...",
-      "cover": "https://i9.ytimg.com/s_p/OLAK5uy_mCgrBoTo9bxJc9fWIQE50nUUA6LMunPKQ/maxresdefault.jpg?sqp=CJijs9gGir7X7AMICLG66NQGEAE=&rs=AOn4CLA0JN1RHA7e89aql8FKQ63BfaZfNw&v=1788484913",
+      "cover": "https://i.ytimg.com/vi/Qo8bNYTQdUw/hqdefault.jpg?sqp=-oaymwEXCNACELwBSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLAOmuANT3DnPrliWgyzkStFVqeKrg",
       "year": 2026,
+      "type": "Album",
       "accent": "",
       "section": "discografia",
       "youtubePlaylistUrl": "https://www.youtube.com/playlist?list=PLZlZFx4Ru12AAfiLXT8wpHM4dLkNoeKNR",
@@ -31,10 +32,11 @@
     },
     {
       
-      "id": "2",
+      "id": "sarajevo",
       "title": "Sarajevo",
-      "cover": "https://i9.ytimg.com/s_p/OLAK5uy_noqFTFpYhkJy6Fva6yjt9gCqKpBZIHCx0/maxresdefault.jpg?sqp=CPCns9gGir7X7AMICJ2er70GEAE=&rs=AOn4CLC5wLTVPOAUHL45AZ9Vgmc38Thxzg&v=1739312925",
+      "cover": "https://i9.ytimg.com/s_p/OLAK5uy_noqFTFpYhkJy6Fva6yjt9gCqKpBZIHCx0/sddefault.jpg?sqp=CIiUt9gGir7X7AMICJ2er70GEAE=&rs=AOn4CLB_uNPwhiQuygyZx7nrJUt9NQGq-w&v=1739312925",
       "year": 2024,
+      "type": "Album",
       "accent": "#9D00FF",
       "section": "discografia",
       "youtubePlaylistUrl": "https://youtube.com/playlist?list=OLAK5uy_noqFTFpYhkJy6Fva6yjt9gCqKpBZIHCx0&si=2KezrgWCbIehnqeY",
@@ -59,10 +61,11 @@
 
      {
       
-      "id": "3",
+      "id": "giallo",
       "title": "Giallo",
       "cover": "https://i.ytimg.com/vi/gm4VFI0z_AQ/hqdefault.jpg?sqp=-oaymwEXCNACELwBSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLCoqG7SEtuDuRrOY3f-gxWouDcvkw",
       "year": 2022,
+      "type": "Album",
       "accent": "#FFDE21",
       "section": "discografia",
       "youtubePlaylistUrl": "https://youtube.com/playlist?list=PLAJJI3fAlP-vJTbHqhFQj7YjF5rDI83zl&si=IjApuvsMDCAaYapa",
@@ -85,29 +88,186 @@
   
       ]
     },
-    {
-      "id": "archivo-2024",
-      "title": "Archivo 2024",
-      "section": "singles",
-      "year": 2024,
-      "type": "Recopilatorio",
-      "accent": "#12643a",
-      "description": "Una selección de demos y grabaciones caseras que dieron origen al proyecto.",
+
+     {
+      
+      "id": "psalmos",
+      "title": "Psalmos",
+      "cover": "https://i.ytimg.com/vi/gsFDLaXkyGA/hqdefault.jpg?sqp=-oaymwEXCNACELwBSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLBH_nxBpVVnr3Ajl2mWVY5yAN8M9w",
+      "year": 2019,
+      "type": "Album",
+      "accent": "#325FA9",
+      "section": "discografia",
+      "youtubePlaylistUrl": "https://youtube.com/playlist?list=PLhuQmd478lebxmnlA4m_cal-szjaVDtPL&si=yGVWv-TTrJn7DysS",
+      "description": "El nuevo disco completo de Jose Madero | Psalmos",
       "tracks": [
-        { "title": "Demo de verano", "duration": "2:58", "featured": false },
-        { "title": "Boceto en gris", "duration": "3:12", "featured": false },
-        { "title": "Madrugada", "duration": "4:21", "featured": true },
-        { "title": "Archivo", "duration": "2:40", "featured": false },
-        { "title": "Fuera de toma", "duration": "1:55", "featured": false }
+        { "title": "Lamentable", "duration": "3:53", "youtubeVideoId": "gsFDLaXkyGA", "featured": false },
+        { "title": "Violencia", "duration": "4:28", "youtubeVideoId": "AlGDoqlml6k", "featured": true },
+        { "title": "Chambelán (nunca fui)", "duration": "4:36", "youtubeVideoId": "oJUuSa4F6g4", "featured": true },
+        { "title": "Codependientes", "duration": "4:00", "youtubeVideoId": "qOwHXCpAIME", "featured": true },
+        { "title": "O Discordia", "duration": "3:57", "youtubeVideoId": "ZJ8ft6syu-A", "featured": true },
+        { "title": "Sin Ampersand", "duration": "4:04", "youtubeVideoId": "hhxNi0OcLqc", "featured": true },
+        { "title": "Padre Nuestro", "duration": "4:33", "youtubeVideoId": "g8A4vVeDkRI", "featured": true },
+        { "title": "Tu Dedo Medio", "duration": "3:16", "youtubeVideoId": "4GByi-xWC4s", "featured": true },
+        { "title": "SSDD", "duration": "3:32", "youtubeVideoId": "7huCf60qfbk", "featured": true },
+        { "title": "Cara o Cruz", "duration": "4:02", "youtubeVideoId": "GTqvcyfB8r0", "featured": true },
+        { "title": "La Dama y El Moribundo", "duration": "5:26", "youtubeVideoId": "LCcVTo-Ceng", "featured": true },
+        { "title": "Imposible", "duration": "2:53", "youtubeVideoId": "NUKSOdHONR8", "featured": true }
+        
+       
+  
+      ]
+    },
+
+     {
+      
+      "id": "alba",
+      "title": "Alba",
+      "cover": "https://youtube.com/playlist?list=PLAJJI3fAlP-tXRAGj8miUwVtEGQO2O1Zj&si=cqAxxWWQPjctU1wj",
+      "year": 2018,
+      "type": "Album",
+      "accent": "#D3D3D3",
+      "section": "discografia",
+      "youtubePlaylistUrl": "https://youtube.com/playlist?list=PLhuQmd478lebxmnlA4m_cal-szjaVDtPL&si=yGVWv-TTrJn7DysS",
+      "description": "Tercer álbum solista de José Madero Vizcaíno.",
+      "tracks": [
+        { "title": "Willkommen", "duration": "2:53", "youtubeVideoId": "eqQ-r6_HUbo", "featured": false },
+        { "title": "Aún Hay Más", "duration": "2:48", "youtubeVideoId": "iMenMXjVhu4", "featured": true },
+        { "title": "Los de Septiembre", "duration": "3:15", "youtubeVideoId": "yWkVJwME1po", "featured": true },
+        { "title": "La Célula No Explotó", "duration": "2:51", "youtubeVideoId": "xPE6qEl5RHs", "featured": true },
+        { "title": "Caballeros Británicos", "duration": "3:28", "youtubeVideoId": "0R5MZ7GScTg", "featured": true },
+        { "title": "Ahora y Hoy", "duration": "2:54", "youtubeVideoId": "JPOfj2dci7k", "featured": true },
+        { "title": "No Lo Cambio Por Nada", "duration": "3:15", "youtubeVideoId": "FEOeoHBOBpc", "featured": true },
+        { "title": "Etrusco Único", "duration": "3:59", "youtubeVideoId": "wQYLFOyNCfc", "featured": true },
+        { "title": "Maldita Rueda", "duration": "4:16", "youtubeVideoId": "U_ehOp-EJOM", "featured": true },
+        { "title": "Carrusel de Adultos", "duration": "3:38", "youtubeVideoId": "xPu-sjYQkfI", "featured": true }
+        
+        
+       
+  
       ]
     },
     {
-      "id": "sesiones-vol-3",
-      "title": "Sesiones, Vol. 1",
-      "cover": "https://i.ytimg.com/vi/gm4VFI0z_AQ/hqdefault.jpg?sqp=-oaymwEXCNACELwBSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLCoqG7SEtuDuRrOY3f-gxWouDcvkw",
-      "accent": "#FFDE21",
+      
+      "id": "noche",
+      "title": "Noche",
+      "cover": "https://i.ytimg.com/vi/FnDME2swTJw/hqdefault.jpg?sqp=-oaymwExCNACELwBSFryq4qpAyMIARUAAIhCGAHwAQH4Af4JgALQBYoCDAgAEAEYZSBlKGUwDw==&rs=AOn4CLB7OjTvjUbyrGwwKEg9I6KrmEm5Mw",
+      "year": 2019,
+      "type": "Album",
+      "accent": "#000000",
       "section": "discografia",
-      "youtubePlaylistUrl": "https://youtube.com/playlist?list=PL3Id6a5SbMeiIEPXr9LeNRlW1Oe6N0ZLw&si=X3JnrHOPX_0GHd-O"
-    }
+      "youtubePlaylistUrl": "https://youtube.com/playlist?list=OLAK5uy_k8PZ7RCWmx_PfufTJyAzRiD4t5deB1Aek&si=pwD02CSvgni3WBjG",
+      "description": "El nuevo disco completo de Jose Madero | Noche",
+      "tracks": [
+        { "title": "Noche de Lluvia", "duration": "2:26", "youtubeVideoId": "mHI-Z7qToL0", "featured": false },
+        { "title": "Lo Sobrenatural", "duration": "2:57", "youtubeVideoId": "jcK2n-cIyOc", "featured": false },
+        { "title": "MCMLXXX", "duration": "4:33", "youtubeVideoId": "eLwR3-R5Kmc", "featured": true },
+        { "title": "Grandes Éxitos", "duration": "3:48", "youtubeVideoId": "SHZGb1TMx10", "featured": true },
+        { "title": "El Ser Supremo", "duration": "4:01", "youtubeVideoId": "eLw-jMJp_BA", "featured": true },
+        { "title": "Noche de Brujas", "duration": "4:28", "youtubeVideoId": "qF6CDiPb488", "featured": true },
+        { "title": "Una Nueva Identidad", "duration": "3:33", "youtubeVideoId": "RvyIwUT5rl8", "featured": true },
+        { "title": "Fantasmas", "duration": "3:28", "youtubeVideoId": "XVVWom8zJaQ", "featured": true },
+        { "title": "Noche de Baile", "duration": "3:45", "youtubeVideoId": "1kqDVLuiZWE", "featured": true },
+        { "title": "¡Esta Noche Es La Reunión!", "duration": "4:25", "youtubeVideoId": "IRTTduNz_Bg", "featured": true },
+        { "title": "Noche de Discoteque", "duration": "4:51", "youtubeVideoId": "wKy8ThEX3W8", "featured": true },
+        { "title": "Sonámbulos", "duration": "3:46", "youtubeVideoId": "IaXqDm9sk_0", "featured": true },
+        { "title": "Natt I Stockholm", "duration": "3:54", "youtubeVideoId": "_1hn88KNibQ", "featured": true }
+       
+  
+      ]
+    },
+    {
+      
+      "id": "carmesi",
+      "title": "Carmesí",
+      "cover": "https://i9.ytimg.com/s_p/OLAK5uy_lVLTr1NEL-_VXclLyovra_50faOSquNA0/sddefault.jpg?sqp=COSft9gGir7X7AMICLCNrr0GEAE=&rs=AOn4CLCh_NVfXJ-VCTuSYez67a2NseMJAQ&v=1739294384",
+      "year": 2016,
+      "type": "Album",
+      "accent": "#B22222",
+      "section": "discografia",
+      "youtubePlaylistUrl": "https://youtube.com/playlist?list=OLAK5uy_lVLTr1NEL-_VXclLyovra_50faOSquNA0&si=WIFSumauWe-Mhj5G",
+      "description": "Primer disco solista de Jose Madero | Carmesí",
+      "tracks": [
+        { "title": "Lunes 28", "duration": "3:50", "youtubeVideoId": "UGllZSBPk6U", "featured": true },
+        { "title": "Con Ustedes, La Rocola Humana", "duration": "3:39", "youtubeVideoId": "DynSmdP6CNY", "featured": false },
+        { "title": "Literatura Rusa", "duration": "3:58", "youtubeVideoId": "JPaOBeBg0lk", "featured": true },
+        { "title": "No Como El Filme", "duration": "4:06", "youtubeVideoId": "LmWnTttTfg", "featured": false },
+        { "title": "Entre Comillas", "duration": "2:55", "youtubeVideoId": "aRBmoXbh0Bs", "featured": false },
+        { "title": "Plural Siendo Singular", "duration": "3:34", "youtubeVideoId": "q1YdzTJNmiLE", "featured": true },
+        { "title": "Abril", "duration": "4:28", "youtubeVideoId": "wGTc1gGWuHQ", "featured": false },
+        { "title": "Teo El Gato Persa Rinde Su Declaración", "duration": "4:04", "youtubeVideoId": "gz7Ma6tLcBw", "featured": false },
+        { "title": "Puerto Partida (Soy un Cobarde)", "duration": "4:22", "youtubeVideoId": "b4AdPPk4gQU", "featured": false },
+        { "title": "Sinmigo", "duration": "3:41", "youtubeVideoId": "s1tgsF9THEs", "featured": true },
+        { "title": "El Mundo de Mi Almohada", "duration": "4:08", "youtubeVideoId": "LF89UpkFsWo", "featured": false },
+        { "title": "¿A Poco No?", "duration": "3:48", "youtubeVideoId": "kB0lQRoSCYw", "featured": false },
+        { "title": "Siempre Tendremos Dallas", "duration": "4:12", "youtubeVideoId": "9qkAtlACA2o", "featured": false }
+       
+  
+      ]
+    },
+    {
+      "id": "canciones-miseras",
+      "title": "Canciones Miseras",
+      "cover": "https://i.ytimg.com/vi/ugFT34iTftI/hqdefault.jpg?sqp=-oaymwExCNACELwBSFryq4qpAyMIARUAAIhCGAHwAQH4Af4JgALQBYoCDAgAEAEYZSBfKFgwDw==&rs=AOn4CLAMmdR9BM1md2CH8XIqf4Sw3AQmJQ",
+      "year": 2016,
+      "type": "Play list",
+      "accent": "#EDE8D0",
+      "section": "Otros",
+      "youtubePlaylistUrl": "https://youtube.com/playlist?list=PLZlZFx4Ru12AsPs4zyP06uksSf9c90Ttc&si=VYEVuBs0mfNdbkUe",
+       "description": "Una selección de demos y grabaciones caseras que dieron origen al proyecto.",
+  "tracks": [
+    { "title": "Ojalá", "duration": "4:10", "featured": true },
+    { "title": "Final Ruin", "duration": "3:46", "featured": false },
+    { "title": "Riesgo de Contagio", "duration": "3:20", "featured": false },
+    { "title": "La Petite Mort", "duration": "4:50", "featured": false },
+    { "title": "Mercedes", "duration": "3:52", "featured": false },
+    { "title": "Teoremas, etc.", "duration": "3:46", "featured": false },
+    { "title": "Peonías pt. 3", "duration": "4:01", "featured": false },
+    { "title": "Invócame", "duration": "4:17", "featured": true },
+    { "title": "Campeones del Mundo", "duration": "6:08", "featured": false },
+    { "title": "Rayo de Luz", "duration": "5:41", "featured": false },
+    { "title": "Zero", "duration": "4:32", "featured": false },
+    { "title": "Mentón Abajo", "duration": "3:18", "featured": false },
+    { "title": "El Méndigo Día del Padre", "duration": "4:26", "featured": false },
+    { "title": "Vidrio por Doquier", "duration": "3:36", "featured": false }
+    ]
+    },
+    {
+  "id": "carmesi-deluxe",
+  "title": "Carmesí (Deluxe)",
+  "cover": "https://i.ytimg.com/vi/oryXBXrUfNA/hqdefault.jpg?sqp=-oaymwEXCNACELwBSFryq4qpAwkIARUAAIhCGAE=&rs=AOn4CLAUXwhYWJUqBS7Gxd01_RoMVUg-gA",
+  "year": 2016,
+  "type": "Deluxe",
+  "accent": "#8B0000",
+  "section": "Otros",
+  "youtubePlaylistUrl": "https://youtube.com/playlist?list=PL6IBeQLVO73tRKS0BHDU-40aRiRmMo9aW&si=_d9BSybEHMF9k8xA",
+  "description": "Edición Deluxe del primer álbum como solista de José Madero, cinco temas adicionales, entre ellos covers y canciones inéditas.",
+  "tracks": [
+    { "title": "El Pájaro Vio El Cielo Y Se Voló", "duration": "3:45", "youtubeVideoId": "oryXBXrUfNA", "featured": false },
+    { "title": "Sólo Un Momento", "duration": "4:20", "youtubeVideoId": "7-9NHg1Dgz8", "featured": false },
+    { "title": "Conversaciones Sobre Anatomía", "duration": "4:17", "youtubeVideoId": "xMDIpcl6uTM", "featured": false },
+    
+    
+    { "title": "El Camino A Pie", "duration": "4:25", "youtubeVideoId": "bnz26zt5_tE", "featured": false },
+    { "title": "Monumental", "duration": "3:23", "youtubeVideoId": "oYwqOhfgZL4", "featured": false },
+    {"title": "Rompope para uno", "duration": "3:34", "youtubeVideoId": "XO3eA8kb3Ss", "featured": true }
+   
+  ]
+},
+ {
+  "id": "rompope-para-uno",
+  "title": "Rompope para uno",
+  "cover": "https://yt3.googleusercontent.com/4ELrSpuwod83eEQHdnIOvMmK32IXZidl8lyp5rLVdB9WTwdcjc9NHqGGjSV2Ex015ct7lubxz787foQ",
+  "year": 2018,
+  "type": "Single",
+  "accent": "#8B0000",
+  "section": "Singles",
+  "youtubePlaylistUrl": "https://youtube.com/playlist?list=PLFZUaCFyMUFg&si=7KOo-YE4zPC65MNX",
+  "description": "Sencillo Rompope para uno",
+  "tracks": [
+   { "title": "Rompope para uno", "duration": "3:34", "youtubeVideoId": "XO3eA8kb3Ss", "featured": true }
+   
+  ]
+}
   ]
 }

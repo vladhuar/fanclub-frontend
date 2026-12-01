@@ -9,9 +9,9 @@ const ICONS: Record<SocialIconName, ReactNode> = {
       <path d="M22 12a10 10 0 1 0-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.77-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.45 2.89h-2.33v6.99A10 10 0 0 0 22 12Z" />
     </svg>
   ),
-  x: (
-    <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
-      <path d="M18.9 2H22l-6.77 7.74L23.2 22h-6.23l-4.88-6.38L6.5 22H3.4l7.24-8.28L2.8 2h6.39l4.41 5.83L18.9 2Zm-1.09 17.84h1.72L7.27 3.99H5.42l12.39 15.85Z" />
+  spotify: (
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+      <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0Zm5.5 17.31a.75.75 0 0 1-1.03.25c-2.82-1.72-6.37-2.11-10.55-1.16a.75.75 0 1 1-.33-1.46c4.57-1.04 8.5-.6 11.66 1.34.35.21.46.67.25 1.03Zm1.47-3.27a.94.94 0 0 1-1.29.31c-3.23-1.98-8.15-2.56-11.97-1.4a.94.94 0 1 1-.54-1.8c4.36-1.32 9.78-.68 13.49 1.6.44.27.58.85.31 1.29Zm.13-3.41C15.23 8.34 8.85 8.13 5.16 9.25a1.12 1.12 0 1 1-.65-2.15c4.24-1.29 11.28-1.04 15.72 1.59a1.12 1.12 0 0 1-1.15 1.93Z" />
     </svg>
   ),
   tiktok: (
@@ -38,20 +38,23 @@ const ICONS: Record<SocialIconName, ReactNode> = {
 export function SocialLinks({ className = '' }: { className?: string }) {
   return (
     <ul className={`flex flex-wrap items-center gap-2 ${className}`.trim()}>
-      {club.socials.map((social) => (
-        <li key={social.label}>
-          <a
-            href={social.url}
-            target={social.url === '#' ? undefined : '_blank'}
-            rel={social.url === '#' ? undefined : 'noopener noreferrer'}
-            aria-label={social.label}
-            title={social.label}
-            className="grid h-9 w-9 place-items-center rounded-full border border-line bg-panel/60 text-mute backdrop-blur transition-colors hover:border-brand hover:text-brand"
-          >
-            {ICONS[social.icon]}
-          </a>
-        </li>
-      ))}
+      {club.socials.map((social) => {
+        const placeholder = (social.url as string) === '#'
+        return (
+          <li key={social.label}>
+            <a
+              href={social.url}
+              target={placeholder ? undefined : '_blank'}
+              rel={placeholder ? undefined : 'noopener noreferrer'}
+              aria-label={social.label}
+              title={social.label}
+              className="grid h-9 w-9 place-items-center rounded-full border border-line bg-panel/60 text-mute backdrop-blur transition-colors hover:border-brand hover:text-brand"
+            >
+              {ICONS[social.icon]}
+            </a>
+          </li>
+        )
+      })}
     </ul>
   )
 }

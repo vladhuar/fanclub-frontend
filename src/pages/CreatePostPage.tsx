@@ -174,7 +174,7 @@ export function CreatePostPage() {
           </h1>
         </div>
         <Link to="/" className="text-sm font-bold text-mute hover:text-brand">
-          ← Volver al feed
+          ← Regresar
         </Link>
       </div>
 
@@ -193,7 +193,7 @@ export function CreatePostPage() {
                 required
                 maxLength={200}
                 className={inputClass}
-                placeholder="Lanzamos nuestra primera versión"
+                placeholder="Lanzamos nuestra primera publicación"
                 value={title}
                 onChange={(event) => setTitle(event.target.value)}
               />
@@ -208,7 +208,7 @@ export function CreatePostPage() {
                 rows={7}
                 maxLength={20000}
                 className={`${inputClass} resize-y`}
-                placeholder="Contá qué pasó, quién participó y por qué es importante para la comunidad…"
+                placeholder="Cuenta qué pasó, quién participó y por qué es importante para la comunidad…"
                 value={content}
                 onChange={(event) => setContent(event.target.value)}
               />
@@ -358,8 +358,7 @@ export function CreatePostPage() {
             )}
           </article>
           <p className="mt-4 text-xs leading-relaxed text-mute">
-            Las imágenes se suben directo al almacenamiento con una URL firmada. El video se valida
-            contra la lista de proveedores permitidos del backend.
+            
           </p>
         </aside>
       </div>

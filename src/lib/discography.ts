@@ -12,7 +12,7 @@ export interface Track {
 }
 
 /** Secciones visibles de la página. */
-export type SectionId = 'discografia' | 'singles'
+export type SectionId = 'discografia' | 'singles' | 'otros'
 
 export interface Section {
   id: SectionId
@@ -73,6 +73,7 @@ export interface Discography {
 export const SECTIONS: ReadonlyArray<Section> = [
   { id: 'discografia', label: 'Discografía' },
   { id: 'singles', label: 'Singles' },
+  { id: 'otros', label: 'Otros' },
 ]
 
 /** Paleta rotativa para lanzamientos sin `accent` propio. */
@@ -171,6 +172,15 @@ function normalizeText(value?: string): string {
  */
 export function sectionFor(section: string | undefined, type: string | undefined): SectionId {
   const declared = normalizeText(section)
+  if (
+    declared === 'otro' ||
+    declared === 'otros' ||
+    declared === 'otras' ||
+    declared === 'other' ||
+    declared === 'others'
+  ) {
+    return 'otros'
+  }
   if (declared === 'single' || declared === 'singles') return 'singles'
   if (
     declared === 'discografia' ||

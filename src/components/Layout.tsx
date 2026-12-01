@@ -4,7 +4,28 @@ import { useAuth } from '../auth/AuthContext'
 import { brandName, club } from '../club'
 import { usePlayer } from '../player/PlayerContext'
 import { Avatar } from './Avatar'
+import { SocialLinks } from './SocialLinks'
 import { SupportModal } from './SupportModal'
+import { WelcomeModal, loadWelcome } from './WelcomeModal'
+
+const WELCOME_STORAGE_KEY = 'hub3-welcome-date'
+
+/** Fecha local en formato YYYY-MM-DD para el aviso diario. */
+function todayKey(): string {
+  const now = new Date()
+  const month = String(now.getMonth() + 1).padStart(2, '0')
+  const day = String(now.getDate()).padStart(2, '0')
+  return `${now.getFullYear()}-${month}-${day}`
+}
+
+function readWelcomeDate(): string | null {
+  try {
+    return localStorage.getItem(WELCOME_STORAGE_KEY)
+  } catch {
+    // Almacenamiento bloqueado (modo privado): se comporta como no visitado.
+    return null
+  }
+}
 
 const navLinkClass = ({ isActive }: { isActive: boolean }) =>
   `transition-colors hover:text-brand ${isActive ? 'text-brand' : ''}`
@@ -15,12 +36,37 @@ export function Layout() {
   const { mode: playerMode } = usePlayer()
   const [menuOpen, setMenuOpen] = useState(false)
   const [supportOpen, setSupportOpen] = useState(false)
+  const [welcomeOpen, setWelcomeOpen] = useState(false)
   const location = useLocation()
   const navigate = useNavigate()
   const isAdmin = user?.role === 'admin' || user?.role === 'superadmin'
   const year = new Date().getFullYear()
 
   const closeSupport = useCallback(() => setSupportOpen(false), [])
+  const closeWelcome = useCallback(() => {
+    setWelcomeOpen(false)
+    try {
+      localStorage.setItem(WELCOME_STORAGE_KEY, todayKey())
+    } catch {
+      // Sin almacenamiento el aviso vuelve a mostrarse en la próxima visita.
+    }
+  }, [])
+
+  // Aviso de primera vista: una vez por navegador y por día.
+  useEffect(() => {
+    if (readWelcomeDate() === todayKey()) return
+    let active = true
+    loadWelcome()
+      .then((data) => {
+        if (active && data.enabled !== false) setWelcomeOpen(true)
+      })
+      .catch(() => {
+        // Si el JSON no carga, el sitio sigue funcionando sin aviso.
+      })
+    return () => {
+      active = false
+    }
+  }, [])
 
   // Cierra el menú móvil y vuelve arriba al cambiar de ruta.
   useEffect(() => {
@@ -205,19 +251,18 @@ export function Layout() {
           </Link>
           <div className="text-sm text-mute">
             <p>{club.tagline}</p>
-            <p>{club.email}</p>
+            <a
+              href={`mailto:${club.email}`}
+              className="transition-colors hover:text-brand"
+            >
+              {club.email}
+            </a>
           </div>
-          <div className="flex gap-5 text-sm font-medium">
-            {club.socials.map((social) => (
-              <a
-                key={social.label}
-                className="hover:text-brand"
-                href={social.url}
-                aria-label={social.label}
-              >
-                {social.label}
-              </a>
-            ))}
+          <div className="flex flex-wrap items-center gap-4 text-sm font-medium">
+            <button type="button" onClick={() => setWelcomeOpen(true)} className="hover:text-brand">
+              Información
+            </button>
+            <SocialLinks />
           </div>
         </div>
         <p className="border-t border-line px-5 py-4 text-center text-xs text-mute">
@@ -226,6 +271,7 @@ export function Layout() {
       </footer>
 
       <SupportModal open={supportOpen} onClose={closeSupport} />
+      <WelcomeModal open={welcomeOpen} onClose={closeWelcome} />
     </div>
   )
 }

@@ -1,0 +1,37 @@
+{
+  "enabled": true,
+  "badge": "Antes de entrar",
+  "title": "Bienvenido a JMV Fans",
+  "intro": "Este espacio lo armamos fans de José Madero para compartir historias, música y contenido referente a el. Antes de seguir, repasa esta información.",
+  "blocks": [
+    {
+      "title": "Un proyecto de fans",
+      "body": "JMV Fans es una plataforma independiente y no oficial. No tiene vínculo directo con José Madero, su equipo, disquera o sello. Todo lo que se publica acá nace de la comunidad y del cariño de sus fans."
+    },
+    {
+      "title": "¿Para quién es?",
+      "body": "Para fans que quieran compartir publicaciones, recuerdos, música y logros. Puedes leer las publicaciones sin cuenta; para publicar, comentar, dar like, hace falta registrarte y que un administrador apruebe tu cuenta."
+    },
+    {
+      "title": "¿De dónde salen los recursos?",
+      "body": "La música se reproduce con el reproductor oficial de YouTube: no alojamos audio ni video. Portadas, fotos, marcas, nombres y demás contenido pertenecen a sus autores y se usan con fines informativos y de comunidad. Si eres titular de un recurso y quieres que se retire, escribenos en el contacto de abajo."
+    },
+    {
+      "title": "Términos de uso",
+      "body": "Usá el sitio con respeto. No se permite publicar contenido discriminatorio, violento, spam, suplantaciones ni material de terceros sin permiso. Cada persona es responsable de lo que publica, y la moderación puede retirar contenido o suspender cuentas."
+    },
+    {
+      "title": "Tu credencial y el código QR (Esta opcion es solo para los clubes que soliciten la web app)",
+      "body": "Al registrarte y recibir la aprobación de un administrador se emite tu credencial digital. En Mi perfil vas a encontrar tu serial, el QR verificable y la opción de descargarla en PNG. El QR abre una página pública de verificación que confirma que la credencial es válida; el token es estable y solo cambia si un administrador la rota."
+    }
+  ],
+  "links": [
+    {
+  "label": "Contacto",
+  "url": "mailto:contacto@josemaderovfans.website",
+  "description": "Escribenos a contacto@josemaderovfans.website si quieres obtener esta app web para tu club o por consultas, retiro de contenido o problemas de acceso."
+}
+  ],
+  "updated_at": "2026-11-30",
+  "acceptLabel": "Entendido"
+}

@@ -59,7 +59,7 @@ export function PublicProfilePage() {
       <section className="mx-auto max-w-4xl px-5 py-16">
         <Alert tone="error">{error ?? 'No pudimos cargar el perfil.'}</Alert>
         <Link to="/feed" className="mt-6 inline-block font-bold text-brand hover:text-white">
-          ← Volver al feed
+          ← Regresar
         </Link>
       </section>
     )

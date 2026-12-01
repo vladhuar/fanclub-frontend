@@ -12,12 +12,9 @@ export function FeedPage() {
         <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand">Comunidad</p>
-            <h1 className="mt-2 font-display text-[clamp(2.8rem,7vw,5rem)] uppercase leading-none">
-              El feed
-            </h1>
+            
             <p className="mt-3 max-w-xl text-mute">
-              Todo lo que publican los miembros del club. Ordená por lo más reciente o por lo más
-              gustado.
+              Todas las publicaciones de la comunidad
             </p>
           </div>
           <Link

@@ -262,6 +262,10 @@ body::before {
     break-after: page;
     page-break-after: always;
   }
+  /* Dos caras en una sola hoja, lado a lado y a tamaño real para recortar. */
+  .print-page--pair {
+    gap: 8mm;
+  }
   .print-page:last-child {
     break-after: auto;
     page-break-after: auto;

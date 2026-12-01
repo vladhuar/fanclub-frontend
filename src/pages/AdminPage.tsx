@@ -238,7 +238,7 @@ export function AdminPage() {
               Panel del club
             </h1>
             <p className="mt-3 max-w-xl text-mute">
-              Revisá las solicitudes de ingreso, aprobá cuentas y administrá los roles del equipo.
+              Revisa las solicitudes de ingreso, aprueba cuentas y administra los roles del equipo.
             </p>
           </div>
           <button
@@ -498,7 +498,7 @@ export function AdminPage() {
             >
               <h2 className="font-display text-3xl uppercase">Contraseña temporal</h2>
               <p className="mt-2 text-sm text-mute">
-                Entregá esta clave a {temporary.userName}. Se muestra una sola vez y sus sesiones
+                Entrega esta clave a {temporary.userName}. Se muestra una sola vez y sus sesiones
                 anteriores quedaron cerradas.
               </p>
 
@@ -524,7 +524,7 @@ export function AdminPage() {
               </div>
 
               <p className="mt-4 text-xs text-mute">
-                Pedile al usuario que la cambie desde su perfil al iniciar sesión.
+                Pidele al usuario que la cambie desde su perfil al iniciar sesión.
               </p>
             </div>
           </div>

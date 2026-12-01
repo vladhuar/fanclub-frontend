@@ -24,15 +24,19 @@ export const club = {
   /** Identificador corto para nombres de archivo y metadatos. */
   slug: 'hub3',
 
-  tagline: 'Fanpage de jose madero',
-  description: 'Construimos comunidad y relato, un logro a la vez.',
-  email: 'hola@JMV.club',
+  tagline: 'website para fans de jose madero, si quieres la app para tu club escribenos a:',
+  description: 'Esta no es una plataforma oficial del fan club de Jose Madero, solo el proyecto de un fan.',
+  email: 'contacto@josemaderovfans.website',
   socials: [
-    { label: 'Facebook', icon: 'facebook', url: '#' },
-    { label: 'Twitter', icon: 'x', url: '#' },
-    { label: 'TikTok', icon: 'tiktok', url: '#' },
-    { label: 'Instagram', icon: 'instagram', url: '#' },
-    { label: 'YouTube', icon: 'youtube', url: '#' },
+    { label: 'Facebook', icon: 'facebook', url: 'https://facebook.com/maderovizcainojose' },
+    {
+      label: 'Spotify',
+      icon: 'spotify',
+      url: 'https://open.spotify.com/intl-es/artist/62nVRNDLaS8m1p31F6omGw',
+    },
+    { label: 'TikTok', icon: 'tiktok', url: 'https://tiktok.com/@josemaderov' },
+    { label: 'Instagram', icon: 'instagram', url: 'https://instagram.com/jose_madero' },
+    { label: 'YouTube', icon: 'youtube', url: 'https://www.youtube.com/@josemadero3136' },
   ],
 
   /** Paleta del sitio. Todos los valores son colores hex (#rgb o #rrggbb). */
@@ -57,16 +61,16 @@ export const club = {
     titleLines: ['Fans de'],
     titleAccent: 'Jose Madero',
     subtitle:
-      'Esta es una pagina hecha por un fan para fans, dedicada para compartir noticias, logros y musica de nuestro artista favorito JOSE MADERO.',
+      'Esta es una web app hecha por un fan para fans, dedicada para compartir noticias, logros y musica de nuestro artista favorito JOSE MADERO.',
     highlights: ['Historias de la comunidad', 'Eventos y logros de nuestro artista favorito'],
     ctaGuest: 'Unirme ahora',
     ctaMember: 'Crear publicación',
-    ctaSecondary: 'Ver el feed',
+    ctaSecondary: 'Ver feed',
     /** Credencial de muestra del hero (datos ficticios). */
     sample: {
       name: 'FAN #1',
       username: 'Fan1',
-      email: 'Fan1@JMV.club',
+      email: 'contacto@josemaderovfans.website',
       serial: 'FAN-STD-00042-JD07',
       passLabel: 'Member pass',
       year: '2026',
@@ -81,9 +85,9 @@ export const club = {
       description:
         'Ser miembro abre la puerta a una red activa, historias y recursos compartidos para la comunidad maderista.',
       cards: [
-        { title: 'Colabora', body: 'Encuentra personas con los mismos gustos musicales.' },
-        { title: 'Crea', body: 'Publica tus historias y permite que los demas lo vean.', primary: true },
-        { title: 'Comparte', body: 'Haz visible tu trabajo ante toda la red del club.' },
+        { title: 'Colabora', body: 'Y Encuentra personas con los mismos gustos musicales.' },
+        { title: 'Crea', body: 'Publica tus historias, proyectos referentes y permite que los demas lo vean.', primary: true },
+        { title: 'Comparte', body: 'Haz visible tu trabajo (covers, videos musicales, fotos) ante toda la red del club.' },
       ],
       ctaGuest: 'Súmate hoy',
       ctaMember: 'Publicar ahora',

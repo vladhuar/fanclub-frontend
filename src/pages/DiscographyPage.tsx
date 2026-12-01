@@ -137,7 +137,7 @@ export function DiscographyPage() {
             <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 border-y border-line py-4 text-xs font-bold uppercase tracking-[0.16em] text-mute">
               <span>{state.data.releases.length} lanzamientos</span>
               <span>{totalTracks} canciones</span>
-              <span className="text-brand">Contenido estático · JSON</span>
+              
             </div>
 
             {selected ? (

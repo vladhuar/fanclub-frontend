@@ -5,6 +5,7 @@ import { QRCodeCanvas } from 'qrcode.react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { brandName, club } from '../club'
+import { ActionMenu } from '../components/ActionMenu'
 import { Avatar } from '../components/Avatar'
 import { AvatarPicker } from '../components/AvatarPicker'
 import { Alert, FieldLabel, Spinner, inputClass } from '../components/ui'
@@ -53,7 +54,11 @@ function CredentialCard({ user }: { user: SessionUser }) {
   const [side, setSide] = useState<'front' | 'back'>('front')
   const [downloading, setDownloading] = useState<'front' | 'back' | 'both' | null>(null)
   const [printing, setPrinting] = useState(false)
-  const [printImages, setPrintImages] = useState<{ front: string; back: string } | null>(null)
+  const [printImages, setPrintImages] = useState<{
+    front: string
+    back: string
+    layout: 'pair' | 'separate'
+  } | null>(null)
   const [quoteDraft, setQuoteDraft] = useState('')
   const [quoteSaving, setQuoteSaving] = useState(false)
   const [quoteError, setQuoteError] = useState<string | null>(null)
@@ -425,7 +430,7 @@ function CredentialCard({ user }: { user: SessionUser }) {
   }
 
   /** Prepara las dos caras para imprimirlas a tamaño real en hoja carta. */
-  const printCredential = async () => {
+  const printCredential = async (layout: 'pair' | 'separate') => {
     if (printing) return
     setPrinting(true)
     try {
@@ -437,7 +442,7 @@ function CredentialCard({ user }: { user: SessionUser }) {
       const frontUrl = front.toDataURL('image/png')
       const backUrl = back.toDataURL('image/png')
       await Promise.all([preloadImage(frontUrl), preloadImage(backUrl)])
-      setPrintImages({ front: frontUrl, back: backUrl })
+      setPrintImages({ front: frontUrl, back: backUrl, layout })
     } finally {
       setPrinting(false)
     }
@@ -498,7 +503,7 @@ function CredentialCard({ user }: { user: SessionUser }) {
                   {credential.serial_number}
                 </p>
                 <p className="mt-2 text-sm leading-relaxed" style={{ color: design.muted }}>
-                  Escaneá el QR para abrir tu perfil verificable. El token es estable: solo cambia si
+                  Escanea el QR para abrir tu perfil verificable. El token es estable: solo cambia si
                   un administrador rota la credencial.
                 </p>
               </div>
@@ -546,7 +551,7 @@ function CredentialCard({ user }: { user: SessionUser }) {
                 </p>
               ) : (
                 <p className="relative mt-3 text-sm italic" style={{ color: design.muted }}>
-                  Todavía no escribiste tu frase. Podés hacerlo abajo.
+                  Todavía no escribiste tu frase. Puedes hacerlo abajo.
                 </p>
               )}
             </div>
@@ -560,7 +565,7 @@ function CredentialCard({ user }: { user: SessionUser }) {
                   className="mt-1 text-[10px] uppercase tracking-[0.16em]"
                   style={{ color: design.muted }}
                 >
-                  Escaneá el QR del frente
+                  Escanea el QR del frente
                 </p>
               </div>
               <p className="font-display text-lg uppercase" style={{ color: design.accent }}>
@@ -579,38 +584,50 @@ function CredentialCard({ user }: { user: SessionUser }) {
         >
           {side === 'front' ? 'Ver reverso' : 'Ver frente'}
         </button>
-        <button
-          type="button"
-          onClick={() => void downloadBoth()}
-          disabled={downloading !== null}
-          className="rounded-md bg-brand px-4 py-2 text-sm font-bold text-ink transition-colors hover:bg-white disabled:opacity-60"
-        >
-          {downloading === 'both' ? 'Generando…' : 'Descargar ambas'}
-        </button>
-        <button
-          type="button"
-          onClick={() => void downloadFace('front')}
-          disabled={downloading !== null}
-          className="rounded-md border border-line px-4 py-2 text-sm font-bold transition-colors hover:border-brand hover:text-brand disabled:opacity-60"
-        >
-          {downloading === 'front' ? 'Generando…' : 'Descargar frente'}
-        </button>
-        <button
-          type="button"
-          onClick={() => void downloadFace('back')}
-          disabled={downloading !== null}
-          className="rounded-md border border-line px-4 py-2 text-sm font-bold transition-colors hover:border-brand hover:text-brand disabled:opacity-60"
-        >
-          {downloading === 'back' ? 'Generando…' : 'Descargar reverso'}
-        </button>
-        <button
-          type="button"
-          onClick={() => void printCredential()}
-          disabled={printing}
-          className="rounded-md border border-line px-4 py-2 text-sm font-bold transition-colors hover:border-brand hover:text-brand disabled:opacity-60"
-        >
-          {printing ? 'Preparando…' : 'Imprimir'}
-        </button>
+        <ActionMenu
+          label="Descargar"
+          variant="primary"
+          busy={downloading !== null}
+          items={[
+            {
+              id: 'both',
+              label: 'Frente y reverso',
+              detail: 'Baja las dos caras en una sola acción.',
+              onSelect: () => void downloadBoth(),
+            },
+            {
+              id: 'front',
+              label: 'Solo frente',
+              detail: 'PNG a 300 DPI con el QR.',
+              onSelect: () => void downloadFace('front'),
+            },
+            {
+              id: 'back',
+              label: 'Solo reverso',
+              detail: 'PNG a 300 DPI con tu frase.',
+              onSelect: () => void downloadFace('back'),
+            },
+          ]}
+        />
+        <ActionMenu
+          label="Imprimir"
+          busy={printing}
+          busyLabel="Preparando…"
+          items={[
+            {
+              id: 'pair',
+              label: 'Ambas caras en 1 hoja',
+              detail: 'Lado a lado, a tamaño real para recortar.',
+              onSelect: () => void printCredential('pair'),
+            },
+            {
+              id: 'separate',
+              label: 'Una cara por hoja',
+              detail: 'Ideal para imprimir a doble faz.',
+              onSelect: () => void printCredential('separate'),
+            },
+          ]}
+        />
         <Link
           to={verifyPath}
           className="rounded-md border border-line px-4 py-2 text-sm font-bold transition-colors hover:border-brand hover:text-brand"
@@ -620,19 +637,29 @@ function CredentialCard({ user }: { user: SessionUser }) {
       </div>
       <p className="no-print mt-2 text-xs text-mute">
         Cada PNG mide {CARD_WIDTH_PX} × {CARD_HEIGHT_PX} px (300 DPI) = {CARD_WIDTH_MM} ×{' '}
-        {CARD_HEIGHT_MM} mm. Usá <strong>Descargar ambas</strong> para bajar frente y reverso en una
-        sola acción. La impresión usa hoja carta y respeta ese tamaño real, una cara por hoja.
+        {CARD_HEIGHT_MM} mm. El menú <strong>Descargar</strong> permite bajar ambas caras o una sola.
+        La impresión respeta ese tamaño real: puedes juntar ambas caras en una hoja para recortar o
+        imprimir una cara por hoja para hacerlo a doble faz.
       </p>
 
       {printImages &&
         createPortal(
           <div className="print-sheet" aria-hidden="true">
-            <div className="print-page">
-              <img src={printImages.front} alt="" className="print-card" />
-            </div>
-            <div className="print-page">
-              <img src={printImages.back} alt="" className="print-card" />
-            </div>
+            {printImages.layout === 'pair' ? (
+              <div className="print-page print-page--pair">
+                <img src={printImages.front} alt="" className="print-card" />
+                <img src={printImages.back} alt="" className="print-card" />
+              </div>
+            ) : (
+              <>
+                <div className="print-page">
+                  <img src={printImages.front} alt="" className="print-card" />
+                </div>
+                <div className="print-page">
+                  <img src={printImages.back} alt="" className="print-card" />
+                </div>
+              </>
+            )}
           </div>,
           document.body,
         )}
@@ -645,8 +672,8 @@ function CredentialCard({ user }: { user: SessionUser }) {
           <div>
             <p className="font-display text-xl uppercase">Frase para el reverso</p>
             <p className="mt-1 max-w-xl text-xs leading-relaxed text-mute">
-              Una frase o estrofa favorita del artista. Se imprime en el reverso de tu credencial y
-              podés cambiarla cuando quieras mientras esté activa.
+              Una frase o estrofa favorita de Jose Madero. Se imprime en el reverso de tu credencial y
+              puedes cambiarla cuando quieras mientras esté activa.
             </p>
           </div>
           <span className="font-mono text-xs text-mute">{quoteDraft.length}/280</span>
@@ -660,7 +687,7 @@ function CredentialCard({ user }: { user: SessionUser }) {
           maxLength={280}
           value={quoteDraft}
           onChange={(event) => setQuoteDraft(event.target.value)}
-          placeholder="Escribí acá tu frase o estrofa favorita…"
+          placeholder="Escribe acá tu frase o estrofa favorita…"
         />
         {quoteError && (
           <div className="mt-3">
@@ -1074,14 +1101,14 @@ export function ProfilePage() {
             className="rounded-2xl border border-line bg-panel p-6 transition-colors hover:border-brand"
           >
             <p className="font-display text-2xl uppercase">Ver el feed</p>
-            <p className="mt-2 text-sm text-mute">Volvé a las historias de la comunidad.</p>
+            <p className="mt-2 text-sm text-mute">Vuelve a las historias de la comunidad.</p>
           </Link>
           <Link
             to="/crear"
             className="rounded-2xl bg-brand p-6 text-ink transition-colors hover:bg-white"
           >
             <p className="font-display text-2xl uppercase">Nueva publicación</p>
-            <p className="mt-2 text-sm">Compartí un logro con fotos o video.</p>
+            <p className="mt-2 text-sm">Comparte un logro con fotos o video.</p>
           </Link>
         </div>
       </div>
