@@ -212,6 +212,11 @@ body::before {
 }
 
 /* Scrollbar discreto para el panel de vista previa. */
+.thin-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--color-line)) transparent;
+}
+
 .thin-scroll::-webkit-scrollbar {
   width: 8px;
 }
