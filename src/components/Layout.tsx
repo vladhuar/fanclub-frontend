@@ -109,7 +109,7 @@ export function Layout() {
             </span>
           </Link>
 
-          <nav className="hidden items-center gap-5 text-sm font-medium md:flex lg:gap-8" aria-label="Principal">
+          <nav className="hidden items-center gap-5 text-sm font-medium lg:flex lg:gap-8" aria-label="Principal">
             <NavLink to="/" end className={navLinkClass}>
               Inicio
             </NavLink>
@@ -171,7 +171,7 @@ export function Layout() {
           <button
             id="burger"
             type="button"
-            className="grid h-10 w-10 place-items-center rounded-md border border-line md:hidden"
+            className="grid h-10 w-10 place-items-center rounded-md border border-line lg:hidden"
             aria-label={menuOpen ? 'Cerrar menú' : 'Abrir menú'}
             aria-expanded={menuOpen}
             aria-controls="mobileNav"
@@ -186,7 +186,7 @@ export function Layout() {
         {menuOpen && (
           <nav
             id="mobileNav"
-            className="border-t border-line bg-ink px-5 pb-4 text-sm font-medium md:hidden"
+            className="border-t border-line bg-ink px-5 pb-4 text-sm font-medium lg:hidden"
             aria-label="Móvil"
           >
             <NavLink to="/" end className="block py-3">
