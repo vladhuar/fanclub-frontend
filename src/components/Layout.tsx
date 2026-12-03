@@ -4,6 +4,7 @@ import { useAuth } from '../auth/AuthContext'
 import { brandName, club } from '../club'
 import { usePlayer } from '../player/PlayerContext'
 import { Avatar } from './Avatar'
+import { NotificationBell } from './NotificationBell'
 import { SocialLinks } from './SocialLinks'
 import { SupportModal } from './SupportModal'
 import { WelcomeModal, loadWelcome } from './WelcomeModal'
@@ -168,19 +169,22 @@ export function Layout() {
             )}
           </nav>
 
-          <button
-            id="burger"
-            type="button"
-            className="grid h-10 w-10 place-items-center rounded-md border border-line lg:hidden"
-            aria-label={menuOpen ? 'Cerrar menú' : 'Abrir menú'}
-            aria-expanded={menuOpen}
-            aria-controls="mobileNav"
-            onClick={() => setMenuOpen((open) => !open)}
-          >
-            <svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" strokeWidth="2">
-              {menuOpen ? <path d="M5 5l10 10M15 5L5 15" /> : <path d="M3 6h14M3 10h14M3 14h14" />}
-            </svg>
-          </button>
+          <div className="flex items-center gap-2">
+            <NotificationBell />
+            <button
+              id="burger"
+              type="button"
+              className="grid h-10 w-10 place-items-center rounded-md border border-line lg:hidden"
+              aria-label={menuOpen ? 'Cerrar menú' : 'Abrir menú'}
+              aria-expanded={menuOpen}
+              aria-controls="mobileNav"
+              onClick={() => setMenuOpen((open) => !open)}
+            >
+              <svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" strokeWidth="2">
+                {menuOpen ? <path d="M5 5l10 10M15 5L5 15" /> : <path d="M3 6h14M3 10h14M3 14h14" />}
+              </svg>
+            </button>
+          </div>
         </div>
 
         {menuOpen && (

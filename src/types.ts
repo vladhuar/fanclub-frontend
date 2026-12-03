@@ -324,3 +324,33 @@ export interface WallSettingsResponse {
   sign_mode: WallSignMode
   invited: AuthorSummary[]
 }
+
+/** Tipos de aviso que entrega la campana de notificaciones. */
+export type NotificationKind = 'wall_signature' | 'wall_invite'
+
+/** Aviso interno del usuario autenticado. */
+export interface AppNotification {
+  id: number
+  kind: NotificationKind
+  /** Quien firmó o invitó. Puede faltar si la cuenta ya no está activa. */
+  actor?: AuthorSummary | null
+  /** Perfil del muro al que lleva el aviso. */
+  wall_username: string
+  signature_id?: number | null
+  read: boolean
+  created_at: string
+  /** Enlace interno ya armado por el backend. */
+  url: string
+}
+
+/** GET /notifications. */
+export interface NotificationListResponse {
+  data: AppNotification[] | null
+  pagination: Pagination
+  unread_count: number
+}
+
+/** GET /notifications/unread-count. */
+export interface UnreadNotificationCountResponse {
+  count: number
+}

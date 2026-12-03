@@ -15,6 +15,7 @@ import type {
   CredentialVerification,
   FeedSort,
   LikeResponse,
+  NotificationListResponse,
   PendingRegistrationResponse,
   Post,
   PostListResponse,
@@ -27,6 +28,7 @@ import type {
   UpdatePostPayload,
   UpdateProfilePayload,
   UpdateProfileResponse,
+  UnreadNotificationCountResponse,
   UserListParams,
   UserListResponse,
   UserPublic,
@@ -537,6 +539,33 @@ export const api = {
     return request<WallSettingsResponse>(`/wall/${encodeURIComponent(username)}/invited`, {
       method: 'PUT',
       body: { usernames },
+      auth: true,
+    })
+  },
+
+  /** Notificaciones internas: bandeja paginada. */
+  listNotifications(limit = 20, offset = 0): Promise<NotificationListResponse> {
+    const params = new URLSearchParams({ limit: String(limit), offset: String(offset) })
+    return request<NotificationListResponse>(`/notifications?${params.toString()}`, {
+      auth: true,
+    })
+  },
+
+  /** Solo el número para el globo de la campana. */
+  getUnreadNotificationCount(): Promise<UnreadNotificationCountResponse> {
+    return request<UnreadNotificationCountResponse>('/notifications/unread-count', { auth: true })
+  },
+
+  markNotificationRead(id: number): Promise<{ message: string }> {
+    return request<{ message: string }>(`/notifications/${id}/read`, {
+      method: 'POST',
+      auth: true,
+    })
+  },
+
+  markAllNotificationsRead(): Promise<{ message: string; updated: number }> {
+    return request<{ message: string; updated: number }>('/notifications/read-all', {
+      method: 'POST',
       auth: true,
     })
   },
