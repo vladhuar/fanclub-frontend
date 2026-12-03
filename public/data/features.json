@@ -1,4 +1,4 @@
 {
-  "wall": "admins",
-  "notifications": false
+  "wall": true,
+  "notifications": true
 }
