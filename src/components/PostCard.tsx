@@ -5,6 +5,7 @@ import { useAuth } from '../auth/AuthContext'
 import { ApiError, api } from '../lib/api'
 import { formatPostDate, pluralize } from '../lib/format'
 import { removePostFromCache, updatePostInCache } from '../lib/postsQuery'
+import { sharePost } from '../lib/share'
 import type { Post } from '../types'
 import { Avatar } from './Avatar'
 import { CommentSection } from './CommentSection'
@@ -34,6 +35,7 @@ export function PostCard({
   const [menuOpen, setMenuOpen] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [actionError, setActionError] = useState<string | null>(null)
+  const [shareState, setShareState] = useState<'idle' | 'copied'>('idle')
 
   // Mantiene el estado sincronizado cuando el feed se recarga (login, logout,
   // cambio de orden). No pisa el like optimista mientras hay una petición.
@@ -50,6 +52,16 @@ export function PostCard({
   const isAuthor = user?.id === post.author.id
   const canEdit = isAuthor
   const canDelete = isAuthor || user?.role === 'admin' || user?.role === 'superadmin'
+
+  // Compartir: Web Share API con copia al portapapeles como fallback. No
+  // depende de la sesión: un visitante anónimo también puede compartir.
+  const handleShare = async () => {
+    const outcome = await sharePost(post.id, post.title, post.content)
+    if (outcome === 'copied') {
+      setShareState('copied')
+      window.setTimeout(() => setShareState('idle'), 2000)
+    }
+  }
 
   const handleDelete = async () => {
     if (deleting) return
@@ -192,7 +204,11 @@ export function PostCard({
         )}
       </header>
 
-      <h3 className="mt-5 font-display text-3xl uppercase leading-tight">{post.title}</h3>
+      <h3 className="mt-5 font-display text-3xl uppercase leading-tight">
+        <Link to={`/publicaciones/${post.id}`} className="transition-colors hover:text-brand">
+          {post.title}
+        </Link>
+      </h3>
       <p className="mt-3 whitespace-pre-line leading-relaxed text-paper/90">{post.content}</p>
 
       <MediaGallery media={post.media} cover={post.image_url} onOpen={setLightbox} />
@@ -251,6 +267,54 @@ export function PostCard({
             <path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.5 8.6 8.6 0 0 1-3.9-.9L3 21l1.9-5.6a8.4 8.4 0 0 1-.9-3.9A8.5 8.5 0 0 1 12.5 3 8.4 8.4 0 0 1 21 11.5z" />
           </svg>
           Comentarios{commentsCount > 0 ? ` · ${commentsCount}` : ''}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => void handleShare()}
+          aria-label="Compartir publicación"
+          aria-pressed={shareState === 'copied'}
+          title="Compartir publicación"
+          className={`grid h-9 w-9 place-items-center rounded-md border transition-colors ${
+            shareState === 'copied'
+              ? 'border-brand text-brand'
+              : 'border-line text-mute hover:border-brand hover:text-brand'
+          }`}
+        >
+          {shareState === 'copied' ? (
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M22 11.08V12a10 10 0 1 1-5-9.04" />
+              <path d="M22 4 12 14l-3-3" />
+            </svg>
+          ) : (
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="18" cy="5" r="3" />
+              <circle cx="6" cy="12" r="3" />
+              <circle cx="18" cy="19" r="3" />
+              <line x1="8.59" y1="13.51" x2="15.42" y2="7.59" />
+              <line x1="15.41" y1="18.48" x2="8.59" y2="14.52" />
+            </svg>
+          )}
         </button>
 
         <Link

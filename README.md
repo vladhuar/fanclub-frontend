@@ -74,6 +74,7 @@ se edita `public/data/discography.json`.
 |---|---|---|
 | `/` | Público | Hero animado, lema, últimas publicaciones y membresía |
 | `/feed` | Público | Publicaciones con filtros `Recientes` y `Más gustadas` |
+| `/publicaciones/:id` | Público | Ficha individual de una publicación con botón de compartir y SEO de artículo |
 | `/discografia` | Público | Discografía estática cargada desde `public/data/discography.json` |
 | `/verificar/:token` | Público | Verificación del QR de una credencial |
 | `/u/:username` | Público | Perfil público con nombre, `@username`, muro slam y solo sus publicaciones |
@@ -85,6 +86,25 @@ se edita `public/data/discography.json`.
 | `/admin` | Admin | Usuarios, aprobaciones, roles y credenciales |
 
 El acceso se resuelve con `ProtectedRoute`; el rol se valida contra el backend, que es la autoridad final.
+
+## Compartir publicaciones
+
+Cada publicación del feed tiene un botón **Compartir** que arma un link directo a su ficha pública:
+
+- Si el dispositivo tiene Web Share API (`navigator.share`), abre el sheet/share nativo (WhatsApp, Telegram, X, correo…).
+- Si no está disponible, copia `https://josemaderovfans.website/publicaciones/{id}` al portapapeles.
+- No exige sesión: el link sirve para compartir el contenido con cualquier visitante.
+
+La ficha en `/publicaciones/:id` carga la publicación con `GET /posts/{id}` y reutiliza la `PostCard` (like, comentarios y visor de media), así que quien recibe el link ve el contexto completo. Si el post no existe o fue eliminado, la página muestra el error y permite reintentar.
+
+> Requisito backend: `GET /posts/{id}` tiene que aceptar peticiones **públicas** (sin `Authorization`) para que un link directo funcione con visitantes anónimos. El frontend ya envía la petición sin token cuando no hay sesión.
+
+### SEO de las publicaciones
+
+La ficha es una página de tipo `article`: `useSeo` actualiza título, descripción, canonical, Open Graph (`og:type=article`, `og:url`, `og:image`, `og:description`) y Twitter Card con el contenido real del post, en vez del sitio general.
+
+- El canonical apunta a `/publicaciones/:id`, así el contenido individual se indexa y se muestra como resultado propio en Google.
+- El botón de compartir genera el mismo URL que el canonical, así el link que se comparte es el que se indexa.
 
 ## Hero animado
 
