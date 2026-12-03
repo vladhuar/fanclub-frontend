@@ -366,7 +366,7 @@ export function AdminPage() {
               </p>
               <p className="mx-auto mt-3 max-w-md text-mute">
                 {search
-                  ? 'Probá con otro nombre, usuario o email.'
+                  ? 'Prueba con otro nombre, usuario o email.'
                   : filter === 'pending'
                     ? 'Todas las cuentas registradas están aprobadas.'
                     : 'Todavía no hay usuarios para mostrar en este filtro.'}
@@ -396,7 +396,7 @@ export function AdminPage() {
                         </span>
                         {target.id === user.id && (
                           <span className="text-[10px] font-bold uppercase tracking-wide text-brand">
-                            Vos
+                            Tú
                           </span>
                         )}
                       </div>
@@ -883,8 +883,8 @@ function CredentialsPanel() {
           </p>
           <p className="mt-3 text-mute">
             {query || filter !== 'all'
-              ? 'Probá con otro término o cambiá el filtro de estado.'
-              : 'Emití la primera con el formulario de arriba.'}
+              ? 'Prueba con otro término o cambia el filtro de estado.'
+              : 'Emite la primera con el formulario de arriba.'}
           </p>
         </div>
       )}

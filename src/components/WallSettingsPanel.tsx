@@ -231,7 +231,7 @@ export function WallSettingsPanel({ username }: { username: string }) {
                 </button>
               </div>
               <p className="mt-2 text-xs leading-relaxed text-mute">
-                Escribí el nombre de usuario exacto. Solo se pueden invitar miembros activos y no
+                Escribe el nombre de usuario exacto. Solo se pueden invitar miembros activos y no
                 hace falta que te sigan: la invitación es de una sola vía.
               </p>
             </div>

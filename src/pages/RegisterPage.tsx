@@ -141,7 +141,7 @@ export function RegisterPage() {
             Membresía {brandName}
           </p>
           <h1 className="font-display text-[clamp(3rem,8vw,5.5rem)] uppercase leading-[.92]">
-            Sumate
+            Únete
             <br />
             al <span className="text-brand">club</span>
           </h1>
