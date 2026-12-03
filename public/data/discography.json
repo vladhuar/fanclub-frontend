@@ -34,7 +34,7 @@
       
       "id": "sarajevo",
       "title": "Sarajevo",
-      "cover": "https://i9.ytimg.com/s_p/OLAK5uy_noqFTFpYhkJy6Fva6yjt9gCqKpBZIHCx0/maxresdefault.jpg?sqp=CPzfuNgGir7X7AMICJ2er70GEAE=&rs=AOn4CLDuqlIhJ_68G1k2ff6__tVaQ3lA4Q&v=1739312925",
+      "cover": "https://i.scdn.co/image/ab67616d00001e02eccbae6e0b958c74df13e350",
       "year": 2024,
       "type": "Album",
       "accent": "#9D00FF",
@@ -76,7 +76,7 @@
         { "title": "Cantar de Gesta", "duration": "3:35", "youtubeVideoId": "CTwIHE-4ZB4", "featured": true },
         { "title": "Quince Mil Días", "duration": "4:14", "youtubeVideoId": "IFpk3asyC-s", "featured": true },
         { "title": "Cerraron Chipinque", "duration": "4:22", "youtubeVideoId": "rjRelBT91cw", "featured": true },
-        { "title": "La Herida", "duration": "3:57", "youtubeVideoId": "C3HNP4mh0o", "featured": false },
+        { "title": "La Herida", "duration": "3:57", "youtubeVideoId": "GC3HNP4mh0o", "featured": false },
         { "title": "A Tu Merced", "duration": "4:20", "youtubeVideoId": "gxB2IReEkTE", "featured": false },
         { "title": "Nadie más Vendrá", "duration": "3:44", "youtubeVideoId": "vial5q9950c", "featured": false },
         { "title": "En Vano", "duration": "4:21", "youtubeVideoId": "3h3NSTyc6mM", "featured": false },
