@@ -431,14 +431,14 @@ export function CommentSection({
       {user ? (
         <form onSubmit={submitComment}>
           <label htmlFor={`comment-${postId}`} className="sr-only">
-            Escribe un comentario
+            Escribí un comentario
           </label>
           <textarea
             id={`comment-${postId}`}
             rows={3}
             maxLength={MAX_BODY}
             className={`${inputClass} min-h-[90px] resize-y text-sm`}
-            placeholder="Añade tu comentario…"
+            placeholder="Sumá tu comentario…"
             value={composer}
             onChange={(event) => setComposer(event.target.value)}
           />
@@ -458,7 +458,7 @@ export function CommentSection({
       ) : (
         <p className="rounded-md border border-line bg-ink px-4 py-3 text-sm text-mute">
           <Link to="/login" className="font-bold text-brand hover:text-white">
-            Inicia sesión
+            Iniciá sesión
           </Link>{' '}
           para dejar un comentario.
         </p>

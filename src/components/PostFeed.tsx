@@ -169,10 +169,10 @@ export function PostFeed({
             </p>
             <p className="mx-auto mt-3 max-w-md text-mute">
               {authorId
-                ? 'Cuando este miembro publique, sus historias van a aparecer aquí.'
+                ? 'Cuando este miembro publique, sus historias van a aparecer acá.'
                 : user
                   ? 'Sé la primera persona en compartir un logro con la comunidad.'
-                  : 'Cuando los miembros publiquen, sus historias aparecerán aquí.'}
+                  : 'Cuando los miembros publiquen, sus historias aparecerán acá.'}
             </p>
             {!authorId &&
               (user ? (

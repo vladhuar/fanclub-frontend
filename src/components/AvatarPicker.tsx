@@ -72,7 +72,7 @@ export function AvatarPicker({
         <div className="min-w-0">
           <p className="text-sm font-bold">Tu avatar actual</p>
           <p className="mt-0.5 text-xs leading-relaxed text-mute">
-            Elige una de las opciones o pega una URL propia. Si no eliges ninguna se muestran tus
+            Elegí una de las opciones o pegá una URL propia. Si no elegís ninguna se muestran tus
             iniciales.
           </p>
         </div>

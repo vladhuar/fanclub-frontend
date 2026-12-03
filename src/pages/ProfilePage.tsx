@@ -136,7 +136,7 @@ function CredentialCard({ user }: { user: SessionUser }) {
         <p className="mt-2 max-w-xl text-sm text-mute">
           {state.status === 'inactive'
             ? 'Un administrador puede reactivarla. Mientras tanto, el QR y la frase del reverso quedan bloqueados.'
-            : 'Cuando un administrador emita tu credencial, aquí encontrarás tu serial, el QR verificable y podrás elegir la frase del reverso.'}
+            : 'Cuando un administrador emita tu credencial, acá vas a encontrar tu serial, el QR verificable y podrás elegir la frase del reverso.'}
         </p>
       </div>
     )
@@ -326,7 +326,7 @@ function CredentialCard({ user }: { user: SessionUser }) {
 
       ctx.fillStyle = design.muted
       ctx.font = '20px sans-serif'
-      ctx.fillText('Verifica esta credencial escaneando el QR.', offsetX + 56, 560)
+      ctx.fillText('Verificá esta credencial escaneando el QR.', offsetX + 56, 560)
     }
 
     const drawBack = (offsetX: number) => {
@@ -358,7 +358,7 @@ function CredentialCard({ user }: { user: SessionUser }) {
       } else {
         ctx.fillStyle = design.muted
         ctx.font = 'italic 28px Georgia, serif'
-        ctx.fillText('Tu frase aparecerá aquí cuando la escribas.', offsetX + 56, 250)
+        ctx.fillText('Tu frase aparecerá acá cuando la escribas.', offsetX + 56, 250)
       }
 
       ctx.textAlign = 'right'
@@ -374,7 +374,7 @@ function CredentialCard({ user }: { user: SessionUser }) {
       ctx.textAlign = 'right'
       ctx.fillStyle = design.muted
       ctx.font = '18px sans-serif'
-      ctx.fillText('Escanea el QR del frente', offsetX + faceWidth - 56, 590)
+      ctx.fillText('Escaneá el QR del frente', offsetX + faceWidth - 56, 590)
       ctx.textAlign = 'left'
     }
 
@@ -691,7 +691,7 @@ function CredentialCard({ user }: { user: SessionUser }) {
           maxLength={280}
           value={quoteDraft}
           onChange={(event) => setQuoteDraft(event.target.value)}
-          placeholder="Escribe aquí tu frase o estrofa favorita…"
+          placeholder="Escribe acá tu frase o estrofa favorita…"
         />
         {quoteError && (
           <div className="mt-3">
@@ -1112,7 +1112,7 @@ export function ProfilePage() {
             <WallSection
               username={user.username}
               title="Mi muro"
-              description="Las firmas que otros miembros dejan en tu perfil. Puedes ocultarlas o eliminarlas cuando quieras."
+              description="Las firmas que otros miembros dejan en tu perfil. Podés ocultarlas o eliminarlas cuando quieras."
             />
           </div>
         )}

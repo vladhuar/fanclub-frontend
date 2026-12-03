@@ -85,7 +85,7 @@ export function CreatePostPage() {
       setImages((current) => [...current, ...accepted])
     }
     if (selected.length > accepted.length && available > 0) {
-      setError(`Puedes adjuntar hasta ${MAX_MEDIA_ITEMS} elementos por publicación.`)
+      setError(`Podés adjuntar hasta ${MAX_MEDIA_ITEMS} elementos por publicación.`)
     }
   }
 
@@ -101,7 +101,7 @@ export function CreatePostPage() {
   const handleVideoChange = (value: string) => {
     setVideoUrl(value)
     if (value.trim() && images.length > MAX_MEDIA_ITEMS - MAX_VIDEOS) {
-      setError('Con un video puedes subir hasta 5 imágenes.')
+      setError('Con un video podés subir hasta 5 imágenes.')
     } else {
       setError(null)
     }
@@ -332,7 +332,7 @@ export function CreatePostPage() {
             </header>
 
             <h2 className="mt-5 break-words font-display text-3xl uppercase leading-tight">
-              {title.trim() || 'Tu título aquí'}
+              {title.trim() || 'Tu título acá'}
             </h2>
             <p className="mt-3 whitespace-pre-line break-words leading-relaxed text-paper/90">
               {content.trim() || 'El contenido de tu publicación aparecerá en este espacio.'}
