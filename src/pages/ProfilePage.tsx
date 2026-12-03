@@ -9,6 +9,7 @@ import { ActionMenu } from '../components/ActionMenu'
 import { Avatar } from '../components/Avatar'
 import { AvatarPicker } from '../components/AvatarPicker'
 import { WallSection } from '../components/WallSection'
+import { WallSettingsPanel } from '../components/WallSettingsPanel'
 import { Alert, FieldLabel, Spinner, inputClass } from '../components/ui'
 import { ApiError, api } from '../lib/api'
 import { COUNTRIES } from '../lib/countries'
@@ -1106,7 +1107,8 @@ export function ProfilePage() {
         </div>
 
         {wallEnabled && (
-          <div className="mt-6">
+          <div className="mt-6 space-y-6">
+            <WallSettingsPanel username={user.username} />
             <WallSection
               username={user.username}
               title="Mi muro"

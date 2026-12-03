@@ -296,14 +296,20 @@ YouTube exige que su reproductor sea visible mientras suena el audio; ocultar el
 
 ## Muro slam
 
-Cada miembro tiene un muro público de firmas dentro de `/u/:username`, y una vista **Mi muro** en `/perfil`. Un miembro activo deja **una sola firma por muro**: un mensaje de hasta 500 caracteres y una canción opcional de hasta 120. Puede editarla o eliminarla cuando quiera.
+Cada miembro tiene un muro público de firmas dentro de `/u/:username`, y una vista **Mi muro** en `/perfil`. Un miembro activo deja **una sola firma por muro**: un mensaje de hasta 500 caracteres, una canción opcional de hasta 120, **una imagen** y **un video de YouTube**. Puede editarla o eliminarla cuando quiera.
 
+- El formulario para firmar se abre en un **modal** (`WallSignatureModal`) con preview de imagen y del video.
+- La imagen se comprime en el navegador antes de subirse (`lib/imageCompress.ts`: máx. 1600 px, WebP/JPG calidad 0.85). Si el resultado no es más liviano, se sube el original.
+- La media se renderiza con `MediaGallery`, el mismo componente que usan las publicaciones, en variante `compact` para que la imagen no domine la firma.
+- El dueño elige quién puede firmar en **Mi muro**: todos los miembros, solo invitados (`@username`) o muro cerrado. La restricción afecta solo a firmar; leer el muro sigue siendo público.
 - El dueño del muro y los administradores pueden ocultar o eliminar firmas. Las ocultas solo las ven ellos, con la etiqueta **Oculta**.
+- Los administradores moderan, pero no saltan una restricción de firma.
 - Las firmas de usuarios inactivos no se muestran.
 - El visitante anónimo lee el muro y ve un enlace para iniciar sesión; el dueño no puede firmar su propio muro.
-- `GET /wall/{username}` es público. Firmar, editar y moderar requieren sesión.
+- `GET /wall/{username}` es público. Firmar, editar, moderar y ajustar el muro requieren sesión.
+- El muro pagina de a **20 firmas** (`WALL_PAGE_SIZE`) con `limit`/`offset`; el pie muestra el progreso, la página actual y carga la siguiente tanda.
 - Los enlaces con `#firma-{id}` resaltan la firma correspondiente y hacen scroll hasta ella.
-- React Query refresca el muro al firmar, editar, ocultar o eliminar. La clave incluye la sesión porque `signed_by_me`, `can_manage` y las firmas ocultas cambian según quién mira.
+- React Query refresca el muro al firmar, editar, ocultar o eliminar. La clave incluye la sesión porque `signed_by_me`, `can_manage`, `can_sign` y las firmas ocultas cambian según quién mira.
 
 ## Banderas de funcionalidad
 

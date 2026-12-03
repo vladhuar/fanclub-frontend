@@ -5,113 +5,11 @@ import { useAuth } from '../auth/AuthContext'
 import { ApiError, api } from '../lib/api'
 import { formatPostDate, pluralize } from '../lib/format'
 import { removePostFromCache, updatePostInCache } from '../lib/postsQuery'
-import type { Post, PostMedia } from '../types'
+import type { Post } from '../types'
 import { Avatar } from './Avatar'
 import { CommentSection } from './CommentSection'
 import { Lightbox } from './Lightbox'
-
-function MediaItem({ item, onOpen }: { item: PostMedia; onOpen: (src: string) => void }) {
-  if (item.kind === 'video') {
-    // YouTube y Vimeo se muestran con el embed canónico que construye el backend.
-    if (item.embed_url) {
-      return (
-        <div className="aspect-video w-full overflow-hidden rounded-xl border border-line bg-ink">
-          <iframe
-            src={item.embed_url}
-            title="Video de la publicación"
-            className="h-full w-full"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            allowFullScreen
-          />
-        </div>
-      )
-    }
-    return (
-      <div className="aspect-video w-full overflow-hidden rounded-xl border border-line bg-ink">
-        <video
-          controls
-          playsInline
-          preload="metadata"
-          src={item.url}
-          className="h-full w-full object-contain"
-        >
-          Tu navegador no puede reproducir este video.
-        </video>
-      </div>
-    )
-  }
-
-  const src = item.thumbnail_url ?? item.url
-
-  return (
-    <button
-      type="button"
-      onClick={() => onOpen(src)}
-      aria-label="Ampliar imagen"
-      className="group block h-full w-full cursor-zoom-in overflow-hidden rounded-xl border border-line bg-ink"
-    >
-      <img
-        src={src}
-        alt=""
-        loading="lazy"
-        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-      />
-    </button>
-  )
-}
-
-/** Galería del post; usa image_url como portada si no hay lista de media. */
-function PostMediaView({
-  media,
-  cover,
-  onOpen,
-}: {
-  media?: PostMedia[] | null
-  cover?: string | null
-  onOpen: (src: string) => void
-}) {
-  const items: PostMedia[] =
-    media && media.length > 0
-      ? media
-      : cover
-        ? [{ kind: 'image', provider: 'legacy', url: cover }]
-        : []
-
-  if (items.length === 0) return null
-
-  // Los videos siempre ocupan todo el ancho: en una columna de la galería
-  // quedan demasiado pequeños en móvil y el reproductor no se puede usar.
-  const videos = items.filter((item) => item.kind === 'video')
-  const images = items.filter((item) => item.kind !== 'video')
-
-  return (
-    <div className="mt-5 space-y-1.5">
-      {videos.map((item, index) => (
-        <MediaItem key={`${item.url}-video-${index}`} item={item} onOpen={onOpen} />
-      ))}
-
-      {images.length === 1 && (
-        <div className="aspect-[16/10] w-full overflow-hidden rounded-xl border border-line bg-ink">
-          <MediaItem item={images[0]} onOpen={onOpen} />
-        </div>
-      )}
-
-      {images.length > 1 && (
-        <div
-          className={`grid gap-1.5 ${
-            images.length === 2 ? 'grid-cols-2' : 'grid-cols-2 sm:grid-cols-3'
-          }`}
-        >
-          {images.map((item, index) => (
-            <div key={`${item.url}-${index}`} className="aspect-square overflow-hidden">
-              <MediaItem item={item} onOpen={onOpen} />
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
-  )
-}
+import { MediaGallery } from './MediaGallery'
 
 /** Tarjeta de publicación del feed con like optimista. */
 export function PostCard({
@@ -297,7 +195,7 @@ export function PostCard({
       <h3 className="mt-5 font-display text-3xl uppercase leading-tight">{post.title}</h3>
       <p className="mt-3 whitespace-pre-line leading-relaxed text-paper/90">{post.content}</p>
 
-      <PostMediaView media={post.media} cover={post.image_url} onOpen={setLightbox} />
+      <MediaGallery media={post.media} cover={post.image_url} onOpen={setLightbox} />
 
       {actionError && (
         <p role="alert" className="mt-4 rounded-md border border-red-400/40 bg-red-500/10 px-4 py-3 text-sm text-red-200">

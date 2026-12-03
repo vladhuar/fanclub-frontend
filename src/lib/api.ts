@@ -33,8 +33,10 @@ import type {
   UserRole,
   UserUpdateResponse,
   WallListResponse,
+  WallSettingsResponse,
   WallSignature,
   WallSignaturePayload,
+  WallSignMode,
 } from '../types'
 
 /** Error HTTP con el mensaje devuelto por el backend. */
@@ -317,10 +319,14 @@ export const api = {
     return request<LikeResponse & { users: unknown[] }>(`/posts/${postID}/likes`)
   },
 
-  presignUpload(contentType: string, filename: string): Promise<PresignResponse> {
+  presignUpload(
+    contentType: string,
+    filename: string,
+    scope?: 'posts' | 'wall',
+  ): Promise<PresignResponse> {
     return request<PresignResponse>('/uploads/presign', {
       method: 'POST',
-      body: { content_type: contentType, filename },
+      body: { content_type: contentType, filename, ...(scope ? { scope } : {}) },
       auth: true,
     })
   },
@@ -508,6 +514,29 @@ export const api = {
   deleteWallSignature(id: number): Promise<{ message: string }> {
     return request<{ message: string }>(`/wall/signatures/${id}`, {
       method: 'DELETE',
+      auth: true,
+    })
+  },
+
+  /** Ajustes del muro propio: modo de firma e invitados. */
+  getWallSettings(username: string): Promise<WallSettingsResponse> {
+    return request<WallSettingsResponse>(`/wall/${encodeURIComponent(username)}/settings`, {
+      auth: true,
+    })
+  },
+
+  updateWallSettings(username: string, signMode: WallSignMode): Promise<WallSettingsResponse> {
+    return request<WallSettingsResponse>(`/wall/${encodeURIComponent(username)}/settings`, {
+      method: 'PUT',
+      body: { sign_mode: signMode },
+      auth: true,
+    })
+  },
+
+  updateWallInvited(username: string, usernames: string[]): Promise<WallSettingsResponse> {
+    return request<WallSettingsResponse>(`/wall/${encodeURIComponent(username)}/invited`, {
+      method: 'PUT',
+      body: { usernames },
       auth: true,
     })
   },

@@ -285,6 +285,9 @@ export interface UpdateCommentResponse {
   comment: Comment
 }
 
+/** Modo de firma configurado por el dueño del muro. */
+export type WallSignMode = 'everyone' | 'invited' | 'closed'
+
 /** Firma del muro/slam de un miembro. */
 export interface WallSignature {
   id: number
@@ -294,6 +297,7 @@ export interface WallSignature {
   created_at: string
   updated_at: string
   author: AuthorSummary
+  media: PostMedia[]
 }
 
 /** GET /wall/{username}. */
@@ -301,13 +305,22 @@ export interface WallListResponse {
   owner: UserPublic
   total: number
   pagination: Pagination
+  sign_mode: WallSignMode
   signed_by_me: boolean
   can_manage: boolean
+  can_sign: boolean
   signatures: WallSignature[] | null
 }
 
-/** Cuerpo de POST y PUT /wall. `favorite_song` es opcional. */
+/** Cuerpo de POST y PUT /wall. `favorite_song` y `media` son opcionales. */
 export interface WallSignaturePayload {
   body: string
   favorite_song?: string
+  media?: MediaInput[]
+}
+
+/** GET y PUT /wall/{username}/settings. Solo para el dueño del muro. */
+export interface WallSettingsResponse {
+  sign_mode: WallSignMode
+  invited: AuthorSummary[]
 }
