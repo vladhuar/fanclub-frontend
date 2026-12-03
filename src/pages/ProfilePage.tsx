@@ -8,10 +8,12 @@ import { brandName, club } from '../club'
 import { ActionMenu } from '../components/ActionMenu'
 import { Avatar } from '../components/Avatar'
 import { AvatarPicker } from '../components/AvatarPicker'
+import { WallSection } from '../components/WallSection'
 import { Alert, FieldLabel, Spinner, inputClass } from '../components/ui'
 import { ApiError, api } from '../lib/api'
 import { COUNTRIES } from '../lib/countries'
 import { credentialDesign } from '../lib/credentialDesigns'
+import { useFeatureFlag } from '../lib/features'
 import { formatLongDate } from '../lib/format'
 import { canvasToPng } from '../lib/png'
 import { useSeo } from '../lib/seo'
@@ -994,6 +996,7 @@ export function ProfilePage() {
   const navigate = useNavigate()
   const [editing, setEditing] = useState(false)
   const [changingPassword, setChangingPassword] = useState(false)
+  const wallEnabled = useFeatureFlag('wall')
 
   useSeo({
     title: 'Mi perfil — JMV Fans',
@@ -1101,6 +1104,16 @@ export function ProfilePage() {
         <div className="mt-6">
           <CredentialCard user={user} />
         </div>
+
+        {wallEnabled && (
+          <div className="mt-6">
+            <WallSection
+              username={user.username}
+              title="Mi muro"
+              description="Las firmas que otros miembros dejan en tu perfil. Podés ocultarlas o eliminarlas cuando quieras."
+            />
+          </div>
+        )}
 
         <div className="mt-6 grid gap-4 sm:grid-cols-2">
           <Link

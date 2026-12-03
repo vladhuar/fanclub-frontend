@@ -32,6 +32,9 @@ import type {
   UserPublic,
   UserRole,
   UserUpdateResponse,
+  WallListResponse,
+  WallSignature,
+  WallSignaturePayload,
 } from '../types'
 
 /** Error HTTP con el mensaje devuelto por el backend. */
@@ -463,6 +466,47 @@ export const api = {
 
   deleteComment(postID: number, commentID: number): Promise<{ message: string }> {
     return request<{ message: string }>(`/posts/${postID}/comments/${commentID}`, {
+      method: 'DELETE',
+      auth: true,
+    })
+  },
+
+  /** Muro/slam: lista paginada de firmas visibles del perfil. */
+  listWall(username: string, limit = 20, offset = 0): Promise<WallListResponse> {
+    const params = new URLSearchParams({ limit: String(limit), offset: String(offset) })
+    // auth: true envía el token si existe para recibir signed_by_me, can_manage
+    // y las firmas ocultas del dueño o de un moderador.
+    return request<WallListResponse>(`/wall/${encodeURIComponent(username)}?${params.toString()}`, {
+      auth: true,
+    })
+  },
+
+  createWallSignature(username: string, payload: WallSignaturePayload): Promise<WallSignature> {
+    return request<WallSignature>(`/wall/${encodeURIComponent(username)}`, {
+      method: 'POST',
+      body: payload,
+      auth: true,
+    })
+  },
+
+  updateWallSignature(id: number, payload: WallSignaturePayload): Promise<WallSignature> {
+    return request<WallSignature>(`/wall/signatures/${id}`, {
+      method: 'PUT',
+      body: payload,
+      auth: true,
+    })
+  },
+
+  setWallSignatureHidden(id: number, hidden: boolean): Promise<WallSignature> {
+    return request<WallSignature>(`/wall/signatures/${id}`, {
+      method: 'PATCH',
+      body: { hidden },
+      auth: true,
+    })
+  },
+
+  deleteWallSignature(id: number): Promise<{ message: string }> {
+    return request<{ message: string }>(`/wall/signatures/${id}`, {
       method: 'DELETE',
       auth: true,
     })

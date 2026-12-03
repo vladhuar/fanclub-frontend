@@ -3,8 +3,10 @@ import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { Avatar } from '../components/Avatar'
 import { PostFeed } from '../components/PostFeed'
+import { WallSection } from '../components/WallSection'
 import { Alert, Spinner } from '../components/ui'
 import { ApiError, api } from '../lib/api'
+import { useFeatureFlag } from '../lib/features'
 import { formatLongDate } from '../lib/format'
 import { useSeo } from '../lib/seo'
 import type { UserPublic } from '../types'
@@ -13,6 +15,7 @@ import type { UserPublic } from '../types'
 export function PublicProfilePage() {
   const { username = '' } = useParams<{ username: string }>()
   const { user: sessionUser } = useAuth()
+  const wallEnabled = useFeatureFlag('wall')
 
   const [profile, setProfile] = useState<UserPublic | null>(null)
   const [loading, setLoading] = useState(true)
@@ -122,6 +125,12 @@ export function PublicProfilePage() {
             </div>
           </dl>
         </header>
+
+        {wallEnabled && (
+          <div className="mt-10">
+            <WallSection username={profile.username} />
+          </div>
+        )}
 
         <div className="mt-10">
           <PostFeed heading="Publicaciones" authorId={profile.id} variant="profile" />

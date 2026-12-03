@@ -76,12 +76,12 @@ se edita `public/data/discography.json`.
 | `/feed` | Público | Publicaciones con filtros `Recientes` y `Más gustadas` |
 | `/discografia` | Público | Discografía estática cargada desde `public/data/discography.json` |
 | `/verificar/:token` | Público | Verificación del QR de una credencial |
-| `/u/:username` | Público | Perfil público con nombre, `@username` y solo sus publicaciones |
+| `/u/:username` | Público | Perfil público con nombre, `@username`, muro slam y solo sus publicaciones |
 | `/login` | Público | Inicio de sesión con email o usuario |
 | `/register` | Público | Registro con aprobación pendiente |
 | `/crear` | Autenticado | Publicación con hasta 6 elementos de media |
 | `/publicaciones/:id/editar` | Autor | Edición de una publicación propia |
-| `/perfil` | Autenticado | Datos, edición de perfil, contraseña y credencial con QR |
+| `/perfil` | Autenticado | Datos, edición de perfil, contraseña, credencial con QR y mi muro |
 | `/admin` | Admin | Usuarios, aprobaciones, roles y credenciales |
 
 El acceso se resuelve con `ProtectedRoute`; el rol se valida contra el backend, que es la autoridad final.
@@ -294,21 +294,54 @@ YouTube exige que su reproductor sea visible mientras suena el audio; ocultar el
 - El avatar del perfil se configura pegando una URL pública (por ejemplo DiceBear o Gravatar); no hay subida de archivos.
 - Las imágenes del feed se abren en un visor modal y se cierran con Escape, con el botón o al hacer clic fuera.
 
+## Muro slam
+
+Cada miembro tiene un muro público de firmas dentro de `/u/:username`, y una vista **Mi muro** en `/perfil`. Un miembro activo deja **una sola firma por muro**: un mensaje de hasta 500 caracteres y una canción opcional de hasta 120. Puede editarla o eliminarla cuando quiera.
+
+- El dueño del muro y los administradores pueden ocultar o eliminar firmas. Las ocultas solo las ven ellos, con la etiqueta **Oculta**.
+- Las firmas de usuarios inactivos no se muestran.
+- El visitante anónimo lee el muro y ve un enlace para iniciar sesión; el dueño no puede firmar su propio muro.
+- `GET /wall/{username}` es público. Firmar, editar y moderar requieren sesión.
+- Los enlaces con `#firma-{id}` resaltan la firma correspondiente y hacen scroll hasta ella.
+- React Query refresca el muro al firmar, editar, ocultar o eliminar. La clave incluye la sesión porque `signed_by_me`, `can_manage` y las firmas ocultas cambian según quién mira.
+
+## Banderas de funcionalidad
+
+`public/data/features.json` se lee en runtime, así se puede activar o apagar una sección sin recompilar:
+
+```json
+{
+  "wall": "admins",
+  "notifications": false
+}
+```
+
+| Valor | Efecto |
+|---|---|
+| `true` | Visible para todos |
+| `"admins"` | Visible solo para `admin` y `superadmin` |
+| `false` o ausente | Oculta |
+
+Si el JSON falta, falla o es inválido, todas las banderas quedan apagadas. El archivo se copia a `dist/data/features.json` en cada build, y `_headers` fuerza su revalidación.
+
+> El muro se publica con `"wall": "admins"` para probarlo en producción con cuentas administradoras. Cuando esté validado, se cambia a `true` y se publica de nuevo el archivo.
+
 ## Despliegue
 
 1. Configurar `VITE_API_URL` con el dominio del backend en el panel del hosting (Vercel, Netlify, Cloudflare Pages, etc.). En Cloudflare Pages va en **Environment variables** de Production y Preview; Vite la incrusta en el build, así que cambiarla requiere redeploy.
 2. Publicar el resultado de `npm run build` (`dist/`). El repo incluye `.nvmrc` con Node 22.
 3. El SPA fallback ya viene en `public/_redirects` (`/* /index.html 200`): así `/feed`, `/discografia`, `/verificar/:token`, `/u/:username`, `/publicaciones/:id/editar`, `/admin` y `/perfil` funcionan al recargar o entrar directo.
 4. `public/_headers` cachea los assets con hash y fuerza la revalidación de `/data/*.json`.
-5. Agregar el dominio del frontend a `CORS_ALLOWED_ORIGINS` y a `QR_BASE_URL` en el backend, y a la política CORS del bucket R2 (`PUT` y `Content-Type`) para que funcionen las subidas firmadas.
-6. Si el hero usa YouTube o un video propio, configurá también las variables `VITE_HERO_*` en el mismo panel. Sin ellas se muestra la animación CSS de respaldo.
+5. `public/data/features.json` controla las secciones en runtime. El primer deploy del muro usa `"wall": "admins"`; para abrirlo a toda la comunidad, cambialo a `true` y volvé a publicar el archivo.
+6. Agregar el dominio del frontend a `CORS_ALLOWED_ORIGINS` y a `QR_BASE_URL` en el backend, y a la política CORS del bucket R2 (`PUT` y `Content-Type`) para que funcionen las subidas firmadas.
+7. Si el hero usa YouTube o un video propio, configurá también las variables `VITE_HERO_*` en el mismo panel. Sin ellas se muestra la animación CSS de respaldo.
 
 ## Estructura
 
 ```
 src/
 ├── auth/         # Contexto de sesión y refresh automático
-├── components/   # Layout, hero, tarjetas, discografía, comentarios y UI compartida
+├── components/   # Layout, hero, tarjetas, muro slam, discografía, comentarios y UI compartida
 ├── lib/          # Cliente HTTP, discografía, formato y países
 └── pages/        # Inicio, feed, discografía, verificación, login, registro, crear, perfil y admin
 public/

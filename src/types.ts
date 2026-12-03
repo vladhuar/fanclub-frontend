@@ -284,3 +284,30 @@ export interface UpdateCommentResponse {
   message: string
   comment: Comment
 }
+
+/** Firma del muro/slam de un miembro. */
+export interface WallSignature {
+  id: number
+  body: string
+  favorite_song?: string | null
+  hidden: boolean
+  created_at: string
+  updated_at: string
+  author: AuthorSummary
+}
+
+/** GET /wall/{username}. */
+export interface WallListResponse {
+  owner: UserPublic
+  total: number
+  pagination: Pagination
+  signed_by_me: boolean
+  can_manage: boolean
+  signatures: WallSignature[] | null
+}
+
+/** Cuerpo de POST y PUT /wall. `favorite_song` es opcional. */
+export interface WallSignaturePayload {
+  body: string
+  favorite_song?: string
+}
