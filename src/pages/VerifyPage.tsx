@@ -65,7 +65,7 @@ export function VerifyPage() {
         message:
           cause instanceof Error
             ? cause.message
-            : 'No pudimos verificar la credencial. Intentá de nuevo.',
+            : 'No pudimos verificar la credencial. Intenta de nuevo.',
       })
     } finally {
       inFlight.current = false
@@ -93,7 +93,7 @@ export function VerifyPage() {
             <h1 className="mt-3 font-display text-4xl uppercase">No pudimos verificarla</h1>
             <p className="mt-3 text-mute">{state.message}</p>
             <p className="mt-4 text-sm text-mute">
-              Si creés que es un error, contactá al staff del fanclub.
+              Si crees que es un error, contacta al staff del fanclub.
             </p>
             <Link
               to="/"

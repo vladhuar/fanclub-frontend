@@ -60,7 +60,7 @@ export function LoginPage() {
             comunidad.
           </p>
           <p className="mt-8 text-sm text-mute">
-            ¿Todavía no tenés cuenta?{' '}
+            ¿Todavía no tienes cuenta?{' '}
             <Link to="/register" className="font-bold text-brand hover:text-white">
               Pedí tu acceso
             </Link>

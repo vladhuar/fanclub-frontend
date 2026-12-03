@@ -153,7 +153,7 @@ async function performRefresh(): Promise<StoredTokens> {
   }).catch(() => {
     throw new ApiError(
       0,
-      'No pudimos conectar con el servidor. Revisá tu conexión e intentá de nuevo.',
+      'No pudimos conectar con el servidor. Revisa tu conexión e intenta de nuevo.',
     )
   })
   const data = await parseBody(response)
@@ -200,7 +200,7 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
   }).catch(() => {
     throw new ApiError(
       0,
-      'No pudimos conectar con el servidor. Revisá tu conexión e intentá de nuevo.',
+      'No pudimos conectar con el servidor. Revisa tu conexión e intenta de nuevo.',
     )
   })
 
@@ -580,7 +580,7 @@ export async function uploadFileToStorage(presign: PresignResponse, file: File):
   }).catch(() => {
     throw new ApiError(
       0,
-      'No pudimos subir la imagen. Revisá tu conexión y la configuración de CORS del bucket.',
+      'No pudimos subir la imagen. Revisa tu conexión y la configuración de CORS del bucket.',
     )
   })
   if (!response.ok) {
