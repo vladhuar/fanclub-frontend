@@ -338,18 +338,22 @@ export function CreatePostPage() {
               {content.trim() || 'El contenido de tu publicación aparecerá en este espacio.'}
             </p>
 
-            {images.length > 0 && (
-              <div
-                className={`mt-5 grid gap-1.5 ${
-                  images.length === 1 ? 'grid-cols-1' : 'grid-cols-2'
-                }`}
-              >
+            {images.length === 1 && (
+              <div className="mt-5 flex justify-center">
+                <img
+                  src={images[0].previewUrl}
+                  alt=""
+                  className="block max-h-56 w-auto max-w-full rounded-lg border border-line object-contain sm:max-h-64"
+                />
+              </div>
+            )}
+
+            {images.length > 1 && (
+              <div className="mt-5 grid grid-cols-2 gap-1.5">
                 {images.map((image) => (
                   <div
                     key={image.id}
-                    className={`overflow-hidden rounded-lg border border-line bg-ink ${
-                      images.length === 1 ? 'aspect-[16/10]' : 'aspect-square'
-                    }`}
+                    className="aspect-square overflow-hidden rounded-lg border border-line bg-ink"
                   >
                     <img src={image.previewUrl} alt="" className="h-full w-full object-cover" />
                   </div>

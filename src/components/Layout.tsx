@@ -82,11 +82,7 @@ export function Layout() {
   }
 
   return (
-    <div
-      className={`flex min-h-screen flex-col bg-ink text-paper ${
-        playerMode === 'mini' ? 'pb-24' : ''
-      }`}
-    >
+    <div className="flex min-h-screen flex-col bg-ink text-paper">
       <header
         className="sticky z-50 border-b border-line bg-ink/90 backdrop-blur"
         style={{ top: 'env(safe-area-inset-top, 0px)' }}
@@ -244,7 +240,7 @@ export function Layout() {
         )}
       </header>
 
-      <main className="flex-1">
+      <main className={`flex-1 ${playerMode === 'mini' ? 'pb-24' : ''}`}>
         <Outlet />
       </main>
 

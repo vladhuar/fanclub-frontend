@@ -8,10 +8,13 @@ function MediaItem({
   item,
   onOpen,
   compact,
+  fit = 'cover',
 }: {
   item: PostMedia
   onOpen: (src: string) => void
   compact: boolean
+  /** `contain` muestra la imagen completa y sin recortes; `cover` la rellena. */
+  fit?: 'cover' | 'contain'
 }) {
   if (item.kind === 'video') {
     // YouTube y Vimeo se muestran con el embed canónico que construye el backend.
@@ -52,19 +55,26 @@ function MediaItem({
   }
 
   const src = item.thumbnail_url ?? item.url
+  const contain = fit === 'contain'
 
   return (
     <button
       type="button"
       onClick={() => onOpen(src)}
       aria-label="Ampliar imagen"
-      className="group block h-full w-full cursor-zoom-in overflow-hidden rounded-xl border border-line bg-ink"
+      className={`group block cursor-zoom-in overflow-hidden rounded-xl border border-line bg-ink ${
+        contain ? 'max-w-full' : 'h-full w-full'
+      }`}
     >
       <img
         src={src}
         alt=""
         loading="lazy"
-        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+        className={
+          contain
+            ? 'block max-h-72 w-auto max-w-full object-contain transition-transform duration-300 group-hover:scale-[1.02] sm:max-h-80'
+            : 'h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]'
+        }
       />
     </button>
   )
@@ -72,8 +82,9 @@ function MediaItem({
 
 /**
  * Galería de media. Usa `cover` como portada si no hay lista de media.
- * En modo compacto la imagen se limita a una altura menor y el video a un
- * ancho legible dentro de la tarjeta.
+ * En las publicaciones la imagen única se muestra completa y con la altura
+ * acotada para que no domine la tarjeta; en modo compacto (firmas) se limita
+ * aún más y el video queda a un ancho legible.
  */
 export function MediaGallery({
   media,
@@ -100,9 +111,8 @@ export function MediaGallery({
   const videos = items.filter((item) => item.kind === 'video')
   const images = items.filter((item) => item.kind !== 'video')
 
-  const singleImageClass = compact
-    ? 'h-40 w-full overflow-hidden rounded-xl border border-line bg-ink sm:h-48'
-    : 'aspect-[16/10] w-full overflow-hidden rounded-xl border border-line bg-ink'
+  const singleImageClass =
+    'h-40 w-full overflow-hidden rounded-xl border border-line bg-ink sm:h-48'
 
   return (
     <div className={`space-y-1.5 ${compact ? 'mt-3' : 'mt-5'}`}>
@@ -115,11 +125,16 @@ export function MediaGallery({
         />
       ))}
 
-      {images.length === 1 && (
-        <div className={singleImageClass}>
-          <MediaItem item={images[0]} onOpen={onOpen} compact={compact} />
-        </div>
-      )}
+      {images.length === 1 &&
+        (compact ? (
+          <div className={singleImageClass}>
+            <MediaItem item={images[0]} onOpen={onOpen} compact={compact} />
+          </div>
+        ) : (
+          <div className="flex justify-center">
+            <MediaItem item={images[0]} onOpen={onOpen} compact={compact} fit="contain" />
+          </div>
+        ))}
 
       {images.length > 1 && (
         <div
