@@ -433,7 +433,7 @@ export function Hero() {
             {club.hero.badge}
           </p>
 
-          <h1 className="stamp font-display text-[clamp(3.4rem,9vw,7.5rem)] uppercase leading-[.9]">
+          <h1 className="stamp font-display text-[clamp(3.4rem,9vw,7.5rem)] uppercase leading-[.9] pt-[0.3em] -mt-[0.3em]">
             {club.hero.titleLines.map((line) => (
               <span key={line}>
                 {line}
