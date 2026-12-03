@@ -285,10 +285,10 @@ export interface UpdateCommentResponse {
   comment: Comment
 }
 
-/** Modo de firma configurado por el dueño del muro. */
+/** Modo de firma configurado por el dueño del libro. */
 export type WallSignMode = 'everyone' | 'invited' | 'closed'
 
-/** Firma del muro/slam de un miembro. */
+/** Firma del libro de huellas de un miembro. */
 export interface WallSignature {
   id: number
   body: string
@@ -319,7 +319,7 @@ export interface WallSignaturePayload {
   media?: MediaInput[]
 }
 
-/** GET y PUT /wall/{username}/settings. Solo para el dueño del muro. */
+/** GET y PUT /wall/{username}/settings. Solo para el dueño del libro. */
 export interface WallSettingsResponse {
   sign_mode: WallSignMode
   invited: AuthorSummary[]
@@ -334,7 +334,7 @@ export interface AppNotification {
   kind: NotificationKind
   /** Quien firmó o invitó. Puede faltar si la cuenta ya no está activa. */
   actor?: AuthorSummary | null
-  /** Perfil del muro al que lleva el aviso. */
+  /** Perfil del libro al que lleva el aviso. */
   wall_username: string
   signature_id?: number | null
   read: boolean

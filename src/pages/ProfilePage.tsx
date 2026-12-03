@@ -1111,7 +1111,7 @@ export function ProfilePage() {
             <WallSettingsPanel username={user.username} />
             <WallSection
               username={user.username}
-              title="Mi muro"
+              title="Mi libro"
               description="Las firmas que otros miembros dejan en tu perfil. Puedes ocultarlas o eliminarlas cuando quieras."
             />
           </div>

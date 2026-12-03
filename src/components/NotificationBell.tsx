@@ -179,8 +179,8 @@ export function NotificationBell() {
                           <p className="break-words text-sm leading-snug text-paper/90">
                             <strong className="font-bold text-paper">{name}</strong>{' '}
                             {notification.kind === 'wall_signature'
-                              ? 'firmó tu muro.'
-                              : 'te invitó a firmar su muro.'}
+                              ? 'firmó tu libro.'
+                              : 'te invitó a firmar su libro.'}
                           </p>
                           <p className="mt-1 text-xs text-mute">
                             {formatPostDate(notification.created_at)}

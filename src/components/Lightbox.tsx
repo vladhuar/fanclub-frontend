@@ -33,7 +33,7 @@ export function Lightbox({ src, alt, onClose }: LightboxProps) {
       aria-modal="true"
       aria-label="Imagen ampliada"
       onClick={onClose}
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-ink/95 p-4 backdrop-blur"
+      className="fixed inset-0 z-[130] flex items-center justify-center bg-ink/95 p-4 backdrop-blur"
     >
       <button
         type="button"

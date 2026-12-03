@@ -1,7 +1,7 @@
 import type { PostMedia } from '../types'
 
 /**
- * Elemento de media compartido por publicaciones y firmas del muro.
+ * Elemento de media compartido por publicaciones y firmas del libro.
  * `compact` reduce las imágenes para que una firma no domine el perfil.
  */
 function MediaItem({

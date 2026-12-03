@@ -21,7 +21,7 @@ function megabytes(bytes: number): string {
 }
 
 /**
- * Modal para firmar o editar la firma propia en el muro de otro miembro.
+ * Modal para firmar o editar la firma propia en el libro de otro miembro.
  * Permite texto, canción opcional, una imagen comprimida y un video de YouTube.
  * Con la prop `signature` funciona en modo edición y conserva la media que no
  * se haya tocado.
@@ -210,23 +210,23 @@ export function WallSignatureModal({
       >
         <div className="flex items-start justify-between gap-4 p-5 pb-0 sm:p-6 sm:pb-0">
           <div className="min-w-0">
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand">Slam</p>
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand">Libro de huellas</p>
             <h2
               id="wall-modal-title"
               className="mt-1 font-display text-3xl uppercase leading-none"
             >
-              {isEdit ? 'Editar firma' : 'Firmar el muro'}
+              {isEdit ? 'Editar firma' : 'Firmar el libro'}
             </h2>
             <p className="mt-2 break-words text-sm text-mute">
               {isEdit ? (
                 <>
-                  Tu firma en el muro de{' '}
+                  Tu firma en el libro de{' '}
                   <strong className="text-paper">{ownerName}</strong>. Actualiza el texto o la
                   media cuando quieras.
                 </>
               ) : (
                 <>
-                  Tu firma en el muro de{' '}
+                  Tu firma en el libro de{' '}
                   <strong className="text-paper">{ownerName}</strong>. Puedes editarla o eliminarla
                   cuando quieras.
                 </>

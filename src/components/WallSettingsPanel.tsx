@@ -17,13 +17,13 @@ const MODES: Array<{ value: WallSignMode; label: string; detail: string }> = [
   },
   {
     value: 'closed',
-    label: 'Muro cerrado',
+    label: 'Libro cerrado',
     detail: 'Nadie nuevo puede firmar. Las firmas actuales siguen visibles.',
   },
 ]
 
 /**
- * Ajustes del muro propio: modo de firma y lista de invitados.
+ * Ajustes del libro propio: modo de firma y lista de invitados.
  * Solo se muestra al dueño, que es quien puede cambiarlos.
  */
 export function WallSettingsPanel({ username }: { username: string }) {
@@ -51,7 +51,7 @@ export function WallSettingsPanel({ username }: { username: string }) {
     setMode(response.sign_mode)
     setInvited(response.invited)
     queryClient.setQueryData(['wall-settings', username], response)
-    // can_sign cambia para los invitados que ya tienen el muro abierto.
+    // can_sign cambia para los invitados que ya tienen el libro abierto.
     void queryClient.invalidateQueries({ queryKey: ['wall'] })
   }
 
@@ -66,7 +66,7 @@ export function WallSettingsPanel({ username }: { username: string }) {
         next === 'invited'
           ? 'Listo: solo tus invitados pueden firmar.'
           : next === 'closed'
-            ? 'Listo: el muro no acepta firmas nuevas.'
+            ? 'Listo: el libro no acepta firmas nuevas.'
             : 'Listo: todos los miembros pueden firmar.',
       )
     } catch (cause) {
@@ -133,7 +133,7 @@ export function WallSettingsPanel({ username }: { username: string }) {
     <section className="rounded-2xl border border-line bg-panel p-5 sm:p-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand">Slam</p>
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand">Libro de huellas</p>
           <h2 className="mt-1 font-display text-3xl uppercase leading-none">Quién puede firmar</h2>
         </div>
         {mode === 'invited' && (

@@ -479,7 +479,7 @@ export const api = {
     })
   },
 
-  /** Muro/slam: lista paginada de firmas visibles del perfil. */
+  /** Libro de huellas: lista paginada de firmas visibles del perfil. */
   listWall(username: string, limit = 20, offset = 0): Promise<WallListResponse> {
     const params = new URLSearchParams({ limit: String(limit), offset: String(offset) })
     // auth: true envía el token si existe para recibir signed_by_me, can_manage
@@ -520,7 +520,7 @@ export const api = {
     })
   },
 
-  /** Ajustes del muro propio: modo de firma e invitados. */
+  /** Ajustes del libro propio: modo de firma e invitados. */
   getWallSettings(username: string): Promise<WallSettingsResponse> {
     return request<WallSettingsResponse>(`/wall/${encodeURIComponent(username)}/settings`, {
       auth: true,

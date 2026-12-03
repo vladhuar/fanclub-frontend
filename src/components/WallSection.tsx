@@ -3,12 +3,9 @@ import { useQueryClient } from '@tanstack/react-query'
 import { Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { api } from '../lib/api'
-import { formatPostDate, pluralize } from '../lib/format'
-import { useWall, WALL_PAGE_SIZE } from '../lib/wallQuery'
+import { useWall } from '../lib/wallQuery'
 import type { WallSignature } from '../types'
-import { Avatar } from './Avatar'
-import { Lightbox } from './Lightbox'
-import { MediaGallery } from './MediaGallery'
+import { WallBookModal } from './WallBookModal'
 import { WallSignatureModal } from './WallSignatureModal'
 import { Alert, Spinner } from './ui'
 
@@ -16,14 +13,8 @@ function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : 'No pudimos completar la acción.'
 }
 
-function wasEdited(signature: WallSignature): boolean {
-  const created = new Date(signature.created_at).getTime()
-  const updated = new Date(signature.updated_at).getTime()
-  return Number.isFinite(created) && Number.isFinite(updated) && updated - created > 1000
-}
-
 /**
- * Muro/slam de un miembro: lista paginada de firmas. Tanto firmar como editar
+ * Libro de huellas de un miembro: lista paginada de firmas. Tanto firmar como editar
  * se abren en el mismo modal; el dueño y los moderadores ven las firmas ocultas.
  */
 export function WallSection({
@@ -52,22 +43,25 @@ export function WallSection({
 
   const [composerOpen, setComposerOpen] = useState(false)
   const [editing, setEditing] = useState<WallSignature | null>(null)
-  const [lightbox, setLightbox] = useState<string | null>(null)
+  const [bookOpen, setBookOpen] = useState(false)
+  const [bookFocusId, setBookFocusId] = useState<number | null>(null)
 
   const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null)
   const [deletingId, setDeletingId] = useState<number | null>(null)
   const [hidingId, setHidingId] = useState<number | null>(null)
 
   const [error, setError] = useState<string | null>(null)
-  const [highlightId, setHighlightId] = useState<number | null>(null)
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: ['wall', username] })
 
-  const scrollToSignature = (id: number) => {
-    const element = document.getElementById(`firma-${id}`)
-    if (!element) return
-    element.scrollIntoView({ behavior: 'smooth', block: 'center' })
-    setHighlightId(id)
+  const openBookAt = (id: number | null) => {
+    setBookFocusId(id)
+    setBookOpen(true)
+  }
+
+  const closeBook = () => {
+    setBookOpen(false)
+    setBookFocusId(null)
   }
 
   // Llega desde una notificación o un enlace con #firma-{id}.
@@ -76,18 +70,8 @@ export function WallSection({
     if (!hash.startsWith('#firma-')) return
     const id = Number(hash.slice('#firma-'.length))
     if (!Number.isFinite(id)) return
-    const element = document.getElementById(`firma-${id}`)
-    if (!element) return
-    element.scrollIntoView({ behavior: 'smooth', block: 'center' })
-    setHighlightId(id)
+    openBookAt(id)
   }, [location.hash, signatures.length])
-
-  // El resaltado del ancla se apaga solo.
-  useEffect(() => {
-    if (highlightId === null) return
-    const timer = window.setTimeout(() => setHighlightId(null), 6000)
-    return () => window.clearTimeout(timer)
-  }, [highlightId])
 
   const closeModal = () => {
     setComposerOpen(false)
@@ -97,13 +81,14 @@ export function WallSection({
   const handleSaved = async (saved: WallSignature) => {
     closeModal()
     await refresh()
-    scrollToSignature(saved.id)
+    openBookAt(saved.id)
   }
 
   const startEdit = (signature: WallSignature) => {
     setConfirmDeleteId(null)
     setError(null)
     setEditing(signature)
+    setBookOpen(false)
   }
 
   const toggleHidden = async (signature: WallSignature) => {
@@ -136,144 +121,35 @@ export function WallSection({
     }
   }
 
-  const renderSignature = (signature: WallSignature) => {
-    const own = user?.id === signature.author.id
-    const canEdit = own
-    const canDelete = own || canManage
-    const canHide = canManage && !own
-    const confirming = confirmDeleteId === signature.id
-    const deleting = deletingId === signature.id
-    const hiding = hidingId === signature.id
-
-    return (
-      <article
-        key={signature.id}
-        id={`firma-${signature.id}`}
-        className={`rounded-2xl border bg-panel p-5 transition-colors ${
-          signature.hidden ? 'border-dashed border-line/80' : 'border-line'
-        } ${highlightId === signature.id ? 'border-brand ring-2 ring-brand/30' : ''}`}
-      >
-        <div className="flex items-start gap-3">
-          <Avatar name={signature.author.name} src={signature.author.avatar_url} size="sm" />
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-              <Link
-                to={`/u/${signature.author.username}`}
-                className="break-words font-bold leading-tight transition-colors hover:text-brand"
-              >
-                {signature.author.name}
-              </Link>
-              <p className="break-all text-xs text-mute">@{signature.author.username}</p>
-              <time dateTime={signature.created_at} className="text-xs text-mute">
-                {formatPostDate(signature.created_at)}
-              </time>
-              {wasEdited(signature) && <span className="text-xs text-mute">· editada</span>}
-              {signature.hidden && (
-                <span className="rounded-full border border-line px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-mute">
-                  Oculta
-                </span>
-              )}
-            </div>
-
-            <p className="mt-2 whitespace-pre-line break-words text-sm leading-relaxed text-paper/90">
-              {signature.body}
-            </p>
-
-            {signature.favorite_song && (
-              <p className="mt-2 break-words text-sm text-mute">♪ {signature.favorite_song}</p>
-            )}
-
-            <MediaGallery media={signature.media} onOpen={setLightbox} compact />
-
-            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-bold">
-              {canEdit && (
-                <button
-                  type="button"
-                  onClick={() => startEdit(signature)}
-                  className="text-mute transition-colors hover:text-brand"
-                >
-                  Editar
-                </button>
-              )}
-              {canHide && (
-                <button
-                  type="button"
-                  onClick={() => void toggleHidden(signature)}
-                  disabled={hiding}
-                  className="text-mute transition-colors hover:text-brand disabled:opacity-60"
-                >
-                  {hiding ? 'Guardando…' : signature.hidden ? 'Mostrar' : 'Ocultar'}
-                </button>
-              )}
-              {canDelete &&
-                (confirming ? (
-                  <span className="flex items-center gap-3">
-                    <span className="text-mute">¿Eliminar?</span>
-                    <button
-                      type="button"
-                      onClick={() => void removeSignature(signature)}
-                      disabled={deleting}
-                      className="text-red-300 transition-colors hover:text-red-200 disabled:opacity-60"
-                    >
-                      {deleting ? 'Eliminando…' : 'Sí'}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setConfirmDeleteId(null)}
-                      className="text-mute transition-colors hover:text-paper"
-                    >
-                      No
-                    </button>
-                  </span>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => setConfirmDeleteId(signature.id)}
-                    className="text-mute transition-colors hover:text-red-300"
-                  >
-                    Eliminar
-                  </button>
-                ))}
-            </div>
-          </div>
-        </div>
-      </article>
-    )
-  }
-
   const loading = !ready || wall.isPending
   const errorMessage =
     wall.error instanceof Error
       ? wall.error.message
       : wall.error
-        ? 'No pudimos cargar el muro.'
+        ? 'No pudimos cargar el libro.'
         : null
-
-  const pageCount = Math.max(1, Math.ceil(total / WALL_PAGE_SIZE))
-  const loadedPages = wall.data?.pages.length ?? 1
-  const progress = total > 0 ? Math.min(100, (signatures.length / total) * 100) : 0
 
   return (
     <section aria-labelledby={`wall-heading-${username}`}>
       <div className="rounded-2xl border border-line bg-panel p-5 sm:p-6">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand">Slam</p>
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand">Libro de huellas</p>
             <h2
               id={`wall-heading-${username}`}
               className="mt-1 break-words font-display text-4xl uppercase leading-none"
             >
-              {title ?? `Slam de @${username}`}
+              {title ?? `Libro de huellas de @${username}`}
             </h2>
             <p className="mt-2 max-w-xl text-sm leading-relaxed text-mute">
               {description ??
-                'Deja tu firma en este muro. Puedes editar o eliminar la tuya cuando quieras.'}
+                'Deja tu firma en este libro. Puedes editar o eliminar la tuya cuando quieras.'}
             </p>
           </div>
           <div className="flex flex-col items-end gap-2">
             {!loading && (
               <span className="font-mono text-sm text-mute">
-                {total} {pluralize(total, 'firma', 'firmas')}
+                {total} {total === 1 ? 'firma' : 'firmas'}
               </span>
             )}
             {!loading && user && !isOwner && !signedByMe && canSign && (
@@ -282,7 +158,7 @@ export function WallSection({
                 onClick={() => setComposerOpen(true)}
                 className="rounded-md bg-brand px-5 py-2.5 text-sm font-bold text-ink transition-colors hover:bg-white"
               >
-                Firmar el muro
+                Firmar el libro
               </button>
             )}
           </div>
@@ -293,8 +169,8 @@ export function WallSection({
         {canManage && (
           <Alert tone="info">
             {isOwner
-              ? 'Este es tu muro: puedes ocultar o eliminar las firmas que recibas. Las ocultas solo las ves tú y los administradores.'
-              : 'Estás moderando este muro: puedes ocultar o eliminar firmas.'}
+              ? 'Este es tu libro: puedes ocultar o eliminar las firmas que recibas. Las ocultas solo las ves tú y los administradores.'
+              : 'Estás moderando este libro: puedes ocultar o eliminar firmas.'}
           </Alert>
         )}
 
@@ -307,7 +183,7 @@ export function WallSection({
             >
               Inicia sesión
             </Link>{' '}
-            para firmar este muro.
+            para firmar este libro.
           </p>
         )}
 
@@ -319,13 +195,13 @@ export function WallSection({
 
         {!loading && user && !isOwner && signedByMe && (
           <p className="rounded-md border border-line bg-panel px-4 py-3 text-sm text-mute">
-            Ya firmaste este muro.
+            Ya firmaste este libro.
             {ownSignature && (
               <>
                 {' '}
                 <button
                   type="button"
-                  onClick={() => scrollToSignature(ownSignature.id)}
+                  onClick={() => openBookAt(ownSignature.id)}
                   className="font-bold text-brand hover:text-white"
                 >
                   Ver mi firma
@@ -337,26 +213,26 @@ export function WallSection({
 
         {!loading && user && !isOwner && !signedByMe && signMode === 'closed' && (
           <p className="rounded-md border border-dashed border-line px-4 py-3 text-sm text-mute">
-            El dueño cerró este muro a nuevas firmas.
+            El dueño cerró este libro a nuevas firmas.
           </p>
         )}
 
         {!loading && user && !isOwner && !signedByMe && signMode === 'invited' && !canSign && (
           <p className="rounded-md border border-dashed border-line px-4 py-3 text-sm text-mute">
-            Este muro solo recibe firmas de invitados. Pídele al dueño que te agregue.
+            Este libro solo recibe firmas de invitados. Pídele al dueño que te agregue.
           </p>
         )}
 
         {!loading && user && !isOwner && !signedByMe && signMode === 'invited' && canSign && (
           <p className="rounded-md border border-line bg-panel px-4 py-3 text-sm text-mute">
-            El dueño te invitó a firmar este muro.
+            El dueño te invitó a firmar este libro.
           </p>
         )}
 
         {error && <Alert tone="error">{error}</Alert>}
 
         {loading ? (
-          <Spinner label="Cargando el muro…" />
+          <Spinner label="Cargando el libro…" />
         ) : errorMessage && signatures.length === 0 ? (
           <div className="space-y-4">
             <Alert tone="error">{errorMessage}</Alert>
@@ -370,57 +246,23 @@ export function WallSection({
           </div>
         ) : signatures.length === 0 ? (
           <p className="rounded-md border border-dashed border-line px-4 py-8 text-center text-sm text-mute">
-            Todavía nadie firmó este muro.{' '}
+            Todavía nadie firmó este libro.{' '}
             {user && !isOwner && canSign
               ? 'Sé la primera persona en dejar una firma.'
               : 'Cuando alguien firme, aparecerá aquí.'}
           </p>
         ) : (
-          <div className="space-y-4">{signatures.map(renderSignature)}</div>
-        )}
-
-        {!loading && errorMessage && signatures.length > 0 && (
-          <Alert tone="error">{errorMessage}</Alert>
-        )}
-
-        {!loading && total > 0 && (
-          <div className="rounded-2xl border border-line bg-panel px-4 py-3">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-mute">
-              <span>
-                Mostrando {signatures.length} de {total}{' '}
-                {pluralize(total, 'firma', 'firmas')}
-              </span>
-              <span className="font-mono">
-                Página {loadedPages} de {pageCount}
-              </span>
-            </div>
-            <div
-              className="mt-2 h-1 overflow-hidden rounded-full bg-line"
-              role="progressbar"
-              aria-valuenow={Math.round(progress)}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-label="Progreso de firmas cargadas"
-            >
-              <div className="h-full bg-brand transition-all" style={{ width: `${progress}%` }} />
-            </div>
-            <div className="mt-3 flex justify-center">
-              {wall.hasNextPage ? (
-                <button
-                  type="button"
-                  onClick={() => void wall.fetchNextPage()}
-                  disabled={wall.isFetchingNextPage}
-                  className="rounded-md border border-line px-5 py-2.5 text-sm font-bold transition-colors hover:border-brand disabled:opacity-60"
-                >
-                  {wall.isFetchingNextPage
-                    ? 'Cargando…'
-                    : `Ver ${Math.min(WALL_PAGE_SIZE, total - signatures.length)} más`}
-                </button>
-              ) : (
-                <span className="text-xs text-mute">Fin del muro</span>
-              )}
-            </div>
-          </div>
+          <button
+            type="button"
+            onClick={() => openBookAt(null)}
+            className="w-full rounded-2xl border border-line bg-panel px-5 py-4 text-left transition-colors hover:border-brand sm:px-6"
+          >
+            <span className="block text-xs font-bold uppercase tracking-[0.18em] text-brand">Libro de huellas</span>
+            <span className="mt-1 block font-display text-2xl uppercase leading-none">Abrir el libro</span>
+            <span className="mt-2 block text-sm text-mute">
+              Las firmas que la comunidad deja sobre este perfil, desde la más reciente.
+            </span>
+          </button>
         )}
       </div>
 
@@ -435,7 +277,24 @@ export function WallSection({
         />
       )}
 
-      {lightbox && <Lightbox src={lightbox} onClose={() => setLightbox(null)} />}
+      {bookOpen && (
+        <WallBookModal
+          key={bookFocusId ?? 'latest'}
+          username={username}
+          ownerName={owner?.name ?? username}
+          signatures={signatures}
+          focusId={bookFocusId}
+          onClose={closeBook}
+          viewerId={user?.id}
+          canManage={canManage}
+          hasMore={Boolean(wall.hasNextPage)}
+          loadingMore={Boolean(wall.isFetchingNextPage)}
+          onLoadMore={() => void wall.fetchNextPage()}
+          onEdit={(signature) => startEdit(signature)}
+          onHide={toggleHidden}
+          onDelete={removeSignature}
+        />
+      )}
     </section>
   )
 }

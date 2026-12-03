@@ -3,21 +3,21 @@ import type { InfiniteData } from '@tanstack/react-query'
 import type { WallListResponse } from '../types'
 import { api } from './api'
 
-/** Firmas por página del muro. */
+/** Firmas por página del libro. */
 export const WALL_PAGE_SIZE = 20
 
-/** Páginas acumuladas del muro de un miembro. */
+/** Páginas acumuladas del libro de un miembro. */
 export type WallData = InfiniteData<WallListResponse, number>
 
 /**
- * Clave del muro. Incluye la sesión porque `signed_by_me`, `can_manage` y las
+ * Clave del libro. Incluye la sesión porque `signed_by_me`, `can_manage` y las
  * firmas ocultas cambian entre visitante, miembro, dueño y moderador.
  */
 export function wallKey(username: string, userId?: string) {
   return ['wall', username, userId ?? 'anon'] as const
 }
 
-/** Muro paginado de un miembro. */
+/** Libro paginado de un miembro. */
 export function useWall({
   username,
   userId,

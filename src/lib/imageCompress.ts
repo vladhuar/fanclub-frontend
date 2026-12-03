@@ -1,7 +1,7 @@
 /**
  * Compresión de imágenes en el navegador antes de subirlas.
  *
- * Se usa en el muro para que las firmas no carguen fotos de varios MB. El
+ * Se usa en el libro para que las firmas no carguen fotos de varios MB. El
  * archivo se redimensiona a `maxDimension` en su lado mayor y se convierte a
  * WebP (con respaldo JPEG). Si algo falla o el resultado pesa más, se sube el
  * archivo original.

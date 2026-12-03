@@ -118,7 +118,7 @@ export function NotificationsPage() {
           </div>
         ) : notifications.length === 0 ? (
           <p className="mt-8 rounded-2xl border border-dashed border-line px-4 py-10 text-center text-sm text-mute">
-            Todavía no tienes avisos. Cuando alguien firme tu muro o te invite a firmar, aparecerá
+            Todavía no tienes avisos. Cuando alguien firme tu libro o te invite a firmar, aparecerá
             aquí.
           </p>
         ) : (
@@ -146,8 +146,8 @@ export function NotificationsPage() {
                         <p className="break-words text-sm leading-relaxed text-paper/90">
                           <strong className="font-bold text-paper">{name}</strong>{' '}
                           {notification.kind === 'wall_signature'
-                            ? 'firmó tu muro.'
-                            : 'te invitó a firmar su muro.'}
+                            ? 'firmó tu libro.'
+                            : 'te invitó a firmar su libro.'}
                         </p>
                         <p className="mt-1 text-xs text-mute">
                           {formatPostDate(notification.created_at)}

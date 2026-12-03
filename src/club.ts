@@ -57,11 +57,11 @@ export const club = {
 
   hero: {
     badge: 'Comunidad · Historias · Logros',
-    /** Dos primeras líneas del título; la tercera va con el color de marca. */
-    titleLines: ['Fans de'],
-    titleAccent: 'Jose Madero',
+    /** Primera línea del título; la segunda va con el color de marca. */
+    titleLines: ['José Madero'],
+    titleAccent: 'Fans',
     subtitle:
-      'Esta es una web app hecha por un fan para fans, dedicada para compartir noticias, logros y musica de nuestro artista favorito JOSE MADERO.',
+      'Esta es una web app hecha por un fan para fans, dedicada para compartir noticias, logros y musica de nuestro artista favorito José Madero.',
     highlights: ['Historias de la comunidad', 'Eventos y logros de nuestro artista favorito'],
     ctaGuest: 'Unirme ahora',
     ctaMember: 'Crear publicación',
