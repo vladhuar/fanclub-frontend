@@ -1,17 +1,35 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { api } from '../lib/api'
 import { formatPostDate } from '../lib/format'
+import { clampText, insertAtSelection, textLength } from '../lib/text'
 import type { Comment, Pagination } from '../types'
 import { Alert, Spinner, inputClass } from './ui'
 import { Avatar } from './Avatar'
+import { EmojiPicker } from './EmojiPicker'
+import { LinkifiedText } from './LinkifiedText'
 
 const PAGE_SIZE = 10
 const MAX_BODY = 2000
 
 function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : 'No pudimos completar la acción.'
+}
+
+/** Inserta un emoji en la posición del cursor y restaura el foco. */
+function insertEmoji(
+  element: HTMLTextAreaElement | null,
+  value: string,
+  setValue: (next: string) => void,
+  emoji: string,
+) {
+  const result = insertAtSelection(element, value, emoji, MAX_BODY)
+  setValue(result.value)
+  window.requestAnimationFrame(() => {
+    element?.focus({ preventScroll: true })
+    element?.setSelectionRange(result.cursor, result.cursor)
+  })
 }
 
 /** Aplica un cambio a un comentario del árbol (raíz o respuesta). */
@@ -79,6 +97,10 @@ export function CommentSection({
 
   const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null)
   const [deletingId, setDeletingId] = useState<number | null>(null)
+
+  const composerRef = useRef<HTMLTextAreaElement>(null)
+  const replyRef = useRef<HTMLTextAreaElement>(null)
+  const editRef = useRef<HTMLTextAreaElement>(null)
 
   const [expandedReplies, setExpandedReplies] = useState<Set<number>>(new Set())
   const [loadingRepliesId, setLoadingRepliesId] = useState<number | null>(null)
@@ -290,34 +312,46 @@ export function CommentSection({
                 </label>
                 <textarea
                   id={`edit-${comment.id}`}
+                  ref={editRef}
                   rows={3}
-                  maxLength={MAX_BODY}
                   className={`${inputClass} min-h-[84px] resize-y text-sm`}
                   value={editBody}
-                  onChange={(event) => setEditBody(event.target.value)}
+                  onChange={(event) => setEditBody(clampText(event.target.value, MAX_BODY))}
                   required
                 />
-                <div className="mt-2 flex items-center gap-2">
-                  <button
-                    type="submit"
-                    disabled={savingEdit || !editBody.trim()}
-                    className="rounded-md bg-brand px-3 py-1.5 text-sm font-bold text-ink transition-colors hover:bg-white disabled:opacity-60"
-                  >
-                    {savingEdit ? 'Guardando…' : 'Guardar'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setEditingId(null)}
-                    className="rounded-md border border-line px-3 py-1.5 text-sm font-bold hover:border-brand"
-                  >
-                    Cancelar
-                  </button>
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-3">
+                    <EmojiPicker
+                      label="Insertar emoji en la edición"
+                      onPick={(emoji) => insertEmoji(editRef.current, editBody, setEditBody, emoji)}
+                    />
+                    <span className="text-xs text-mute">
+                      {textLength(editBody)}/{MAX_BODY}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="submit"
+                      disabled={savingEdit || !editBody.trim()}
+                      className="rounded-md bg-brand px-3 py-1.5 text-sm font-bold text-ink transition-colors hover:bg-white disabled:opacity-60"
+                    >
+                      {savingEdit ? 'Guardando…' : 'Guardar'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setEditingId(null)}
+                      className="rounded-md border border-line px-3 py-1.5 text-sm font-bold hover:border-brand"
+                    >
+                      Cancelar
+                    </button>
+                  </div>
                 </div>
               </form>
             ) : (
-              <p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-paper/90">
-                {comment.body}
-              </p>
+              <LinkifiedText
+                text={comment.body}
+                className="mt-1 whitespace-pre-line break-words text-sm leading-relaxed text-paper/90"
+              />
             )}
 
             {!editing && (
@@ -391,29 +425,40 @@ export function CommentSection({
             </label>
             <textarea
               id={`reply-${comment.id}`}
+              ref={replyRef}
               rows={2}
-              maxLength={MAX_BODY}
               className={`${inputClass} min-h-[70px] resize-y text-sm`}
               placeholder={`Responder a ${comment.author.name}…`}
               value={replyBody}
-              onChange={(event) => setReplyBody(event.target.value)}
+              onChange={(event) => setReplyBody(clampText(event.target.value, MAX_BODY))}
               required
             />
-            <div className="mt-2 flex items-center gap-2">
-              <button
-                type="submit"
-                disabled={replySubmitting || !replyBody.trim()}
-                className="rounded-md bg-brand px-3 py-1.5 text-sm font-bold text-ink transition-colors hover:bg-white disabled:opacity-60"
-              >
-                {replySubmitting ? 'Enviando…' : 'Responder'}
-              </button>
-              <button
-                type="button"
-                onClick={() => setReplyTo(null)}
-                className="rounded-md border border-line px-3 py-1.5 text-sm font-bold hover:border-brand"
-              >
-                Cancelar
-              </button>
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-3">
+                <EmojiPicker
+                  label={`Insertar emoji en la respuesta a ${comment.author.name}`}
+                  onPick={(emoji) => insertEmoji(replyRef.current, replyBody, setReplyBody, emoji)}
+                />
+                <span className="text-xs text-mute">
+                  {textLength(replyBody)}/{MAX_BODY}
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="submit"
+                  disabled={replySubmitting || !replyBody.trim()}
+                  className="rounded-md bg-brand px-3 py-1.5 text-sm font-bold text-ink transition-colors hover:bg-white disabled:opacity-60"
+                >
+                  {replySubmitting ? 'Enviando…' : 'Responder'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setReplyTo(null)}
+                  className="rounded-md border border-line px-3 py-1.5 text-sm font-bold hover:border-brand"
+                >
+                  Cancelar
+                </button>
+              </div>
             </div>
           </form>
         )}
@@ -435,17 +480,23 @@ export function CommentSection({
           </label>
           <textarea
             id={`comment-${postId}`}
+            ref={composerRef}
             rows={3}
-            maxLength={MAX_BODY}
             className={`${inputClass} min-h-[90px] resize-y text-sm`}
             placeholder="Añade tu comentario…"
             value={composer}
-            onChange={(event) => setComposer(event.target.value)}
+            onChange={(event) => setComposer(clampText(event.target.value, MAX_BODY))}
           />
-          <div className="mt-2 flex items-center justify-between gap-3">
-            <span className="text-xs text-mute">
-              {composer.length}/{MAX_BODY}
-            </span>
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <EmojiPicker
+                label="Insertar emoji en el comentario"
+                onPick={(emoji) => insertEmoji(composerRef.current, composer, setComposer, emoji)}
+              />
+              <span className="text-xs text-mute">
+                {textLength(composer)}/{MAX_BODY}
+              </span>
+            </div>
             <button
               type="submit"
               disabled={submitting || !composer.trim()}

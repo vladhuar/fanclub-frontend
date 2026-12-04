@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Avatar } from './Avatar'
 import { Lightbox } from './Lightbox'
+import { LinkifiedText } from './LinkifiedText'
 import { MediaGallery } from './MediaGallery'
 import { formatPostDate } from '../lib/format'
 import type { WallSignature } from '../types'
@@ -162,9 +163,10 @@ export function WallBookModal({
                     )}
                   </div>
 
-                  <p className="mt-2 whitespace-pre-line break-words text-sm leading-relaxed text-paper/90">
-                    {current.body}
-                  </p>
+                  <LinkifiedText
+                    text={current.body}
+                    className="mt-2 whitespace-pre-line break-words text-sm leading-relaxed text-paper/90"
+                  />
 
                   {current.favorite_song && (
                     <p className="mt-2 break-words text-sm text-mute">♪ {current.favorite_song}</p>

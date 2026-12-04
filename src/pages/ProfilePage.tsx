@@ -8,6 +8,7 @@ import { brandName, club } from '../club'
 import { ActionMenu } from '../components/ActionMenu'
 import { Avatar } from '../components/Avatar'
 import { AvatarPicker } from '../components/AvatarPicker'
+import { InviteFriendsCard } from '../components/InviteFriendsCard'
 import { WallSection } from '../components/WallSection'
 import { WallSettingsPanel } from '../components/WallSettingsPanel'
 import { Alert, FieldLabel, Spinner, inputClass } from '../components/ui'
@@ -1104,6 +1105,10 @@ export function ProfilePage() {
 
         <div className="mt-6">
           <CredentialCard user={user} />
+        </div>
+
+        <div className="mt-6">
+          <InviteFriendsCard />
         </div>
 
         {wallEnabled && (

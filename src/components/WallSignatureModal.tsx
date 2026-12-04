@@ -3,9 +3,11 @@ import { createPortal } from 'react-dom'
 import { ALLOWED_IMAGE_TYPES, MAX_IMAGE_BYTES } from '../config'
 import { api, uploadFileToStorage } from '../lib/api'
 import { compressImage } from '../lib/imageCompress'
+import { clampText, insertAtSelection, textLength } from '../lib/text'
 import { parseYouTubeVideoId } from '../lib/youtube'
 import type { MediaInput, WallSignature } from '../types'
 import { Alert, FieldLabel, inputClass } from './ui'
+import { EmojiPicker } from './EmojiPicker'
 
 const MAX_BODY = 500
 const MAX_SONG = 120
@@ -62,6 +64,17 @@ export function WallSignatureModal({
   const previewSrc = image?.previewUrl ?? imageUrl
   const submittingRef = useRef(submitting)
   submittingRef.current = submitting
+
+  /** Inserta un emoji en la posición del cursor del texto de la firma. */
+  const insertBodyEmoji = (emoji: string) => {
+    const element = bodyRef.current
+    const result = insertAtSelection(element, body, emoji, MAX_BODY)
+    setBody(result.value)
+    window.requestAnimationFrame(() => {
+      element?.focus({ preventScroll: true })
+      element?.setSelectionRange(result.cursor, result.cursor)
+    })
+  }
 
   // Cierra con Escape y bloquea el scroll del fondo mientras está abierto.
   useEffect(() => {
@@ -154,6 +167,10 @@ export function WallSignatureModal({
     const cleanBody = body.trim()
     if (!cleanBody) {
       setError('Escribe el texto de tu firma.')
+      return
+    }
+    if (textLength(cleanBody) > MAX_BODY) {
+      setError(`La firma no puede superar los ${MAX_BODY} caracteres.`)
       return
     }
     const cleanVideo = videoUrl.trim()
@@ -251,16 +268,19 @@ export function WallSignatureModal({
               id="wall-modal-body"
               ref={bodyRef}
               rows={4}
-              maxLength={MAX_BODY}
               className={`${inputClass} min-h-[110px] resize-none text-sm`}
               placeholder="¿Qué quieres decirle?"
               value={body}
-              onChange={(event) => setBody(event.target.value)}
+              onChange={(event) => setBody(clampText(event.target.value, MAX_BODY))}
               required
             />
-            <div className="mt-1 flex justify-end">
+            <div className="mt-1 flex items-center justify-between gap-3">
+              <EmojiPicker
+                label="Insertar emoji en la firma"
+                onPick={insertBodyEmoji}
+              />
               <span className="font-mono text-xs text-mute">
-                {body.length}/{MAX_BODY}
+                {textLength(body)}/{MAX_BODY}
               </span>
             </div>
 

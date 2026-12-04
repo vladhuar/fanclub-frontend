@@ -10,6 +10,7 @@ import type { Post } from '../types'
 import { Avatar } from './Avatar'
 import { CommentSection } from './CommentSection'
 import { Lightbox } from './Lightbox'
+import { LinkifiedText } from './LinkifiedText'
 import { MediaGallery } from './MediaGallery'
 
 /** Tarjeta de publicación del feed con like optimista. */
@@ -209,7 +210,10 @@ export function PostCard({
           {post.title}
         </Link>
       </h3>
-      <p className="mt-3 whitespace-pre-line leading-relaxed text-paper/90">{post.content}</p>
+      <LinkifiedText
+        text={post.content}
+        className="mt-3 whitespace-pre-line break-words leading-relaxed text-paper/90"
+      />
 
       <MediaGallery media={post.media} cover={post.image_url} onOpen={setLightbox} />
 

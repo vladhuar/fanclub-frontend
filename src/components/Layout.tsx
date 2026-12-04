@@ -128,7 +128,7 @@ export function Layout() {
             </NavLink>
             {user ? (
               <>
-                <NavLink to="/perfil" className={navLinkClass}>
+                <NavLink to={`/u/${user.username}`} className={navLinkClass}>
                   Mi perfil
                 </NavLink>
                 {isAdmin && (
@@ -214,7 +214,7 @@ export function Layout() {
             </NavLink>
             {user ? (
               <>
-                <NavLink to="/perfil" className="block py-3">
+                <NavLink to={`/u/${user.username}`} className="block py-3">
                   Mi perfil
                 </NavLink>
                 {isAdmin && (
