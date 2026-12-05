@@ -3,6 +3,7 @@ import type {
   AdminUser,
   AudioCategory,
   AudioListParams,
+  AudioReadURL,
   AudioSound,
   AudioSoundInput,
   AuthResponse,
@@ -592,6 +593,16 @@ export const api = {
 
   getAudioSound(id: number): Promise<AudioSound> {
     return request<AudioSound>(`/audio/sonidos/${id}`)
+  },
+
+  /** URL firmada y temporal para reproducir (no requiere sesión). */
+  getAudioStream(id: number): Promise<AudioReadURL> {
+    return request<AudioReadURL>(`/audio/sonidos/${id}/stream`, { noStore: true })
+  },
+
+  /** URL firmada para descargar; requiere una cuenta registrada. */
+  getAudioDownload(id: number): Promise<AudioReadURL> {
+    return request<AudioReadURL>(`/audio/sonidos/${id}/download`, { auth: true, noStore: true })
   },
 
   createAudioSound(payload: AudioSoundInput): Promise<AudioSound> {

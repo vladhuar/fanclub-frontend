@@ -97,6 +97,7 @@ export function AudioPage() {
   const [page, setPage] = useState(0)
   const [hasMore, setHasMore] = useState(false)
   const [selected, setSelected] = useState<AudioSound | null>(null)
+  const [streamURL, setStreamURL] = useState<string | null>(null)
 
   const { user, ready } = useAuth()
   const navigate = useNavigate()
@@ -187,16 +188,39 @@ export function AudioPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // Al elegir una pista se carga y se reproduce.
+  // Al elegir una pista se pide una URL firmada de corta duración. El cliente
+  // nunca recibe la ubicación interna del archivo.
+  useEffect(() => {
+    if (!selected) {
+      setStreamURL(null)
+      return
+    }
+
+    let active = true
+    setStreamURL(null)
+    api
+      .getAudioStream(selected.id)
+      .then(({ url }) => {
+        if (active) setStreamURL(url)
+      })
+      .catch(() => {
+        if (active) setNotice('No pudimos cargar la pista. Intentá de nuevo.')
+      })
+    return () => {
+      active = false
+    }
+  }, [selected?.id])
+
+  // Cuando llega la URL firmada se carga y se reproduce.
   useEffect(() => {
     const element = audioRef.current
-    if (!element || !selected) return
+    if (!element || !streamURL) return
     countedRef.current = null
     element.load()
     void element.play().catch(() => {
       // El navegador puede bloquear el autoplay; el usuario igual ve los controles.
     })
-  }, [selected])
+  }, [streamURL])
 
   const categoryName = useMemo(() => {
     const map = new Map(categories.map((category) => [category.id, category.nombre]))
@@ -263,19 +287,25 @@ export function AudioPage() {
     }
   }
 
-  const download = (sound: AudioSound) => {
+  const download = async (sound: AudioSound) => {
     if (!ensureSession()) return
     setNotice(null)
-    const link = document.createElement('a')
-    link.href = sound.url
-    link.download = safeFilename(sound.nombre, sound.formato)
-    link.rel = 'noopener'
-    link.style.display = 'none'
-    document.body.appendChild(link)
-    link.click()
-    link.remove()
-    setNotice(`Descarga iniciada: ${sound.nombre}.`)
-    api.registerAudioExit(sound.id).catch(() => {})
+    try {
+      // La descarga también usa una URL firmada y ligada a la sesión.
+      const { url } = await api.getAudioDownload(sound.id)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = safeFilename(sound.nombre, sound.formato)
+      link.rel = 'noopener'
+      link.style.display = 'none'
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      setNotice(`Descarga iniciada: ${sound.nombre}.`)
+      api.registerAudioExit(sound.id).catch(() => {})
+    } catch (cause) {
+      setNotice(messageOf(cause))
+    }
   }
 
   const selectCategory = (id: number | null) => {
@@ -314,7 +344,7 @@ export function AudioPage() {
               </div>
               <audio
                 ref={audioRef}
-                src={selected.url}
+                src={streamURL ?? undefined}
                 controls
                 controlsList="nodownload noplaybackrate"
                 preload="metadata"
@@ -488,7 +518,7 @@ export function AudioPage() {
                         </button>
                         <button
                           type="button"
-                          onClick={() => download(sound)}
+                          onClick={() => void download(sound)}
                           className="rounded-md border border-line px-3 py-2 text-xs font-bold text-mute transition-colors hover:border-brand hover:text-brand"
                         >
                           Descargar

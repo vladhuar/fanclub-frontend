@@ -89,7 +89,7 @@ function formatDuration(seconds?: number | null): string {
 
 function payloadFor(sound: AudioSound, estado?: AudioStatus): UpdateAudioSoundInput {
   return {
-    url: sound.url,
+    url: sound.url ?? '',
     nombre: sound.nombre,
     descripcion: sound.descripcion ?? null,
     formato: sound.formato ?? null,

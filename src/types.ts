@@ -369,7 +369,8 @@ export interface AudioCategory {
 /** Sonido tal como lo devuelve GET /audio/sonidos. */
 export interface AudioSound {
   id: number
-  url: string
+  /** Solo presente en las lecturas de administración. */
+  url?: string
   nombre: string
   descripcion?: string | null
   formato?: string | null
@@ -381,6 +382,14 @@ export interface AudioSound {
   estado: AudioStatus
   creado_en: string
   actualizado_en: string
+}
+
+/** URL temporal para reproducir o descargar un audio. */
+export interface AudioReadURL {
+  url: string
+  expires_at?: string
+  /** true si la URL fue firmada y vence; false si es la URL original. */
+  signed: boolean
 }
 
 /** Cuerpo de POST /audio/sonidos y base del PUT. */
