@@ -116,6 +116,9 @@ export function Layout() {
             <NavLink to="/discografia" className={navLinkClass}>
               Discografía
             </NavLink>
+            <NavLink to="/audios" className={navLinkClass}>
+              Audios
+            </NavLink>
             {/*<button
               type="button"
               onClick={() => setSupportOpen(true)}
@@ -220,6 +223,9 @@ export function Layout() {
             </NavLink>
             <NavLink to="/discografia" className="block py-3">
               Discografía
+            </NavLink>
+            <NavLink to="/audios" className="block py-3">
+              Audios
             </NavLink>
             {/*
             <button

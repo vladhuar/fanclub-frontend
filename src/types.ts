@@ -354,3 +354,58 @@ export interface NotificationListResponse {
 export interface UnreadNotificationCountResponse {
   count: number
 }
+
+/* ---------------------------------------------------------- biblioteca de audio */
+
+export type AudioSort = 'reproducciones' | 'salidas' | 'recientes'
+export type AudioStatus = 'activo' | 'inactivo' | 'eliminado'
+
+/** Categoría para filtrar la biblioteca de audios. */
+export interface AudioCategory {
+  id: number
+  nombre: string
+}
+
+/** Sonido tal como lo devuelve GET /audio/sonidos. */
+export interface AudioSound {
+  id: number
+  url: string
+  nombre: string
+  descripcion?: string | null
+  formato?: string | null
+  duracion_seg?: number | null
+  tamano_bytes?: number | null
+  categoria_id?: number | null
+  reproducciones: number
+  salidas: number
+  estado: AudioStatus
+  creado_en: string
+  actualizado_en: string
+}
+
+/** Cuerpo de POST /audio/sonidos y base del PUT. */
+export interface AudioSoundInput {
+  url: string
+  nombre: string
+  descripcion?: string | null
+  formato?: string | null
+  duracion_seg?: number | null
+  tamano_bytes?: number | null
+  categoria_id?: number | null
+}
+
+/** PUT /audio/sonidos/{id}: permite cambiar el estado. */
+export interface UpdateAudioSoundInput extends AudioSoundInput {
+  estado?: AudioStatus
+}
+
+/** Filtros aceptados por GET /audio/sonidos. */
+export interface AudioListParams {
+  q?: string
+  categoria?: number
+  orden?: AudioSort
+  /** "todos" solo está disponible para admin/superadmin. */
+  estado?: AudioStatus | 'todos'
+  limite?: number
+  offset?: number
+}

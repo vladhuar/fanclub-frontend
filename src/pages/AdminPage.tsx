@@ -3,6 +3,7 @@ import { QRCodeSVG } from 'qrcode.react'
 import { Navigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { club } from '../club'
+import { AudioAdminPanel } from '../components/audio/AudioAdminPanel'
 import { Avatar } from '../components/Avatar'
 import { Alert, Spinner, inputClass } from '../components/ui'
 import { api } from '../lib/api'
@@ -107,7 +108,7 @@ export function AdminPage() {
   const [resettingId, setResettingId] = useState<string | null>(null)
   const [temporary, setTemporary] = useState<{ userName: string; password: string } | null>(null)
   const [copied, setCopied] = useState(false)
-  const [tab, setTab] = useState<'users' | 'credentials'>('users')
+  const [tab, setTab] = useState<'users' | 'credentials' | 'audio'>('users')
 
   useSeo({
     title: 'Administración — JMV Fans',
@@ -263,6 +264,7 @@ export function AdminPage() {
             [
               ['users', 'Usuarios'],
               ['credentials', 'Credenciales'],
+              ['audio', 'Audios'],
             ] as const
           ).map(([value, label]) => (
             <button
@@ -490,6 +492,8 @@ export function AdminPage() {
         )}
 
         {tab === 'credentials' && <CredentialsPanel />}
+
+        {tab === 'audio' && <AudioAdminPanel />}
 
         {temporary && (
           <div

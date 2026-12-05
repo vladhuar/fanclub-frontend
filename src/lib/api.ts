@@ -1,6 +1,10 @@
 import { API_URL, TOKEN_STORAGE_KEY } from '../config'
 import type {
   AdminUser,
+  AudioCategory,
+  AudioListParams,
+  AudioSound,
+  AudioSoundInput,
   AuthResponse,
   Comment,
   CommentListResponse,
@@ -26,6 +30,7 @@ import type {
   SessionUser,
   UpdateCommentResponse,
   UpdatePostPayload,
+  UpdateAudioSoundInput,
   UpdateProfilePayload,
   UpdateProfileResponse,
   UnreadNotificationCountResponse,
@@ -178,10 +183,12 @@ interface RequestOptions {
   body?: unknown
   auth?: boolean
   retried?: boolean
+  /** Evita la caché del navegador en lecturas que la administración necesita frescas. */
+  noStore?: boolean
 }
 
 async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  const { method = 'GET', body, auth = false } = options
+  const { method = 'GET', body, auth = false, noStore = false } = options
   const headers: Record<string, string> = { Accept: 'application/json' }
   if (body !== undefined) headers['Content-Type'] = 'application/json'
 
@@ -196,7 +203,7 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
     // El feed anónimo se cachea como `public` sin `Vary: Authorization`.
     // Sin esto, el navegador puede reutilizar esa copia (con liked_by_me=false)
     // para una petición autenticada a la misma URL.
-    cache: auth ? 'no-store' : 'default',
+    cache: auth || noStore ? 'no-store' : 'default',
   }).catch(() => {
     throw new ApiError(
       0,
@@ -324,7 +331,7 @@ export const api = {
   presignUpload(
     contentType: string,
     filename: string,
-    scope?: 'posts' | 'wall',
+    scope?: 'posts' | 'wall' | 'audio',
   ): Promise<PresignResponse> {
     return request<PresignResponse>('/uploads/presign', {
       method: 'POST',
@@ -541,6 +548,74 @@ export const api = {
       body: { usernames },
       auth: true,
     })
+  },
+
+  /* -------------------------------------------------------- biblioteca de audio */
+
+  listAudioCategories(noStore = false): Promise<AudioCategory[]> {
+    return request<AudioCategory[]>('/audio/categorias', { noStore })
+  },
+
+  createAudioCategory(nombre: string): Promise<AudioCategory> {
+    return request<AudioCategory>('/audio/categorias', {
+      method: 'POST',
+      body: { nombre },
+      auth: true,
+    })
+  },
+
+  updateAudioCategory(id: number, nombre: string): Promise<AudioCategory> {
+    return request<AudioCategory>(`/audio/categorias/${id}`, {
+      method: 'PUT',
+      body: { nombre },
+      auth: true,
+    })
+  },
+
+  deleteAudioCategory(id: number): Promise<void> {
+    return request<void>(`/audio/categorias/${id}`, { method: 'DELETE', auth: true })
+  },
+
+  listAudioSounds(params: AudioListParams = {}): Promise<AudioSound[]> {
+    const query = new URLSearchParams()
+    if (params.q) query.set('q', params.q)
+    if (params.categoria) query.set('categoria', String(params.categoria))
+    if (params.orden) query.set('orden', params.orden)
+    if (params.estado) query.set('estado', params.estado)
+    if (params.limite) query.set('limite', String(params.limite))
+    if (params.offset) query.set('offset', String(params.offset))
+    const suffix = query.toString()
+    return request<AudioSound[]>(`/audio/sonidos${suffix ? `?${suffix}` : ''}`, {
+      auth: Boolean(params.estado && params.estado !== 'activo'),
+    })
+  },
+
+  getAudioSound(id: number): Promise<AudioSound> {
+    return request<AudioSound>(`/audio/sonidos/${id}`)
+  },
+
+  createAudioSound(payload: AudioSoundInput): Promise<AudioSound> {
+    return request<AudioSound>('/audio/sonidos', { method: 'POST', body: payload, auth: true })
+  },
+
+  updateAudioSound(id: number, payload: UpdateAudioSoundInput): Promise<AudioSound> {
+    return request<AudioSound>(`/audio/sonidos/${id}`, {
+      method: 'PUT',
+      body: payload,
+      auth: true,
+    })
+  },
+
+  deleteAudioSound(id: number): Promise<void> {
+    return request<void>(`/audio/sonidos/${id}`, { method: 'DELETE', auth: true })
+  },
+
+  registerAudioPlay(id: number): Promise<void> {
+    return request<void>(`/audio/sonidos/${id}/reproducir`, { method: 'POST' })
+  },
+
+  registerAudioExit(id: number): Promise<void> {
+    return request<void>(`/audio/sonidos/${id}/salida`, { method: 'POST' })
   },
 
   /** Notificaciones internas: bandeja paginada. */
