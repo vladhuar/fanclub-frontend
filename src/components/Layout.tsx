@@ -100,7 +100,7 @@ export function Layout() {
                 club.logoMark
               )}
             </span>
-            <span>
+            <span className="hidden sm:inline">
               {club.name}
               <span className="text-brand">{club.nameAccent}</span>
             </span>
@@ -166,6 +166,16 @@ export function Layout() {
           </nav>
 
           <div className="flex items-center gap-2">
+            {user && (
+              <Link
+                to="/perfil"
+                aria-label="Ir a mi perfil"
+                className="flex items-center gap-2 rounded-md border border-line px-2 py-1.5 transition-colors hover:border-brand hover:text-brand lg:hidden"
+              >
+                <Avatar name={user.name} src={user.avatar_url} size="sm" />
+                <span className="max-w-[5.5rem] truncate text-sm font-bold">{user.name}</span>
+              </Link>
+            )}
             <NotificationBell />
             <button
               id="burger"
@@ -189,6 +199,19 @@ export function Layout() {
             className="border-t border-line bg-ink px-5 pb-4 text-sm font-medium lg:hidden"
             aria-label="Móvil"
           >
+            {user && (
+              <Link
+                to="/perfil"
+                onClick={() => setMenuOpen(false)}
+                className="flex items-center gap-3 border-b border-line py-3"
+              >
+                <Avatar name={user.name} src={user.avatar_url} size="sm" />
+                <span className="min-w-0">
+                  <span className="block truncate font-bold">{user.name}</span>
+                  <span className="block truncate text-xs text-mute">@{user.username}</span>
+                </span>
+              </Link>
+            )}
             <NavLink to="/" end className="block py-3">
               Inicio
             </NavLink>

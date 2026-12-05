@@ -132,12 +132,12 @@ export function WallSection({
   return (
     <section aria-labelledby={`wall-heading-${username}`}>
       <div className="rounded-2xl border border-line bg-panel p-5 sm:p-6">
-        <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand">Libro de huellas</p>
             <h2
               id={`wall-heading-${username}`}
-              className="mt-1 break-words font-display text-4xl uppercase leading-none"
+              className="mt-1 break-words font-display text-3xl uppercase leading-none sm:text-4xl"
             >
               {title ?? `Libro de huellas de @${username}`}
             </h2>
@@ -146,34 +146,43 @@ export function WallSection({
                 'Deja tu firma en este libro. Puedes editar o eliminar la tuya cuando quieras.'}
             </p>
           </div>
-          <div className="flex flex-col items-end gap-2">
+          <div className="flex flex-wrap items-center gap-2 sm:shrink-0 sm:flex-col sm:items-end">
             {!loading && (
               <span className="font-mono text-sm text-mute">
                 {total} {total === 1 ? 'firma' : 'firmas'}
               </span>
             )}
+            {!loading && signatures.length > 0 && (
+              <button
+                type="button"
+                onClick={() => openBookAt(null)}
+                className="rounded-md bg-brand px-4 py-2 text-sm font-bold text-ink transition-colors hover:bg-white"
+              >
+                Abrir el libro
+              </button>
+            )}
             {!loading && user && !isOwner && !signedByMe && canSign && (
               <button
                 type="button"
                 onClick={() => setComposerOpen(true)}
-                className="rounded-md bg-brand px-5 py-2.5 text-sm font-bold text-ink transition-colors hover:bg-white"
+                className="rounded-md border border-line px-4 py-2 text-sm font-bold transition-colors hover:border-brand hover:text-brand"
               >
                 Firmar el libro
               </button>
             )}
           </div>
         </div>
+
+        {canManage && (
+          <p className="mt-4 text-xs leading-relaxed text-mute">
+            {isOwner
+              ? 'Puedes ocultar o eliminar las firmas que recibas. Las ocultas solo las ves tú y los administradores.'
+              : 'Estás moderando este libro: puedes ocultar o eliminar firmas.'}
+          </p>
+        )}
       </div>
 
-      <div className="mt-5 space-y-5">
-        {canManage && (
-          <Alert tone="info">
-            {isOwner
-              ? 'Este es tu libro: puedes ocultar o eliminar las firmas que recibas. Las ocultas solo las ves tú y los administradores.'
-              : 'Estás moderando este libro: puedes ocultar o eliminar firmas.'}
-          </Alert>
-        )}
-
+      <div className="mt-3 space-y-3">
         {!loading && !user && (
           <p className="rounded-md border border-line bg-panel px-4 py-3 text-sm text-mute">
             <Link
@@ -184,12 +193,6 @@ export function WallSection({
               Inicia sesión
             </Link>{' '}
             para firmar este libro.
-          </p>
-        )}
-
-        {!loading && user && isOwner && (
-          <p className="rounded-md border border-dashed border-line px-4 py-3 text-sm text-mute">
-            Este espacio es tuyo: las firmas que dejen otros miembros aparecen aquí.
           </p>
         )}
 
@@ -234,7 +237,7 @@ export function WallSection({
         {loading ? (
           <Spinner label="Cargando el libro…" />
         ) : errorMessage && signatures.length === 0 ? (
-          <div className="space-y-4">
+          <div className="space-y-3">
             <Alert tone="error">{errorMessage}</Alert>
             <button
               type="button"
@@ -245,25 +248,13 @@ export function WallSection({
             </button>
           </div>
         ) : signatures.length === 0 ? (
-          <p className="rounded-md border border-dashed border-line px-4 py-8 text-center text-sm text-mute">
+          <p className="rounded-md border border-dashed border-line px-4 py-6 text-center text-sm text-mute">
             Todavía nadie firmó este libro.{' '}
             {user && !isOwner && canSign
               ? 'Sé la primera persona en dejar una firma.'
               : 'Cuando alguien firme, aparecerá aquí.'}
           </p>
-        ) : (
-          <button
-            type="button"
-            onClick={() => openBookAt(null)}
-            className="w-full rounded-2xl border border-line bg-panel px-5 py-4 text-left transition-colors hover:border-brand sm:px-6"
-          >
-            <span className="block text-xs font-bold uppercase tracking-[0.18em] text-brand">Libro de huellas</span>
-            <span className="mt-1 block font-display text-2xl uppercase leading-none">Abrir el libro</span>
-            <span className="mt-2 block text-sm text-mute">
-              Las firmas que la comunidad deja sobre este perfil, desde la más reciente.
-            </span>
-          </button>
-        )}
+        ) : null}
       </div>
 
       {(composerOpen || editing) && (

@@ -1112,12 +1112,12 @@ export function ProfilePage() {
         </div>
 
         {wallEnabled && (
-          <div className="mt-6 space-y-6">
+          <div className="mt-6 space-y-4">
             <WallSettingsPanel username={user.username} />
             <WallSection
               username={user.username}
               title="Mi libro"
-              description="Las firmas que otros miembros dejan en tu perfil. Puedes ocultarlas o eliminarlas cuando quieras."
+              description="Las firmas que otros miembros dejan en tu perfil."
             />
           </div>
         )}

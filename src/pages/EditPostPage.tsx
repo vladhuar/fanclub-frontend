@@ -1,11 +1,13 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
+import { EmojiPicker } from '../components/EmojiPicker'
 import { Alert, FieldLabel, Spinner, inputClass } from '../components/ui'
 import { MAX_MEDIA_ITEMS, MAX_VIDEOS } from '../config'
 import { ApiError, api } from '../lib/api'
 import { useSeo } from '../lib/seo'
+import { insertAtSelection } from '../lib/text'
 import type { MediaInput, Post } from '../types'
 
 /** Edita una publicación propia. Los admins solo pueden eliminarla, no editarla. */
@@ -26,6 +28,7 @@ export function EditPostPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
+  const contentRef = useRef<HTMLTextAreaElement>(null)
 
   useSeo({
     title: 'Editar publicación — JMV Fans',
@@ -108,6 +111,17 @@ export function EditPostPage() {
   const removeMedia = (index: number) => {
     setMedia((current) => current.filter((_, position) => position !== index))
     setError(null)
+  }
+
+  /** Inserta un emoji en la posición del cursor del contenido. */
+  const insertContentEmoji = (emoji: string) => {
+    const element = contentRef.current
+    const result = insertAtSelection(element, content, emoji, 20000)
+    setContent(result.value)
+    window.requestAnimationFrame(() => {
+      element?.focus({ preventScroll: true })
+      element?.setSelectionRange(result.cursor, result.cursor)
+    })
   }
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -213,8 +227,15 @@ export function EditPostPage() {
           </div>
 
           <div>
-            <FieldLabel htmlFor="content">Contenido *</FieldLabel>
+            <div className="flex items-start justify-between gap-3">
+              <FieldLabel htmlFor="content">Contenido *</FieldLabel>
+              <EmojiPicker
+                label="Insertar emoji en el contenido"
+                onPick={insertContentEmoji}
+              />
+            </div>
             <textarea
+              ref={contentRef}
               id="content"
               required
               rows={8}

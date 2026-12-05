@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { Avatar } from '../components/Avatar'
+import { EmojiPicker } from '../components/EmojiPicker'
 import { Alert, FieldLabel, Spinner, inputClass } from '../components/ui'
 import {
   ALLOWED_IMAGE_TYPES,
@@ -12,6 +13,7 @@ import {
 } from '../config'
 import { api, uploadFileToStorage } from '../lib/api'
 import { useSeo } from '../lib/seo'
+import { insertAtSelection } from '../lib/text'
 import type { MediaInput } from '../types'
 
 interface SelectedImage {
@@ -41,6 +43,7 @@ export function CreatePostPage() {
   const [submitting, setSubmitting] = useState(false)
 
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const contentRef = useRef<HTMLTextAreaElement>(null)
   const objectUrls = useRef<string[]>([])
 
   // Libera las previews al desmontar para no filtrar memoria.
@@ -105,6 +108,17 @@ export function CreatePostPage() {
     } else {
       setError(null)
     }
+  }
+
+  /** Inserta un emoji en la posición del cursor del contenido. */
+  const insertContentEmoji = (emoji: string) => {
+    const element = contentRef.current
+    const result = insertAtSelection(element, content, emoji, 20000)
+    setContent(result.value)
+    window.requestAnimationFrame(() => {
+      element?.focus({ preventScroll: true })
+      element?.setSelectionRange(result.cursor, result.cursor)
+    })
   }
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -208,8 +222,15 @@ export function CreatePostPage() {
             </div>
 
             <div>
-              <FieldLabel htmlFor="content">Contenido *</FieldLabel>
+              <div className="flex items-start justify-between gap-3">
+                <FieldLabel htmlFor="content">Contenido *</FieldLabel>
+                <EmojiPicker
+                  label="Insertar emoji en el contenido"
+                  onPick={insertContentEmoji}
+                />
+              </div>
               <textarea
+                ref={contentRef}
                 id="content"
                 required
                 rows={7}
