@@ -10,6 +10,7 @@ import type {
 } from '../../types'
 
 const MAX_SOUNDS = 100
+const PAGE_SIZE = 12
 
 const STATUS_LABELS: Record<AudioStatus, string> = {
   activo: 'Activo',
@@ -107,6 +108,7 @@ export function AudioAdminPanel() {
   const [busy, setBusy] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
+  const [page, setPage] = useState(0)
 
   // Categorías.
   const [newCategory, setNewCategory] = useState('')
@@ -128,6 +130,17 @@ export function AudioAdminPanel() {
     const map = new Map(categories.map((category) => [category.id, category.nombre]))
     return (id?: number | null) => (id ? map.get(id) ?? 'Sin categoría' : 'Sin categoría')
   }, [categories])
+
+  const pageCount = Math.max(1, Math.ceil(sounds.length / PAGE_SIZE))
+  const currentPage = Math.min(page, pageCount - 1)
+  const visibleSounds = useMemo(
+    () => sounds.slice(currentPage * PAGE_SIZE, currentPage * PAGE_SIZE + PAGE_SIZE),
+    [sounds, currentPage],
+  )
+
+  useEffect(() => {
+    setPage((current) => Math.min(current, pageCount - 1))
+  }, [pageCount])
 
   const loadCategories = useCallback(async () => {
     const data = await api.listAudioCategories(true)
@@ -515,14 +528,17 @@ export function AudioAdminPanel() {
       )}
 
       {!loading && sounds.length > 0 && (
-        <div className="space-y-3">
-          {sounds.map((sound) => {
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {visibleSounds.map((sound) => {
             const isEditing = editing?.id === sound.id
             return (
-              <article key={sound.id} className="rounded-2xl border border-line bg-panel p-4 sm:p-5">
+              <article
+                key={sound.id}
+                className="flex h-full flex-col rounded-xl border border-line bg-panel p-4"
+              >
                 {isEditing ? (
                   <div className="space-y-3">
-                    <div className="grid gap-3 sm:grid-cols-2">
+                    <div className="grid gap-3">
                       <label className="text-xs font-bold uppercase tracking-wide text-mute">
                         Nombre
                         <input
@@ -579,7 +595,7 @@ export function AudioAdminPanel() {
                     </div>
                   </div>
                 ) : (
-                  <div className="flex flex-col gap-4 lg:flex-row lg:items-center">
+                  <div className="flex flex-col gap-3">
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <h3 className="truncate font-bold">{sound.nombre}</h3>
@@ -606,11 +622,11 @@ export function AudioAdminPanel() {
                       </p>
                     </div>
 
-                    <div className="flex shrink-0 flex-wrap gap-2">
+                    <div className="flex flex-wrap gap-2 border-t border-line pt-3">
                       <button
                         type="button"
                         onClick={() => startEdit(sound)}
-                        className="rounded-md border border-line px-3 py-2 text-sm font-bold transition-colors hover:border-brand hover:text-brand"
+                        className="rounded-md border border-line px-3 py-1.5 text-xs font-bold transition-colors hover:border-brand hover:text-brand"
                       >
                         Editar
                       </button>
@@ -618,7 +634,7 @@ export function AudioAdminPanel() {
                         type="button"
                         onClick={() => void changeStatus(sound, sound.estado === 'activo' ? 'inactivo' : 'activo')}
                         disabled={busy === `status-${sound.id}`}
-                        className="rounded-md border border-line px-3 py-2 text-sm font-bold transition-colors hover:border-brand hover:text-brand disabled:opacity-60"
+                        className="rounded-md border border-line px-3 py-1.5 text-xs font-bold transition-colors hover:border-brand hover:text-brand disabled:opacity-60"
                       >
                         {sound.estado === 'activo'
                           ? 'Ocultar'
@@ -631,7 +647,7 @@ export function AudioAdminPanel() {
                           type="button"
                           onClick={() => void removeSound(sound)}
                           disabled={busy === `delete-${sound.id}`}
-                          className="rounded-md border border-line px-3 py-2 text-sm font-bold transition-colors hover:border-red-400 hover:text-red-300 disabled:opacity-60"
+                          className="rounded-md border border-line px-3 py-1.5 text-xs font-bold transition-colors hover:border-red-400 hover:text-red-300 disabled:opacity-60"
                         >
                           Eliminar
                         </button>
@@ -642,6 +658,30 @@ export function AudioAdminPanel() {
               </article>
             )
           })}
+        </div>
+      )}
+
+      {!loading && sounds.length > PAGE_SIZE && (
+        <div className="flex items-center justify-center gap-3">
+          <button
+            type="button"
+            onClick={() => setPage((current) => Math.max(0, current - 1))}
+            disabled={currentPage === 0}
+            className="rounded-md border border-line px-4 py-2 text-sm font-bold transition-colors hover:border-brand hover:text-brand disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            Anterior
+          </button>
+          <span className="min-w-24 text-center text-sm font-bold uppercase tracking-wide text-mute">
+            Página {currentPage + 1} de {pageCount}
+          </span>
+          <button
+            type="button"
+            onClick={() => setPage((current) => Math.min(pageCount - 1, current + 1))}
+            disabled={currentPage >= pageCount - 1}
+            className="rounded-md border border-line px-4 py-2 text-sm font-bold transition-colors hover:border-brand hover:text-brand disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            Siguiente
+          </button>
         </div>
       )}
     </div>

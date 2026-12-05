@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useAuth } from '../auth/AuthContext'
 import { Alert, Spinner, inputClass } from '../components/ui'
 import { api } from '../lib/api'
 import { formatPostDate, pluralize } from '../lib/format'
 import { useSeo } from '../lib/seo'
 import type { AudioCategory, AudioSort, AudioSound } from '../types'
 
-const PAGE_SIZE = 20
+const PAGE_SIZE = 12
 
 const SORTS: Array<{ value: AudioSort; label: string }> = [
   { value: 'reproducciones', label: 'Más escuchados' },
@@ -33,6 +34,17 @@ function formatDuration(seconds?: number | null): string {
 
 function formatPlays(count: number): string {
   return new Intl.NumberFormat('es').format(count)
+}
+
+/** Nombre de archivo seguro para la descarga. */
+function safeFilename(name: string, format?: string | null): string {
+  const base =
+    name
+      .trim()
+      .replace(/[^\p{L}\p{N}._-]+/gu, '-')
+      .replace(/^[-_.]+|[-_.]+$/g, '') || 'audio'
+  const extension = (format ?? 'mp3').replace(/[^a-z0-9]/gi, '').toLowerCase() || 'mp3'
+  return `${base}.${extension}`
 }
 
 /**
@@ -71,24 +83,27 @@ async function copyText(text: string): Promise<boolean> {
   }
 }
 
-/** Biblioteca pública de audios con reproductor y restricciones de descarga. */
+/** Biblioteca pública de audios: escucha libre, compartir/descargar registrados. */
 export function AudioPage() {
   const [categories, setCategories] = useState<AudioCategory[]>([])
   const [sounds, setSounds] = useState<AudioSound[]>([])
   const [loading, setLoading] = useState(true)
-  const [loadingMore, setLoadingMore] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const [search, setSearch] = useState('')
   const [query, setQuery] = useState('')
   const [categoryID, setCategoryID] = useState<number | null>(null)
   const [sort, setSort] = useState<AudioSort>('reproducciones')
+  const [page, setPage] = useState(0)
   const [hasMore, setHasMore] = useState(false)
   const [selected, setSelected] = useState<AudioSound | null>(null)
 
+  const { user, ready } = useAuth()
+  const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const audioRef = useRef<HTMLAudioElement>(null)
   const countedRef = useRef<number | null>(null)
+  const resultsRef = useRef<HTMLDivElement>(null)
 
   useSeo({
     title: 'Audios — JMV Fans',
@@ -96,16 +111,18 @@ export function AudioPage() {
     path: '/audios',
   })
 
-  // Debounce de la búsqueda.
+  // Debounce de la búsqueda. Cada cambio de filtro vuelve a la primera página.
   useEffect(() => {
-    const timer = window.setTimeout(() => setQuery(search.trim()), 350)
+    const timer = window.setTimeout(() => {
+      setQuery(search.trim())
+      setPage(0)
+    }, 350)
     return () => window.clearTimeout(timer)
   }, [search])
 
   const load = useCallback(
-    async (offset: number, append: boolean) => {
-      if (append) setLoadingMore(true)
-      else setLoading(true)
+    async (pageNumber: number) => {
+      setLoading(true)
       setError(null)
       try {
         const data = await api.listAudioSounds({
@@ -113,24 +130,30 @@ export function AudioPage() {
           categoria: categoryID ?? undefined,
           orden: sort,
           limite: PAGE_SIZE,
-          offset,
+          offset: pageNumber * PAGE_SIZE,
         })
-        setSounds((previous) => (append ? [...previous, ...data] : data))
+        setSounds(data)
         setHasMore(data.length === PAGE_SIZE)
       } catch (cause) {
         setError(messageOf(cause))
-        if (!append) setSounds([])
+        setSounds([])
+        setHasMore(false)
       } finally {
         setLoading(false)
-        setLoadingMore(false)
       }
     },
     [categoryID, query, sort],
   )
 
   useEffect(() => {
-    void load(0, false)
-  }, [load])
+    void load(page)
+  }, [load, page])
+
+  // Al cambiar de página se vuelve al inicio del catálogo.
+  useEffect(() => {
+    if (page === 0) return
+    resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [page])
 
   useEffect(() => {
     api
@@ -180,6 +203,16 @@ export function AudioPage() {
     return (id?: number | null) => (id ? map.get(id) ?? 'Sin categoría' : 'Sin categoría')
   }, [categories])
 
+  /** Compartir y descargar requieren una cuenta registrada. */
+  const ensureSession = () => {
+    if (!ready) return false
+    if (!user) {
+      navigate('/register')
+      return false
+    }
+    return true
+  }
+
   const handlePlay = (sound: AudioSound) => {
     setNotice(null)
     if (selected?.id === sound.id) {
@@ -201,6 +234,7 @@ export function AudioPage() {
   }
 
   const share = async (sound: AudioSound) => {
+    if (!ensureSession()) return
     setNotice(null)
     const url = `${window.location.origin}/audios?tema=${sound.id}`
     const shareData = {
@@ -229,9 +263,29 @@ export function AudioPage() {
     }
   }
 
-  const loadMore = () => {
-    if (loadingMore) return
-    void load(sounds.length, true)
+  const download = (sound: AudioSound) => {
+    if (!ensureSession()) return
+    setNotice(null)
+    const link = document.createElement('a')
+    link.href = sound.url
+    link.download = safeFilename(sound.nombre, sound.formato)
+    link.rel = 'noopener'
+    link.style.display = 'none'
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    setNotice(`Descarga iniciada: ${sound.nombre}.`)
+    api.registerAudioExit(sound.id).catch(() => {})
+  }
+
+  const selectCategory = (id: number | null) => {
+    setCategoryID(id)
+    setPage(0)
+  }
+
+  const changeSort = (value: AudioSort) => {
+    setSort(value)
+    setPage(0)
   }
 
   return (
@@ -243,8 +297,8 @@ export function AudioPage() {
             Audios
           </h1>
           <p className="mt-3 text-mute">
-            Escuchá las pistas del club. El archivo original no está disponible para descargar:
-            solo puedes reproducirlo y compartir el enlace a esta biblioteca.
+            Escuchá gratis las pistas del club. Para compartir o descargar una pista necesitás
+            una cuenta.
           </p>
         </div>
 
@@ -290,7 +344,7 @@ export function AudioPage() {
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={() => setCategoryID(null)}
+              onClick={() => selectCategory(null)}
               aria-pressed={categoryID === null}
               className={`rounded-md border px-3 py-2 text-sm font-bold transition-colors ${
                 categoryID === null
@@ -304,7 +358,7 @@ export function AudioPage() {
               <button
                 key={category.id}
                 type="button"
-                onClick={() => setCategoryID(category.id)}
+                onClick={() => selectCategory(category.id)}
                 aria-pressed={categoryID === category.id}
                 className={`rounded-md border px-3 py-2 text-sm font-bold transition-colors ${
                   categoryID === category.id
@@ -320,7 +374,7 @@ export function AudioPage() {
               <span className="sr-only">Orden</span>
               <select
                 value={sort}
-                onChange={(event) => setSort(event.target.value as AudioSort)}
+                onChange={(event) => changeSort(event.target.value as AudioSort)}
                 className="rounded-md border border-line bg-ink px-3 py-2 text-sm font-bold text-paper focus:border-brand focus:outline-none"
               >
                 {SORTS.map((option) => (
@@ -344,14 +398,16 @@ export function AudioPage() {
           </div>
         )}
 
+        <div ref={resultsRef} className="scroll-mt-24" />
+
         {loading && (
-          <div className="mt-10 grid place-items-center rounded-2xl border border-line bg-panel py-16">
+          <div className="mt-6 grid place-items-center rounded-2xl border border-line bg-panel py-16">
             <Spinner label="Cargando audios…" />
           </div>
         )}
 
         {!loading && sounds.length === 0 && (
-          <div className="mt-10 rounded-2xl border border-dashed border-line bg-panel p-10 text-center">
+          <div className="mt-6 rounded-2xl border border-dashed border-line bg-panel p-10 text-center">
             <p className="font-display text-3xl uppercase">
               {query || categoryID ? 'Sin resultados' : 'Todavía no hay audios'}
             </p>
@@ -364,69 +420,80 @@ export function AudioPage() {
         )}
 
         {!loading && sounds.length > 0 && (
-          <ul className="mt-8 space-y-3">
-            {sounds.map((sound, index) => {
+          <ul className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {sounds.map((sound) => {
               const active = selected?.id === sound.id
               return (
-                <li key={sound.id}>
+                <li key={sound.id} className="h-full">
                   <article
-                    className={`flex flex-col gap-3 rounded-2xl border p-4 transition-colors sm:flex-row sm:items-center ${
+                    className={`flex h-full flex-col rounded-xl border p-4 transition-colors ${
                       active ? 'border-brand/60 bg-brand/5' : 'border-line bg-panel'
                     }`}
                   >
-                    <button
-                      type="button"
-                      onClick={() => handlePlay(sound)}
-                      aria-label={active ? `Pausar ${sound.nombre}` : `Reproducir ${sound.nombre}`}
-                      className={`grid h-11 w-11 shrink-0 place-items-center rounded-full border transition-colors ${
-                        active
-                          ? 'border-brand bg-brand text-ink'
-                          : 'border-line text-paper hover:border-brand hover:text-brand'
-                      }`}
-                    >
-                      {active ? (
-                        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
-                          <rect x="6" y="4" width="4" height="16" rx="1.2" />
-                          <rect x="14" y="4" width="4" height="16" rx="1.2" />
-                        </svg>
-                      ) : (
-                        <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
-                          <path d="M8 4.5v15l12-7.5z" />
-                        </svg>
-                      )}
-                    </button>
+                    <div className="flex items-start gap-3">
+                      <button
+                        type="button"
+                        onClick={() => handlePlay(sound)}
+                        aria-label={active ? `Pausar ${sound.nombre}` : `Reproducir ${sound.nombre}`}
+                        className={`grid h-10 w-10 shrink-0 place-items-center rounded-full border transition-colors ${
+                          active
+                            ? 'border-brand bg-brand text-ink'
+                            : 'border-line text-paper hover:border-brand hover:text-brand'
+                        }`}
+                      >
+                        {active ? (
+                          <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
+                            <rect x="6" y="4" width="4" height="16" rx="1.2" />
+                            <rect x="14" y="4" width="4" height="16" rx="1.2" />
+                          </svg>
+                        ) : (
+                          <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
+                            <path d="M8 4.5v15l12-7.5z" />
+                          </svg>
+                        )}
+                      </button>
 
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold text-mute">
-                          {String(index + 1).padStart(2, '0')}
-                        </span>
-                        <h2 className="truncate font-bold">{sound.nombre}</h2>
+                      <div className="min-w-0 flex-1">
+                        <h2 className="truncate font-bold" title={sound.nombre}>
+                          {sound.nombre}
+                        </h2>
+                        <p className="mt-0.5 truncate text-[11px] uppercase tracking-wide text-mute">
+                          {categoryName(sound.categoria_id)}
+                          {sound.formato ? ` · ${sound.formato}` : ''}
+                          {' · '}
+                          {formatDuration(sound.duracion_seg)}
+                        </p>
                       </div>
-                      {sound.descripcion && (
-                        <p className="mt-1 line-clamp-2 text-sm text-mute">{sound.descripcion}</p>
-                      )}
-                      <p className="mt-1 text-xs uppercase tracking-wide text-mute">
-                        {categoryName(sound.categoria_id)}
-                        {sound.formato ? ` · ${sound.formato}` : ''}
-                        {' · '}
-                        {formatDuration(sound.duracion_seg)}
-                        {' · '}
+                    </div>
+
+                    {sound.descripcion && (
+                      <p className="mt-3 line-clamp-2 text-sm text-mute">{sound.descripcion}</p>
+                    )}
+
+                    <div className="mt-auto pt-4">
+                      <p className="text-[11px] uppercase tracking-wide text-mute">
                         {formatPlays(sound.reproducciones)}{' '}
                         {pluralize(sound.reproducciones, 'reproducción', 'reproducciones')}
                         {' · '}
                         {formatPostDate(sound.creado_en)}
                       </p>
-                    </div>
 
-                    <div className="flex shrink-0 items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => void share(sound)}
-                        className="rounded-md border border-line px-3 py-2 text-sm font-bold text-mute transition-colors hover:border-brand hover:text-brand"
-                      >
-                        Compartir
-                      </button>
+                      <div className="mt-3 grid grid-cols-2 gap-2">
+                        <button
+                          type="button"
+                          onClick={() => void share(sound)}
+                          className="rounded-md border border-line px-3 py-2 text-xs font-bold text-mute transition-colors hover:border-brand hover:text-brand"
+                        >
+                          Compartir
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => download(sound)}
+                          className="rounded-md border border-line px-3 py-2 text-xs font-bold text-mute transition-colors hover:border-brand hover:text-brand"
+                        >
+                          Descargar
+                        </button>
+                      </div>
                     </div>
                   </article>
                 </li>
@@ -435,15 +502,26 @@ export function AudioPage() {
           </ul>
         )}
 
-        {!loading && hasMore && (
-          <div className="mt-6 flex justify-center">
+        {!loading && (page > 0 || hasMore) && (
+          <div className="mt-8 flex items-center justify-center gap-3">
             <button
               type="button"
-              onClick={loadMore}
-              disabled={loadingMore}
-              className="rounded-md border border-line px-5 py-2.5 font-bold transition-colors hover:border-brand hover:text-brand disabled:opacity-60"
+              onClick={() => setPage((current) => Math.max(0, current - 1))}
+              disabled={page === 0}
+              className="rounded-md border border-line px-4 py-2 text-sm font-bold transition-colors hover:border-brand hover:text-brand disabled:cursor-not-allowed disabled:opacity-40"
             >
-              {loadingMore ? 'Cargando…' : 'Cargar más'}
+              Anterior
+            </button>
+            <span className="min-w-24 text-center text-sm font-bold uppercase tracking-wide text-mute">
+              Página {page + 1}
+            </span>
+            <button
+              type="button"
+              onClick={() => setPage((current) => current + 1)}
+              disabled={!hasMore}
+              className="rounded-md border border-line px-4 py-2 text-sm font-bold transition-colors hover:border-brand hover:text-brand disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              Siguiente
             </button>
           </div>
         )}

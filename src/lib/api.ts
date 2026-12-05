@@ -615,7 +615,7 @@ export const api = {
   },
 
   registerAudioExit(id: number): Promise<void> {
-    return request<void>(`/audio/sonidos/${id}/salida`, { method: 'POST' })
+    return request<void>(`/audio/sonidos/${id}/salida`, { method: 'POST', auth: true })
   },
 
   /** Notificaciones internas: bandeja paginada. */
