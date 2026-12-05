@@ -597,7 +597,9 @@ export const api = {
 
   /** URL firmada y temporal para reproducir (no requiere sesión). */
   getAudioStream(id: number): Promise<AudioReadURL> {
-    return request<AudioReadURL>(`/audio/sonidos/${id}/stream`, { noStore: true })
+    // auth: true envía el token si existe: la administración puede escuchar
+    // también audios ocultos, y el público sigue funcionando sin sesión.
+    return request<AudioReadURL>(`/audio/sonidos/${id}/stream`, { auth: true, noStore: true })
   },
 
   /** URL firmada para descargar; requiere una cuenta registrada. */
@@ -666,13 +668,13 @@ export async function uploadFileToStorage(presign: PresignResponse, file: File):
   }).catch(() => {
     throw new ApiError(
       0,
-      'No pudimos subir la imagen. Revisa tu conexión y la configuración de CORS del bucket.',
+      'No pudimos subir el archivo. Revisa tu conexión y la configuración de CORS del bucket.',
     )
   })
   if (!response.ok) {
     throw new ApiError(
       response.status,
-      'No se pudo subir la imagen al almacenamiento. Revisa la configuración de CORS del bucket.',
+      'No se pudo subir el archivo al almacenamiento. Revisa la configuración de CORS del bucket.',
     )
   }
 }

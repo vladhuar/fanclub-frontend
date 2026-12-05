@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Alert, Spinner, inputClass } from '../ui'
 import { api, uploadFileToStorage } from '../../lib/api'
 import type {
@@ -126,6 +126,12 @@ export function AudioAdminPanel() {
   const [editDescription, setEditDescription] = useState('')
   const [editCategory, setEditCategory] = useState<number | ''>('')
 
+  // Previsualización: la administración reproduce el archivo para comprobarlo.
+  // Usa una URL firmada temporal, igual que la biblioteca pública.
+  const [preview, setPreview] = useState<AudioSound | null>(null)
+  const [previewURL, setPreviewURL] = useState<string | null>(null)
+  const previewRef = useRef<HTMLAudioElement>(null)
+
   const categoryName = useMemo(() => {
     const map = new Map(categories.map((category) => [category.id, category.nombre]))
     return (id?: number | null) => (id ? map.get(id) ?? 'Sin categoría' : 'Sin categoría')
@@ -174,6 +180,39 @@ export function AudioAdminPanel() {
   useEffect(() => {
     void reload()
   }, [reload])
+
+  // Al elegir una pista se pide una URL firmada de corta duración para poder
+  // escucharla, incluso si está oculta (la administración manda su sesión).
+  useEffect(() => {
+    if (!preview) {
+      setPreviewURL(null)
+      return
+    }
+
+    let active = true
+    setPreviewURL(null)
+    api
+      .getAudioStream(preview.id)
+      .then(({ url }) => {
+        if (active) setPreviewURL(url)
+      })
+      .catch(() => {
+        if (active) setError('No pudimos cargar la pista para reproducirla.')
+      })
+    return () => {
+      active = false
+    }
+  }, [preview?.id])
+
+  // Cuando llega la URL firmada se carga y se reproduce.
+  useEffect(() => {
+    const element = previewRef.current
+    if (!element || !previewURL) return
+    element.load()
+    void element.play().catch(() => {
+      // El navegador puede bloquear el autoplay; igual quedan los controles.
+    })
+  }, [previewURL])
 
   const addCategory = async () => {
     const value = newCategory.trim()
@@ -295,6 +334,19 @@ export function AudioAdminPanel() {
     setNotice(null)
   }
 
+  /** Reproduce o pausa la pista sin salir del panel. */
+  const togglePreview = (sound: AudioSound) => {
+    if (preview?.id === sound.id) {
+      const element = previewRef.current
+      if (!element) return
+      if (element.paused) void element.play().catch(() => {})
+      else element.pause()
+      return
+    }
+    setError(null)
+    setPreview(sound)
+  }
+
   const saveEdit = async () => {
     if (!editing || !editName.trim() || busy) return
     setBusy('edit')
@@ -325,6 +377,7 @@ export function AudioAdminPanel() {
     setNotice(null)
     try {
       await api.deleteAudioSound(sound.id)
+      if (preview?.id === sound.id) setPreview(null)
       await loadSounds()
       setNotice('Audio eliminado.')
     } catch (cause) {
@@ -514,6 +567,42 @@ export function AudioAdminPanel() {
         </button>
       </div>
 
+      {preview && (
+        <div className="rounded-2xl border border-brand/40 bg-panel p-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <div className="min-w-0 flex-1">
+              <p className="truncate font-bold">{preview.nombre}</p>
+              <p className="truncate text-xs uppercase tracking-wide text-mute">
+                {categoryName(preview.categoria_id)}
+                {preview.formato ? ` · ${preview.formato}` : ''}
+                {' · '}
+                {formatDuration(preview.duracion_seg)}
+              </p>
+            </div>
+            {previewURL ? (
+              <audio
+                ref={previewRef}
+                src={previewURL}
+                controls
+                preload="metadata"
+                className="w-full max-w-md"
+              >
+                Tu navegador no permite reproducir audio.
+              </audio>
+            ) : (
+              <p className="text-xs uppercase tracking-wide text-mute">Preparando la pista…</p>
+            )}
+            <button
+              type="button"
+              onClick={() => setPreview(null)}
+              className="rounded-md border border-line px-3 py-1.5 text-xs font-bold transition-colors hover:border-brand hover:text-brand sm:shrink-0"
+            >
+              Cerrar
+            </button>
+          </div>
+        </div>
+      )}
+
       {loading && (
         <div className="grid place-items-center rounded-2xl border border-line bg-panel py-16">
           <Spinner label="Cargando biblioteca…" />
@@ -623,6 +712,17 @@ export function AudioAdminPanel() {
                     </div>
 
                     <div className="flex flex-wrap gap-2 border-t border-line pt-3">
+                      <button
+                        type="button"
+                        onClick={() => togglePreview(sound)}
+                        className={`rounded-md border px-3 py-1.5 text-xs font-bold transition-colors ${
+                          preview?.id === sound.id
+                            ? 'border-brand bg-brand/10 text-brand'
+                            : 'border-line hover:border-brand hover:text-brand'
+                        }`}
+                      >
+                        {preview?.id === sound.id ? 'Pausar' : 'Reproducir'}
+                      </button>
                       <button
                         type="button"
                         onClick={() => startEdit(sound)}
