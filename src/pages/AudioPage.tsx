@@ -327,8 +327,8 @@ export function AudioPage() {
             Audios
           </h1>
           <p className="mt-3 text-mute">
-            Escuchá gratis las pistas del club. Para compartir o descargar una pista necesitás
-            una cuenta.
+            Escucha y descarga los audios, cortos de PP para poder crear stickers con sonido, o
+            solo si lo quieres para tus tonos.
           </p>
         </div>
 
