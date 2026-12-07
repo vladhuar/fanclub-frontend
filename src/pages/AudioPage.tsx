@@ -47,6 +47,42 @@ function safeFilename(name: string, format?: string | null): string {
   return `${base}.${extension}`
 }
 
+/** Tipo MIME del archivo según el formato de la pista. */
+function audioMimeType(format?: string | null): string {
+  const known: Record<string, string> = {
+    mp3: 'audio/mpeg',
+    m4a: 'audio/x-m4a',
+    mp4: 'audio/mp4',
+    aac: 'audio/aac',
+    wav: 'audio/wav',
+    ogg: 'audio/ogg',
+    oga: 'audio/ogg',
+    opus: 'audio/ogg',
+    flac: 'audio/flac',
+    webm: 'audio/webm',
+  }
+  return known[(format ?? 'mp3').toLowerCase()] ?? 'application/octet-stream'
+}
+
+/**
+ * Descarga la pista desde la URL firmada y la convierte en un `File` para que
+ * la Web Share API pueda compartir el archivo en sí, no solo el enlace.
+ */
+async function fetchAudioFile(
+  url: string,
+  filename: string,
+  format?: string | null,
+): Promise<File> {
+  const response = await fetch(url)
+  if (!response.ok) {
+    throw new Error(`No se pudo preparar el audio (${response.status}).`)
+  }
+  const blob = await response.blob()
+  // Se fuerza el MIME según el formato de la pista: si el storage responde
+  // `application/octet-stream`, `navigator.canShare({ files })` lo rechaza.
+  return new File([blob], filename, { type: audioMimeType(format) })
+}
+
 /**
  * Copia un texto con la Clipboard API y, si el navegador la bloquea, con el
  * fallback clásico. La API puede quedar pendiente sin gesto de usuario, así que
@@ -98,6 +134,7 @@ export function AudioPage() {
   const [hasMore, setHasMore] = useState(false)
   const [selected, setSelected] = useState<AudioSound | null>(null)
   const [streamURL, setStreamURL] = useState<string | null>(null)
+  const [sharingId, setSharingId] = useState<number | null>(null)
 
   const { user, ready } = useAuth()
   const navigate = useNavigate()
@@ -260,30 +297,60 @@ export function AudioPage() {
   const share = async (sound: AudioSound) => {
     if (!ensureSession()) return
     setNotice(null)
-    const url = `${window.location.origin}/audios?tema=${sound.id}`
-    const shareData = {
-      title: `${sound.nombre} — JMV Fans`,
-      text: 'Escucha esta pista en la biblioteca del club.',
-      url,
-    }
+    setSharingId(sound.id)
+
+    const pageURL = `${window.location.origin}/audios?tema=${sound.id}`
+    const title = `${sound.nombre} — JMV Fans`
+    const text = 'Escucha esta pista en la biblioteca del club.'
 
     try {
-      if (navigator.share) {
-        await navigator.share(shareData)
-      } else {
-        const copied = await copyText(url)
-        if (!copied) {
-          setNotice(`Compartí este enlace: ${url}`)
-          return
+      // 1) Compartir el archivo real con la Web Share API nivel 2. Requiere un
+      //    navegador compatible (móvil sobre todo), HTTPS y que la URL firmada
+      //    permita CORS desde este origen.
+      if (
+        typeof navigator.share === 'function' &&
+        typeof navigator.canShare === 'function'
+      ) {
+        try {
+          const { url } = await api.getAudioDownload(sound.id)
+          const file = await fetchAudioFile(
+            url,
+            safeFilename(sound.nombre, sound.formato),
+            sound.formato,
+          )
+          if (navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title, text })
+            api.registerAudioExit(sound.id).catch(() => {})
+            setNotice('Audio compartido.')
+            return
+          }
+        } catch (cause) {
+          // Cancelar el diálogo nativo no es un error para el usuario.
+          if (cause instanceof DOMException && cause.name === 'AbortError') return
+          // Sin CORS, archivo demasiado grande o permiso denegado: se intenta
+          // con el enlace de la página como respaldo.
         }
-        setNotice('Enlace copiado. Compartilo con quien quieras.')
       }
-      // Solo el enlace a la página: nunca la URL directa del archivo.
-      api.registerAudioExit(sound.id).catch(() => {})
-    } catch (cause) {
-      // Cancelar el diálogo nativo no es un error para el usuario.
-      if (cause instanceof DOMException && cause.name === 'AbortError') return
-      setNotice('No pudimos compartir la pista. Copiá el enlace desde la barra del navegador.')
+
+      // 2) Respaldo: compartir el enlace a la página de la pista.
+      if (typeof navigator.share === 'function') {
+        try {
+          await navigator.share({ title, text, url: pageURL })
+          api.registerAudioExit(sound.id).catch(() => {})
+          return
+        } catch (cause) {
+          if (cause instanceof DOMException && cause.name === 'AbortError') return
+        }
+      }
+
+      // 3) Último recurso: copiar el enlace al portapapeles.
+      if (await copyText(pageURL)) {
+        setNotice('Enlace copiado. Compartilo con quien quieras.')
+      } else {
+        setNotice(`Compartí este enlace: ${pageURL}`)
+      }
+    } finally {
+      setSharingId(null)
     }
   }
 
@@ -512,9 +579,10 @@ export function AudioPage() {
                         <button
                           type="button"
                           onClick={() => void share(sound)}
-                          className="rounded-md border border-line px-3 py-2 text-xs font-bold text-mute transition-colors hover:border-brand hover:text-brand"
+                          disabled={sharingId === sound.id}
+                          className="rounded-md border border-line px-3 py-2 text-xs font-bold text-mute transition-colors hover:border-brand hover:text-brand disabled:cursor-wait disabled:opacity-60"
                         >
-                          Compartir
+                          {sharingId === sound.id ? 'Preparando…' : 'Compartir'}
                         </button>
                         <button
                           type="button"

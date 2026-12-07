@@ -359,7 +359,7 @@ Si el JSON falta, falla o es inválido, todas las banderas quedan apagadas. El a
 3. El SPA fallback ya viene en `public/_redirects` (`/* /index.html 200`): así `/feed`, `/discografia`, `/verificar/:token`, `/u/:username`, `/publicaciones/:id/editar`, `/admin` y `/perfil` funcionan al recargar o entrar directo.
 4. `public/_headers` cachea los assets con hash y fuerza la revalidación de `/data/*.json`.
 5. `public/data/features.json` controla las secciones en runtime. El primer deploy del muro usa `"wall": "admins"`; para abrirlo a toda la comunidad, cambialo a `true` y volvé a publicar el archivo.
-6. Agregar el dominio del frontend a `CORS_ALLOWED_ORIGINS` y a `QR_BASE_URL` en el backend, y a la política CORS del bucket R2 (`PUT` y `Content-Type`) para que funcionen las subidas firmadas.
+6. Agregar el dominio del frontend a `CORS_ALLOWED_ORIGINS` y a `QR_BASE_URL` en el backend, y a la política CORS del bucket R2 (`PUT` y `Content-Type`) para que funcionen las subidas firmadas. Para compartir el archivo de audio desde el navegador (Web Share API nivel 2), la política del bucket también debe permitir `GET` sobre las URLs firmadas.
 7. Si el hero usa YouTube o un video propio, configurá también las variables `VITE_HERO_*` en el mismo panel. Sin ellas se muestra la animación CSS de respaldo.
 
 ## Estructura
