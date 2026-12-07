@@ -83,6 +83,26 @@ async function fetchAudioFile(
   return new File([blob], filename, { type: audioMimeType(format) })
 }
 
+/** Dispara la descarga de una URL sin navegar fuera de la página. */
+function triggerDownload(url: string, filename: string) {
+  const link = document.createElement('a')
+  link.href = url
+  link.download = filename
+  link.rel = 'noopener'
+  link.style.display = 'none'
+  document.body.appendChild(link)
+  link.click()
+  link.remove()
+}
+
+/** Descarga un Blob ya preparado sin volver a pedirlo al storage. */
+function downloadBlob(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob)
+  triggerDownload(url, filename)
+  // Se libera después para no cortar la descarga en curso.
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
 /**
  * Copia un texto con la Clipboard API y, si el navegador la bloquea, con el
  * fallback clásico. La API puede quedar pendiente sin gesto de usuario, así que
@@ -302,22 +322,30 @@ export function AudioPage() {
     const pageURL = `${window.location.origin}/audios?tema=${sound.id}`
     const title = `${sound.nombre} — JMV Fans`
     const text = 'Escucha esta pista en la biblioteca del club.'
+    const filename = safeFilename(sound.nombre, sound.formato)
 
     try {
-      // 1) Compartir el archivo real con la Web Share API nivel 2. Requiere un
+      // 1) URL firmada de descarga: sirve tanto para compartir como para
+      //    descargar el archivo si el navegador no puede compartirlo.
+      let downloadURL: string | null = null
+      try {
+        const { url } = await api.getAudioDownload(sound.id)
+        downloadURL = url
+      } catch {
+        // Sin URL firmada no se puede preparar el archivo.
+      }
+
+      // 2) Compartir el archivo real con la Web Share API nivel 2. Requiere un
       //    navegador compatible (móvil sobre todo), HTTPS y que la URL firmada
       //    permita CORS desde este origen.
+      let file: File | null = null
       if (
+        downloadURL &&
         typeof navigator.share === 'function' &&
         typeof navigator.canShare === 'function'
       ) {
         try {
-          const { url } = await api.getAudioDownload(sound.id)
-          const file = await fetchAudioFile(
-            url,
-            safeFilename(sound.nombre, sound.formato),
-            sound.formato,
-          )
+          file = await fetchAudioFile(downloadURL, filename, sound.formato)
           if (navigator.canShare({ files: [file] })) {
             await navigator.share({ files: [file], title, text })
             api.registerAudioExit(sound.id).catch(() => {})
@@ -327,12 +355,27 @@ export function AudioPage() {
         } catch (cause) {
           // Cancelar el diálogo nativo no es un error para el usuario.
           if (cause instanceof DOMException && cause.name === 'AbortError') return
-          // Sin CORS, archivo demasiado grande o permiso denegado: se intenta
-          // con el enlace de la página como respaldo.
+          // Sin CORS, archivo demasiado grande o permiso denegado: se descarga.
         }
       }
 
-      // 2) Respaldo: compartir el enlace a la página de la pista.
+      // 3) El navegador no comparte archivos (p. ej. WhatsApp Web): se descarga
+      //    el audio para que se pueda adjuntar manualmente.
+      if (file) {
+        downloadBlob(file, filename)
+        api.registerAudioExit(sound.id).catch(() => {})
+        setNotice('Archivo descargado. Adjuntalo en WhatsApp Web con el clip.')
+        return
+      }
+
+      if (downloadURL) {
+        triggerDownload(downloadURL, filename)
+        api.registerAudioExit(sound.id).catch(() => {})
+        setNotice('Archivo descargado. Adjuntalo en WhatsApp Web con el clip.')
+        return
+      }
+
+      // 4) Último recurso: compartir o copiar el enlace de la página.
       if (typeof navigator.share === 'function') {
         try {
           await navigator.share({ title, text, url: pageURL })
@@ -343,7 +386,6 @@ export function AudioPage() {
         }
       }
 
-      // 3) Último recurso: copiar el enlace al portapapeles.
       if (await copyText(pageURL)) {
         setNotice('Enlace copiado. Compartilo con quien quieras.')
       } else {
@@ -360,14 +402,7 @@ export function AudioPage() {
     try {
       // La descarga también usa una URL firmada y ligada a la sesión.
       const { url } = await api.getAudioDownload(sound.id)
-      const link = document.createElement('a')
-      link.href = url
-      link.download = safeFilename(sound.nombre, sound.formato)
-      link.rel = 'noopener'
-      link.style.display = 'none'
-      document.body.appendChild(link)
-      link.click()
-      link.remove()
+      triggerDownload(url, safeFilename(sound.nombre, sound.formato))
       setNotice(`Descarga iniciada: ${sound.nombre}.`)
       api.registerAudioExit(sound.id).catch(() => {})
     } catch (cause) {
