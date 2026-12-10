@@ -12,6 +12,7 @@ import { LoginPage } from './pages/LoginPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { NotificationsPage } from './pages/NotificationsPage'
 import { PostDetailPage } from './pages/PostDetailPage'
+import { PrivacyPage } from './pages/PrivacyPage'
 import { ProfilePage } from './pages/ProfilePage'
 import { PublicProfilePage } from './pages/PublicProfilePage'
 import { RegisterPage } from './pages/RegisterPage'
@@ -28,6 +29,7 @@ export default function App() {
         <Route path="publicaciones/:id" element={<PostDetailPage />} />
         <Route path="login" element={<LoginPage />} />
         <Route path="register" element={<RegisterPage />} />
+        <Route path="privacidad" element={<PrivacyPage />} />
         <Route path="verificar/:token" element={<VerifyPage />} />
         <Route path="u/:username" element={<PublicProfilePage />} />
         <Route

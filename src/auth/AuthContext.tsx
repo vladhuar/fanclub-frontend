@@ -9,7 +9,12 @@ import {
 } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { api, clearTokens, getTokens, subscribeSession } from '../lib/api'
-import type { PendingRegistrationResponse, RegisterPayload, SessionUser } from '../types'
+import type {
+  AuthResponse,
+  PendingRegistrationResponse,
+  RegisterPayload,
+  SessionUser,
+} from '../types'
 
 interface AuthContextValue {
   /** Usuario autenticado o null si no hay sesión. */
@@ -17,6 +22,8 @@ interface AuthContextValue {
   /** true mientras se restaura la sesión al cargar la app. */
   ready: boolean
   login: (identifier: string, password: string) => Promise<SessionUser>
+  /** Entra con el ID token de Google; devuelve `pending` si la cuenta es nueva. */
+  googleLogin: (idToken: string) => Promise<AuthResponse | PendingRegistrationResponse>
   register: (payload: RegisterPayload) => Promise<PendingRegistrationResponse>
   logout: () => Promise<void>
   /** Recarga el usuario desde /users/me tras editar el perfil. */
@@ -75,6 +82,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [queryClient],
   )
 
+  const googleLogin = useCallback(
+    async (idToken: string) => {
+      const result = await api.googleLogin(idToken)
+      // Si la cuenta ya está activa, el cliente guardó los tokens y la sesión
+      // se actualiza igual que en el login normal.
+      if ('access_token' in result) {
+        queryClient.removeQueries({ queryKey: ['posts'] })
+        setUser(result.user)
+        void api.me().then(setUser).catch(() => undefined)
+      }
+      return result
+    },
+    [queryClient],
+  )
+
   const register = useCallback((payload: RegisterPayload) => api.register(payload), [])
 
   const logout = useCallback(async () => {
@@ -107,8 +129,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const value = useMemo<AuthContextValue>(
-    () => ({ user, ready, login, register, logout, refreshUser }),
-    [user, ready, login, register, logout, refreshUser],
+    () => ({ user, ready, login, googleLogin, register, logout, refreshUser }),
+    [user, ready, login, googleLogin, register, logout, refreshUser],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

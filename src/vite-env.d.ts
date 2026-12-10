@@ -4,6 +4,8 @@ interface ImportMetaEnv {
   readonly VITE_API_URL?: string
   /** URL pública del sitio para canonical, Open Graph y sitemap. */
   readonly VITE_SITE_URL?: string
+  /** Client ID público de Google OAuth (mismo que GOOGLE_CLIENT_ID del backend). */
+  readonly VITE_GOOGLE_CLIENT_ID?: string
   /** URL de YouTube, video propio o imagen de fondo del hero. */
   readonly VITE_HERO_MEDIA_URL?: string
   /** "youtube", "video" o "image"; si se omite se detecta por la URL. */

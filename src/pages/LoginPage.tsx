@@ -1,17 +1,19 @@
 import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
+import { GoogleSignInButton } from '../components/GoogleSignInButton'
 import { Alert, FieldLabel, inputClass } from '../components/ui'
 import { useSeo } from '../lib/seo'
 
-/** Formulario de acceso con email o nombre de usuario. */
+/** Formulario de acceso con email o nombre de usuario, o con Google. */
 export function LoginPage() {
-  const { user, login } = useAuth()
+  const { user, login, googleLogin } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
   const [identifier, setIdentifier] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
+  const [pendingMessage, setPendingMessage] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
   useSeo({
@@ -31,12 +33,33 @@ export function LoginPage() {
     if (submitting) return
 
     setError(null)
+    setPendingMessage(null)
     setSubmitting(true)
     try {
       await login(identifier.trim(), password)
       navigate(from, { replace: true })
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'No pudimos iniciar sesión.')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  const handleGoogle = async (credential: string) => {
+    if (submitting) return
+
+    setError(null)
+    setPendingMessage(null)
+    setSubmitting(true)
+    try {
+      const result = await googleLogin(credential)
+      if ('access_token' in result) {
+        navigate(from, { replace: true })
+      } else {
+        setPendingMessage(result.message)
+      }
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'No pudimos iniciar sesión con Google.')
     } finally {
       setSubmitting(false)
     }
@@ -73,9 +96,18 @@ export function LoginPage() {
           noValidate
         >
           <h2 className="font-display text-4xl uppercase">Ingresar</h2>
-          <p className="mt-2 text-sm text-mute">Usa tu email o nombre de usuario.</p>
+          <p className="mt-2 text-sm text-mute">Usa tu email o nombre de usuario, o continúa con Google.</p>
 
-          <div className="mt-6 space-y-5">
+          <div className="mt-6">
+            <GoogleSignInButton onCredential={handleGoogle} disabled={submitting} />
+          </div>
+
+          <div className="my-6 flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.2em] text-mute">
+            <span className="h-px flex-1 bg-line" aria-hidden="true" />o
+            <span className="h-px flex-1 bg-line" aria-hidden="true" />
+          </div>
+
+          <div className="space-y-5">
             <div>
               <FieldLabel htmlFor="identifier">Email o usuario</FieldLabel>
               <input
@@ -106,6 +138,7 @@ export function LoginPage() {
               />
             </div>
 
+            {pendingMessage && <Alert tone="info">{pendingMessage}</Alert>}
             {error && <Alert tone="error">{error}</Alert>}
 
             <button

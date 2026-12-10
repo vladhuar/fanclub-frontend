@@ -246,6 +246,19 @@ export const api = {
     return auth
   },
 
+  /**
+   * Inicia sesión con el ID token que entrega Google Identity Services.
+   * Devuelve tokens si la cuenta está activa o el aviso `pending` si es nueva.
+   */
+  async googleLogin(idToken: string): Promise<AuthResponse | PendingRegistrationResponse> {
+    const result = await request<AuthResponse | PendingRegistrationResponse>('/auth/google', {
+      method: 'POST',
+      body: { id_token: idToken },
+    })
+    if ('access_token' in result) storeAuthResponse(result)
+    return result
+  },
+
   register(payload: RegisterPayload): Promise<PendingRegistrationResponse> {
     return request<PendingRegistrationResponse>('/auth/register', {
       method: 'POST',

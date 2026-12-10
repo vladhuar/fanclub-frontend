@@ -292,6 +292,9 @@ export function Layout() {
             <button type="button" onClick={() => setWelcomeOpen(true)} className="hover:text-brand">
               Información
             </button>
+            <Link to="/privacidad" className="hover:text-brand">
+              Privacidad
+            </Link>
             <SocialLinks />
           </div>
         </div>

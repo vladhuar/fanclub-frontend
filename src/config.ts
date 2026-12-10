@@ -7,6 +7,13 @@ const rawApiUrl = import.meta.env.VITE_API_URL as string | undefined
 /** URL base del backend sin barra final. */
 export const API_URL = (rawApiUrl ?? '').replace(/\/+$/, '')
 
+// Client ID público de Google OAuth (tipo "Aplicación web"). Es el mismo valor
+// configurado en el backend como GOOGLE_CLIENT_ID. Vacío deshabilita el botón.
+const rawGoogleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined
+
+/** Client ID público usado por Google Identity Services. */
+export const GOOGLE_CLIENT_ID = (rawGoogleClientId ?? '').trim()
+
 /** Clave de localStorage donde se guarda la sesión. */
 export const TOKEN_STORAGE_KEY = 'hub3.tokens.v1'
 

@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react'
-import { Link, Navigate } from 'react-router-dom'
+import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { brandName } from '../club'
+import { GoogleSignInButton } from '../components/GoogleSignInButton'
 import { Alert, FieldLabel, inputClass } from '../components/ui'
 import { COUNTRIES } from '../lib/countries'
 import { useSeo } from '../lib/seo'
@@ -55,7 +56,8 @@ function validate(form: FormState): string | null {
 
 /** Registro con aprobación de un administrador (202 Accepted). */
 export function RegisterPage() {
-  const { user, register } = useAuth()
+  const { user, register, googleLogin } = useAuth()
+  const navigate = useNavigate()
   const [form, setForm] = useState<FormState>(emptyForm)
   const [error, setError] = useState<string | null>(null)
   const [pendingMessage, setPendingMessage] = useState<string | null>(null)
@@ -103,6 +105,23 @@ export function RegisterPage() {
     }
   }
 
+  const handleGoogle = async (credential: string) => {
+    if (submitting) return
+
+    setError(null)
+    setSubmitting(true)
+    try {
+      const result = await googleLogin(credential)
+      // Si el email ya tenía una cuenta activa, Google la vincula y entra.
+      if ('access_token' in result) navigate('/', { replace: true })
+      else setPendingMessage(result.message)
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'No pudimos completar el registro con Google.')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
   if (pendingMessage) {
     return (
       <section className="grunge">
@@ -117,8 +136,8 @@ export function RegisterPage() {
             <h1 className="mt-6 font-display text-5xl uppercase leading-none">Solicitud enviada</h1>
             <p className="mx-auto mt-4 max-w-md text-mute">{pendingMessage}</p>
             <p className="mx-auto mt-2 max-w-md text-sm text-mute">
-              Cuando un administrador apruebe tu cuenta podras iniciar sesión con tu email o
-              usuario.
+              Cuando un administrador apruebe tu cuenta podrás iniciar sesión con Google o con tu
+              email y usuario.
             </p>
             <Link
               to="/login"
@@ -183,10 +202,27 @@ export function RegisterPage() {
         >
           <h2 className="font-display text-4xl uppercase">Solicitar acceso</h2>
           <p className="mt-2 text-sm text-mute">
+            Regístrate con Google en un paso, o completa el formulario.
+          </p>
+
+          <div className="mt-6">
+            <GoogleSignInButton
+              onCredential={handleGoogle}
+              disabled={submitting}
+              text="signup_with"
+            />
+          </div>
+
+          <div className="my-6 flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.2em] text-mute">
+            <span className="h-px flex-1 bg-line" aria-hidden="true" />o
+            <span className="h-px flex-1 bg-line" aria-hidden="true" />
+          </div>
+
+          <p className="mb-4 text-sm text-mute">
             Los campos con <span aria-hidden="true">*</span> son obligatorios.
           </p>
 
-          <div className="mt-6 grid gap-5 sm:grid-cols-2">
+          <div className="grid gap-5 sm:grid-cols-2">
             <div>
               <FieldLabel htmlFor="username">Usuario *</FieldLabel>
               <input
