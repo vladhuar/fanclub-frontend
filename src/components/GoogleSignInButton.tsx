@@ -55,12 +55,22 @@ function clipGoogleButton(container: HTMLElement, requestedWidth: number) {
   const iframe = container.querySelector('iframe')
   if (!iframe) return
 
-  const iframeWidth = Number.parseFloat(iframe.style.width) || requestedWidth
-  const iframeHeight = Number.parseFloat(iframe.style.height) || BUTTON_HEIGHT
+  // Google asigna el tamaño del iframe después de `renderButton()`, por lo que
+  // al primer intento `style.width/height` pueden estar vacíos. Se usa el
+  // tamaño medido como respaldo y se omite el recorte si todavía no hay layout.
+  const rect = iframe.getBoundingClientRect()
+  const iframeWidth = Number.parseFloat(iframe.style.width) || rect.width
+  const iframeHeight = Number.parseFloat(iframe.style.height) || rect.height
+  if (!iframeWidth || !iframeHeight) return
+
   const extraX = Math.max(0, Math.round((iframeWidth - requestedWidth) / 2))
   const extraY = Math.max(0, Math.round((iframeHeight - BUTTON_HEIGHT) / 2))
+  const clipPath = `inset(${extraY}px ${extraX}px round 4px)`
 
-  iframe.style.clipPath = `inset(${extraY}px ${extraX}px round 4px)`
+  // Evita mutaciones en bucle desde el MutationObserver.
+  if (iframe.style.clipPath !== clipPath) {
+    iframe.style.clipPath = clipPath
+  }
 }
 
 interface GoogleSignInButtonProps {
@@ -89,6 +99,7 @@ export function GoogleSignInButton({
     if (!GOOGLE_CLIENT_ID) return
     let active = true
     let observer: ResizeObserver | null = null
+    let clipObserver: MutationObserver | null = null
     let renderedWidth = 0
 
     const render = () => {
@@ -127,7 +138,29 @@ export function GoogleSignInButton({
           ux_mode: 'popup',
         })
 
+        // Google inserta y redimensiona el iframe después de `renderButton()`;
+        // se reaplica el recorte en cuanto cambie el DOM o su estilo.
+        const container = containerRef.current
+        if (container && typeof MutationObserver !== 'undefined') {
+          clipObserver = new MutationObserver(() => {
+            clipGoogleButton(container, renderedWidth)
+          })
+          clipObserver.observe(container, {
+            childList: true,
+            subtree: true,
+            attributes: true,
+            attributeFilter: ['style'],
+          })
+        }
+
         render()
+
+        // Repaso por si Google terminó de dimensionar sin una mutación nueva.
+        window.requestAnimationFrame(() => {
+          if (!active) return
+          const current = containerRef.current
+          if (current) clipGoogleButton(current, renderedWidth)
+        })
 
         const wrapper = wrapperRef.current
         if (wrapper && typeof ResizeObserver !== 'undefined') {
@@ -142,6 +175,7 @@ export function GoogleSignInButton({
     return () => {
       active = false
       observer?.disconnect()
+      clipObserver?.disconnect()
     }
   }, [text])
 
