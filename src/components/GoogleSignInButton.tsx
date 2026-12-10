@@ -7,6 +7,8 @@ const SCRIPT_SRC = 'https://accounts.google.com/gsi/client'
 // Google acepta anchos entre 200 y 400 px para el botón estándar.
 const MIN_BUTTON_WIDTH = 200
 const MAX_BUTTON_WIDTH = 400
+// Alto real del botón con size: 'large' (el iframe de Google mide 44 px).
+const BUTTON_HEIGHT = 40
 
 // Una sola promesa por página: el script de Google no debe cargarse dos veces.
 let scriptPromise: Promise<void> | null = null
@@ -41,6 +43,24 @@ function loadGoogleScript(): Promise<void> {
 function measureButtonWidth(element: HTMLElement): number {
   const available = Math.floor(element.getBoundingClientRect().width)
   return Math.min(MAX_BUTTON_WIDTH, Math.max(MIN_BUTTON_WIDTH, available))
+}
+
+/**
+ * Google dibuja el botón dentro de un iframe con 10 px de margen a los lados y
+ * 2 px arriba/abajo reservados para su anillo de foco. Ese margen se ve como un
+ * marco blanco sobre fondos oscuros, así que recortamos el iframe al área exacta
+ * del botón. El iframe vive en nuestro DOM, su contenido no.
+ */
+function clipGoogleButton(container: HTMLElement, requestedWidth: number) {
+  const iframe = container.querySelector('iframe')
+  if (!iframe) return
+
+  const iframeWidth = Number.parseFloat(iframe.style.width) || requestedWidth
+  const iframeHeight = Number.parseFloat(iframe.style.height) || BUTTON_HEIGHT
+  const extraX = Math.max(0, Math.round((iframeWidth - requestedWidth) / 2))
+  const extraY = Math.max(0, Math.round((iframeHeight - BUTTON_HEIGHT) / 2))
+
+  iframe.style.clipPath = `inset(${extraY}px ${extraX}px round 4px)`
 }
 
 interface GoogleSignInButtonProps {
@@ -92,6 +112,7 @@ export function GoogleSignInButton({
         locale: 'es',
         width,
       })
+      clipGoogleButton(container, width)
     }
 
     loadGoogleScript()
