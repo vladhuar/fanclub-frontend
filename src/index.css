@@ -26,6 +26,9 @@ html {
   scrollbar-gutter: stable;
   scroll-padding-top: calc(72px + env(safe-area-inset-top, 0px));
   scroll-behavior: smooth;
+  /* Evita que iOS agrande el texto al girar el dispositivo. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
