@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
+import { ActionMenu } from '../components/ActionMenu'
 import { Alert, Spinner, inputClass } from '../components/ui'
 import { api } from '../lib/api'
 import { formatPostDate, pluralize } from '../lib/format'
@@ -284,6 +285,19 @@ export function AudioPage() {
     return (id?: number | null) => (id ? map.get(id) ?? 'Sin categoría' : 'Sin categoría')
   }, [categories])
 
+  /** Si el navegador puede adjuntar archivos al menú nativo de compartir. */
+  const canShareFiles = useMemo(() => {
+    if (typeof navigator === 'undefined') return false
+    if (typeof navigator.share !== 'function' || typeof navigator.canShare !== 'function') {
+      return false
+    }
+    try {
+      return navigator.canShare({ files: [new File([''], 'audio.mp3', { type: 'audio/mpeg' })] })
+    } catch {
+      return false
+    }
+  }, [])
+
   /** Compartir y descargar requieren una cuenta registrada. */
   const ensureSession = () => {
     if (!ready) return false
@@ -314,19 +328,25 @@ export function AudioPage() {
     })
   }
 
-  const share = async (sound: AudioSound) => {
+  /** Enlace público de la pista, usado para compartir por WhatsApp o copiar. */
+  const pageLink = (sound: AudioSound) => `${window.location.origin}/audios?tema=${sound.id}`
+
+  /**
+   * Comparte el audio como archivo con la Web Share API nivel 2. Si el
+   * navegador no permite adjuntar archivos (por ejemplo WhatsApp Web), el
+   * audio se descarga para adjuntarlo a mano.
+   */
+  const shareFile = async (sound: AudioSound) => {
     if (!ensureSession()) return
     setNotice(null)
     setSharingId(sound.id)
 
-    const pageURL = `${window.location.origin}/audios?tema=${sound.id}`
+    const filename = safeFilename(sound.nombre, sound.formato)
     const title = `${sound.nombre} — JMV Fans`
     const text = 'Escucha esta pista en la biblioteca del club.'
-    const filename = safeFilename(sound.nombre, sound.formato)
 
     try {
-      // 1) URL firmada de descarga: sirve tanto para compartir como para
-      //    descargar el archivo si el navegador no puede compartirlo.
+      // URL firmada de descarga: sirve tanto para compartir como para descargar.
       let downloadURL: string | null = null
       try {
         const { url } = await api.getAudioDownload(sound.id)
@@ -335,15 +355,13 @@ export function AudioPage() {
         // Sin URL firmada no se puede preparar el archivo.
       }
 
-      // 2) Compartir el archivo real con la Web Share API nivel 2. Requiere un
-      //    navegador compatible (móvil sobre todo), HTTPS y que la URL firmada
-      //    permita CORS desde este origen.
+      if (!downloadURL) {
+        setNotice('No pudimos preparar el audio. Intentá de nuevo.')
+        return
+      }
+
       let file: File | null = null
-      if (
-        downloadURL &&
-        typeof navigator.share === 'function' &&
-        typeof navigator.canShare === 'function'
-      ) {
+      if (typeof navigator.share === 'function' && typeof navigator.canShare === 'function') {
         try {
           file = await fetchAudioFile(downloadURL, filename, sound.formato)
           if (navigator.canShare({ files: [file] })) {
@@ -359,40 +377,41 @@ export function AudioPage() {
         }
       }
 
-      // 3) El navegador no comparte archivos (p. ej. WhatsApp Web): se descarga
-      //    el audio para que se pueda adjuntar manualmente.
+      // Navegador que no comparte archivos (p. ej. WhatsApp Web): se descarga.
       if (file) {
         downloadBlob(file, filename)
-        api.registerAudioExit(sound.id).catch(() => {})
-        setNotice('Archivo descargado. Adjuntalo en WhatsApp Web con el clip.')
-        return
-      }
-
-      if (downloadURL) {
-        triggerDownload(downloadURL, filename)
-        api.registerAudioExit(sound.id).catch(() => {})
-        setNotice('Archivo descargado. Adjuntalo en WhatsApp Web con el clip.')
-        return
-      }
-
-      // 4) Último recurso: compartir o copiar el enlace de la página.
-      if (typeof navigator.share === 'function') {
-        try {
-          await navigator.share({ title, text, url: pageURL })
-          api.registerAudioExit(sound.id).catch(() => {})
-          return
-        } catch (cause) {
-          if (cause instanceof DOMException && cause.name === 'AbortError') return
-        }
-      }
-
-      if (await copyText(pageURL)) {
-        setNotice('Enlace copiado. Compartilo con quien quieras.')
       } else {
-        setNotice(`Compartí este enlace: ${pageURL}`)
+        triggerDownload(downloadURL, filename)
       }
+      api.registerAudioExit(sound.id).catch(() => {})
+      setNotice('Archivo descargado. Adjuntalo en WhatsApp Web con el clip.')
+    } catch (cause) {
+      setNotice(messageOf(cause))
     } finally {
       setSharingId(null)
+    }
+  }
+
+  /** Abre WhatsApp (app o Web) con el enlace de la pista; no adjunta archivo. */
+  const shareWhatsApp = (sound: AudioSound) => {
+    if (!ensureSession()) return
+    setNotice(null)
+    const message = `${sound.nombre} — escuchalo en JMV Fans: ${pageLink(sound)}`
+    const target = `https://wa.me/?text=${encodeURIComponent(message)}`
+    window.open(target, '_blank', 'noopener,noreferrer')
+    api.registerAudioExit(sound.id).catch(() => {})
+  }
+
+  /** Copia el enlace de la pista al portapapeles. */
+  const copyLink = async (sound: AudioSound) => {
+    if (!ensureSession()) return
+    setNotice(null)
+    const url = pageLink(sound)
+    if (await copyText(url)) {
+      setNotice('Enlace copiado. Pegalo en el chat que quieras.')
+      api.registerAudioExit(sound.id).catch(() => {})
+    } else {
+      setNotice(`Copiá este enlace: ${url}`)
     }
   }
 
@@ -611,14 +630,35 @@ export function AudioPage() {
                       </p>
 
                       <div className="mt-3 grid grid-cols-2 gap-2">
-                        <button
-                          type="button"
-                          onClick={() => void share(sound)}
-                          disabled={sharingId === sound.id}
-                          className="rounded-md border border-line px-3 py-2 text-xs font-bold text-mute transition-colors hover:border-brand hover:text-brand disabled:cursor-wait disabled:opacity-60"
-                        >
-                          {sharingId === sound.id ? 'Preparando…' : 'Compartir'}
-                        </button>
+                        <ActionMenu
+                          label="Compartir"
+                          busy={sharingId === sound.id}
+                          busyLabel="Preparando…"
+                          size="sm"
+                          triggerClassName="w-full justify-between border border-line text-mute hover:border-brand hover:text-brand"
+                          items={[
+                            {
+                              id: 'archivo',
+                              label: 'Compartir archivo',
+                              detail: canShareFiles
+                                ? 'Abre el menú del sistema para adjuntar el audio.'
+                                : 'Tu navegador no adjunta archivos: se descargará.',
+                              onSelect: () => void shareFile(sound),
+                            },
+                            {
+                              id: 'whatsapp',
+                              label: 'Enviar por WhatsApp',
+                              detail: 'Abre WhatsApp con el enlace de la pista.',
+                              onSelect: () => shareWhatsApp(sound),
+                            },
+                            {
+                              id: 'copiar',
+                              label: 'Copiar enlace',
+                              detail: 'Copia la URL para pegarla donde quieras.',
+                              onSelect: () => void copyLink(sound),
+                            },
+                          ]}
+                        />
                         <button
                           type="button"
                           onClick={() => void download(sound)}

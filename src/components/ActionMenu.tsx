@@ -22,11 +22,20 @@ interface ActionMenuProps {
   busy?: boolean
   disabled?: boolean
   variant?: 'primary' | 'secondary'
+  /** `sm` usa el tamaño compacto de las tarjetas. */
+  size?: 'md' | 'sm'
+  /** Clases extra para el botón (ancho, color, alineación). */
+  triggerClassName?: string
 }
 
 const triggerVariants: Record<'primary' | 'secondary', string> = {
   primary: 'bg-brand text-ink hover:bg-white',
   secondary: 'border border-line hover:border-brand hover:text-brand',
+}
+
+const triggerSizes: Record<'md' | 'sm', string> = {
+  md: 'px-4 py-2 text-sm',
+  sm: 'px-3 py-2 text-xs',
 }
 
 /**
@@ -40,6 +49,8 @@ export function ActionMenu({
   busyLabel = 'Generando…',
   disabled = false,
   variant = 'secondary',
+  size = 'md',
+  triggerClassName = '',
 }: ActionMenuProps) {
   const [open, setOpen] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
@@ -123,7 +134,7 @@ export function ActionMenu({
         aria-controls={open ? menuId : undefined}
         disabled={isDisabled}
         onClick={() => setOpen((value) => !value)}
-        className={`inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm font-bold transition-colors disabled:opacity-60 ${triggerVariants[variant]}`}
+        className={`inline-flex items-center gap-2 rounded-md font-bold transition-colors disabled:opacity-60 ${triggerSizes[size]} ${triggerVariants[variant]} ${triggerClassName}`}
       >
         {busy ? busyLabel : label}
         <svg
