@@ -98,11 +98,11 @@ export function LoginPage() {
           <h2 className="font-display text-4xl uppercase">Ingresar</h2>
           <p className="mt-2 text-sm text-mute">Usa tu email o nombre de usuario, o continúa con Google.</p>
 
-          <div className="mt-6">
+          <div className="mt-5">
             <GoogleSignInButton onCredential={handleGoogle} disabled={submitting} />
           </div>
 
-          <div className="my-6 flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.2em] text-mute">
+          <div className="my-4 flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.2em] text-mute">
             <span className="h-px flex-1 bg-line" aria-hidden="true" />o
             <span className="h-px flex-1 bg-line" aria-hidden="true" />
           </div>

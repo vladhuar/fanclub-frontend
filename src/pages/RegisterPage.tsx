@@ -205,7 +205,7 @@ export function RegisterPage() {
             Regístrate con Google en un paso, o completa el formulario.
           </p>
 
-          <div className="mt-6">
+          <div className="mt-5">
             <GoogleSignInButton
               onCredential={handleGoogle}
               disabled={submitting}
@@ -213,7 +213,7 @@ export function RegisterPage() {
             />
           </div>
 
-          <div className="my-6 flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.2em] text-mute">
+          <div className="my-4 flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.2em] text-mute">
             <span className="h-px flex-1 bg-line" aria-hidden="true" />o
             <span className="h-px flex-1 bg-line" aria-hidden="true" />
           </div>

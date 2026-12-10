@@ -4,6 +4,10 @@ import { GOOGLE_CLIENT_ID } from '../config'
 const SCRIPT_ID = 'google-gsi-client'
 const SCRIPT_SRC = 'https://accounts.google.com/gsi/client'
 
+// Google acepta anchos entre 200 y 400 px para el botón estándar.
+const MIN_BUTTON_WIDTH = 200
+const MAX_BUTTON_WIDTH = 400
+
 // Una sola promesa por página: el script de Google no debe cargarse dos veces.
 let scriptPromise: Promise<void> | null = null
 
@@ -33,6 +37,12 @@ function loadGoogleScript(): Promise<void> {
   return scriptPromise
 }
 
+/** Ancho del botón igual al del contenedor, acotado al rango que acepta Google. */
+function measureButtonWidth(element: HTMLElement): number {
+  const available = Math.floor(element.getBoundingClientRect().width)
+  return Math.min(MAX_BUTTON_WIDTH, Math.max(MIN_BUTTON_WIDTH, available))
+}
+
 interface GoogleSignInButtonProps {
   /** Recibe el ID token (JWT) que hay que enviar al backend. */
   onCredential: (credential: string) => void
@@ -42,13 +52,15 @@ interface GoogleSignInButtonProps {
 
 /**
  * Botón oficial de Google Identity Services.
- * Si no hay VITE_GOOGLE_CLIENT_ID no renderiza nada.
+ * Se ajusta al ancho disponible (máximo 400 px) para alinearse con los campos
+ * del formulario. Si no hay VITE_GOOGLE_CLIENT_ID no renderiza nada.
  */
 export function GoogleSignInButton({
   onCredential,
   disabled = false,
   text = 'continue_with',
 }: GoogleSignInButtonProps) {
+  const wrapperRef = useRef<HTMLDivElement | null>(null)
   const containerRef = useRef<HTMLDivElement | null>(null)
   const callbackRef = useRef(onCredential)
   callbackRef.current = onCredential
@@ -56,10 +68,35 @@ export function GoogleSignInButton({
   useEffect(() => {
     if (!GOOGLE_CLIENT_ID) return
     let active = true
+    let observer: ResizeObserver | null = null
+    let renderedWidth = 0
+
+    const render = () => {
+      const wrapper = wrapperRef.current
+      const container = containerRef.current
+      if (!active || !wrapper || !container || !window.google?.accounts?.id) return
+
+      const width = measureButtonWidth(wrapper)
+      // Evita re-renderizar por cambios de 1-2 px (barra de scroll, redondeos).
+      if (Math.abs(width - renderedWidth) < 8) return
+      renderedWidth = width
+
+      container.innerHTML = ''
+      window.google.accounts.id.renderButton(container, {
+        type: 'standard',
+        theme: 'filled_black',
+        size: 'large',
+        text,
+        shape: 'rectangular',
+        logo_alignment: 'left',
+        locale: 'es',
+        width,
+      })
+    }
 
     loadGoogleScript()
       .then(() => {
-        if (!active || !containerRef.current || !window.google?.accounts?.id) return
+        if (!active || !window.google?.accounts?.id) return
 
         window.google.accounts.id.initialize({
           client_id: GOOGLE_CLIENT_ID,
@@ -69,16 +106,13 @@ export function GoogleSignInButton({
           ux_mode: 'popup',
         })
 
-        containerRef.current.innerHTML = ''
-        window.google.accounts.id.renderButton(containerRef.current, {
-          type: 'standard',
-          theme: 'filled_black',
-          size: 'large',
-          text,
-          shape: 'rectangular',
-          logo_alignment: 'left',
-          locale: 'es',
-        })
+        render()
+
+        const wrapper = wrapperRef.current
+        if (wrapper && typeof ResizeObserver !== 'undefined') {
+          observer = new ResizeObserver(() => render())
+          observer.observe(wrapper)
+        }
       })
       .catch(() => {
         // Si el script no carga, los formularios de email/contraseña siguen activos.
@@ -86,13 +120,14 @@ export function GoogleSignInButton({
 
     return () => {
       active = false
+      observer?.disconnect()
     }
   }, [text])
 
   if (!GOOGLE_CLIENT_ID) return null
 
   return (
-    <div className="flex justify-center">
+    <div ref={wrapperRef} className="mx-auto w-full max-w-[400px]">
       <div
         ref={containerRef}
         className={disabled ? 'pointer-events-none opacity-60' : undefined}
