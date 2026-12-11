@@ -1,12 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Alert, Spinner } from '../components/ui'
-import {
-  liveChatUrl,
-  liveWatchUrl,
-  normalizeLive,
-  type LiveConfig,
-  type LiveFile,
-} from '../lib/live'
+import { LiveChatSlot } from '../live/LiveChatContext'
+import { useLiveConfig } from '../live/useLiveConfig'
+import { liveWatchUrl, type LiveConfig } from '../lib/live'
 import { SITE_NAME, useSeo } from '../lib/seo'
 import {
   YT_PLAYING,
@@ -15,11 +11,6 @@ import {
   type YouTubeWindow,
 } from '../lib/youtube'
 import { usePlayer } from '../player/PlayerContext'
-
-type State =
-  | { status: 'loading' }
-  | { status: 'ready'; data: LiveConfig }
-  | { status: 'error'; message: string }
 
 function playerErrorMessage(code: number): string {
   if (code === 101 || code === 150) {
@@ -151,40 +142,7 @@ function LivePlayer({
   )
 }
 
-/** Chat oficial del directo, incrustado desde que se entra a la página. */
-function LiveChat({ videoId }: { videoId: string }) {
-  const hostname = typeof window === 'undefined' ? '' : window.location.hostname
-  const watchUrl = liveWatchUrl(videoId)
-
-  return (
-    <aside className="flex h-[70vh] flex-col overflow-hidden rounded-xl border border-line bg-panel md:h-auto">
-      <header className="flex shrink-0 items-center justify-between gap-3 border-b border-line px-4 py-3">
-        <h2 className="text-[10px] font-bold uppercase tracking-[0.16em] text-mute">
-          Chat en vivo
-        </h2>
-        <a
-          href={watchUrl}
-          target="_blank"
-          rel="noreferrer"
-          className="text-xs font-bold text-mute transition-colors hover:text-brand"
-        >
-          YouTube ↗
-        </a>
-      </header>
-
-      <div className="relative min-h-0 flex-1">
-        <iframe
-          src={liveChatUrl(videoId, hostname)}
-          title="Chat en vivo de YouTube"
-          className="absolute inset-0 h-full w-full border-0"
-          allow="autoplay; encrypted-media; picture-in-picture"
-          referrerPolicy="strict-origin-when-cross-origin"
-        />
-      </div>
-    </aside>
-  )
-}
-
+/** Contenido principal del directo: reproductor, estado y chat. */
 function LiveContent({ data }: { data: LiveConfig }) {
   const { pause } = usePlayer()
 
@@ -246,7 +204,7 @@ function LiveContent({ data }: { data: LiveConfig }) {
             </div>
           </div>
 
-          {data.chat && <LiveChat videoId={data.videoId} />}
+          {data.chat && <LiveChatSlot />}
         </div>
       ) : (
         <div className="mt-8 space-y-3">
@@ -265,60 +223,33 @@ function LiveContent({ data }: { data: LiveConfig }) {
 
 /** Página estática del directo: configuración en JSON y chat de YouTube. */
 export function LivePage() {
-  const [state, setState] = useState<State>({ status: 'loading' })
-  const [attempt, setAttempt] = useState(0)
+  const { data, error, isPending, refetch } = useLiveConfig()
 
   useSeo({
-    title:
-      state.status === 'ready'
-        ? `${state.data.title} — ${SITE_NAME}`
-        : `En vivo — ${SITE_NAME}`,
-    description:
-      state.status === 'ready'
-        ? state.data.description
-        : 'Transmisión en directo con su chat en vivo de YouTube.',
+    title: data ? `${data.title} — ${SITE_NAME}` : `En vivo — ${SITE_NAME}`,
+    description: data
+      ? data.description
+      : 'Transmisión en directo con su chat en vivo de YouTube.',
     path: '/en-vivo',
   })
-
-  const load = useCallback(async () => {
-    setState({ status: 'loading' })
-    try {
-      const response = await fetch(`${import.meta.env.BASE_URL}data/live.json`, {
-        cache: 'no-cache',
-      })
-      if (!response.ok) {
-        throw new Error(`No pudimos cargar la sección en vivo (${response.status}).`)
-      }
-      const file = (await response.json()) as LiveFile
-      setState({ status: 'ready', data: normalizeLive(file) })
-    } catch (cause) {
-      setState({
-        status: 'error',
-        message:
-          cause instanceof Error ? cause.message : 'No pudimos cargar la sección en vivo.',
-      })
-    }
-  }, [])
-
-  useEffect(() => {
-    void load()
-  }, [load, attempt])
 
   return (
     <section className="grunge">
       <div className="mx-auto max-w-7xl px-5 pb-12 pt-8 md:pb-16 md:pt-12">
-        {state.status === 'loading' && (
+        {isPending && (
           <div className="grid place-items-center rounded-2xl border border-line bg-panel py-20">
             <Spinner label="Cargando la estación…" />
           </div>
         )}
 
-        {state.status === 'error' && (
+        {error && !isPending && !data && (
           <div className="space-y-4">
-            <Alert tone="error">{state.message}</Alert>
+            <Alert tone="error">
+              {error instanceof Error ? error.message : 'No pudimos cargar la sección en vivo.'}
+            </Alert>
             <button
               type="button"
-              onClick={() => setAttempt((value) => value + 1)}
+              onClick={() => void refetch()}
               className="rounded-md border border-line px-5 py-2.5 font-bold transition-colors hover:border-brand"
             >
               Reintentar
@@ -326,7 +257,7 @@ export function LivePage() {
           </div>
         )}
 
-        {state.status === 'ready' && <LiveContent data={state.data} />}
+        {data && <LiveContent data={data} />}
       </div>
     </section>
   )

@@ -55,6 +55,18 @@ export function normalizeLive(file: LiveFile | null | undefined): LiveConfig {
   }
 }
 
+/** Carga y normaliza `public/data/live.json`. La usan la página y el chat global. */
+export async function fetchLive(): Promise<LiveConfig> {
+  const response = await fetch(`${import.meta.env.BASE_URL}data/live.json`, {
+    cache: 'no-cache',
+  })
+  if (!response.ok) {
+    throw new Error(`No pudimos cargar la sección en vivo (${response.status}).`)
+  }
+  const file = (await response.json()) as LiveFile
+  return normalizeLive(file)
+}
+
 /** Página pública del directo, con su chat incluido. */
 export function liveWatchUrl(videoId: string): string {
   return `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`

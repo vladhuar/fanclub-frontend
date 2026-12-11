@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { brandName, club } from '../club'
+import { useLiveChat } from '../live/LiveChatContext'
 import { usePlayer } from '../player/PlayerContext'
 import { Avatar } from './Avatar'
 import { NotificationBell } from './NotificationBell'
@@ -35,6 +36,8 @@ const navLinkClass = ({ isActive }: { isActive: boolean }) =>
 export function Layout() {
   const { user, logout } = useAuth()
   const { mode: playerMode } = usePlayer()
+  const { available: chatAvailable, open: chatOpen, docked: chatDocked, toggle: toggleChat } =
+    useLiveChat()
   const [menuOpen, setMenuOpen] = useState(false)
   const [supportOpen, setSupportOpen] = useState(false)
   const [welcomeOpen, setWelcomeOpen] = useState(false)
@@ -183,6 +186,35 @@ export function Layout() {
               </Link>
             )}
             <NotificationBell />
+            {chatAvailable && !chatDocked && (
+              <button
+                type="button"
+                onClick={toggleChat}
+                aria-label={chatOpen ? 'Cerrar el chat en vivo' : 'Abrir el chat en vivo'}
+                aria-pressed={chatOpen}
+                title={chatOpen ? 'Cerrar el chat en vivo' : 'Abrir el chat en vivo'}
+                className={`grid h-10 w-10 place-items-center rounded-md border transition-colors ${
+                  chatOpen
+                    ? 'border-brand text-brand'
+                    : 'border-line hover:border-brand hover:text-brand'
+                }`}
+              >
+                <svg
+                  width="19"
+                  height="19"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M21 12a8 8 0 0 1-8 8H7l-4 3v-6.5A8 8 0 0 1 11 4h2a8 8 0 0 1 8 8Z" />
+                  <path d="M9 12h.01M13 12h.01M17 12h.01" />
+                </svg>
+              </button>
+            )}
             <button
               id="burger"
               type="button"

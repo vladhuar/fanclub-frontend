@@ -299,7 +299,7 @@ La ruta `/en-vivo` muestra un directo de YouTube junto con su chat en vivo. El c
 {
   "enabled": true,
   "videoUrl": "https://www.youtube.com/watch?v=VIDEO_ID",
-  "title": "La estación del club",
+  "title": "JOSE MADERO - STATION",
   "description": "Directo permanente y su chat en vivo de YouTube.",
   "chat": true,
   "schedule": "Transmisión 24/7",
@@ -311,7 +311,9 @@ La ruta `/en-vivo` muestra un directo de YouTube junto con su chat en vivo. El c
 - `videoUrl` acepta `watch?v=`, `youtu.be/`, `embed/`, `live/`, `shorts/`, un ID suelto o la variante `youtube-nocookie`. Si falta o no es válida, la página muestra `offlineMessage`.
 - `chat: false` oculta el panel del chat y el video ocupa todo el ancho.
 - El chat usa el iframe oficial `youtube.com/live_chat`, con `embed_domain` calculado desde el host de la página. Solo funciona en un **directo real con el chat habilitado**; un video grabado en loop o una playlist no tienen chat en vivo.
-- El chat se carga al pulsar **Cargar chat** para no instalar cookies de YouTube en la primera visita. Al iniciar el directo se pausa la música global del club.
+- El chat se carga solo al entrar a la página. Al iniciar el directo se pausa la música global del club.
+- En `/en-vivo` el chat ocupa la columna derecha (video y chat lado a lado desde 768 px, apilados en móvil) y arranca ampliado. Desde cualquier otra ruta, el botón de burbuja en la cabecera abre el mismo chat como card flotante compacta, sin recargar el iframe al navegar.
+- El botón de chevron del chat alterna entre **3 líneas** (~18 rem) y **8 líneas** (~34 rem). El alto es aproximado: la interfaz interna de YouTube decide cuántos mensajes entran.
 - Desde la web no se pueden leer, enviar ni moderar mensajes: eso ocurre dentro del iframe de YouTube. El enlace **Abrir en YouTube** queda como respaldo, sobre todo en móvil.
 
 ## Panel de administración
