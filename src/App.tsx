@@ -8,6 +8,7 @@ import { DiscographyPage } from './pages/DiscographyPage'
 import { EditPostPage } from './pages/EditPostPage'
 import { FeedPage } from './pages/FeedPage'
 import { HomePage } from './pages/HomePage'
+import { LivePage } from './pages/LivePage'
 import { LoginPage } from './pages/LoginPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { NotificationsPage } from './pages/NotificationsPage'
@@ -26,6 +27,7 @@ export default function App() {
         <Route path="feed" element={<FeedPage />} />
         <Route path="discografia" element={<DiscographyPage />} />
         <Route path="audios" element={<AudioPage />} />
+        <Route path="en-vivo" element={<LivePage />} />
         <Route path="publicaciones/:id" element={<PostDetailPage />} />
         <Route path="login" element={<LoginPage />} />
         <Route path="register" element={<RegisterPage />} />

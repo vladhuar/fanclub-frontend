@@ -76,6 +76,8 @@ se edita `public/data/discography.json`.
 | `/feed` | Público | Publicaciones con filtros `Recientes` y `Más gustadas` |
 | `/publicaciones/:id` | Público | Ficha individual de una publicación con botón de compartir y SEO de artículo |
 | `/discografia` | Público | Discografía estática cargada desde `public/data/discography.json` |
+| `/audios` | Público | Biblioteca de audios con búsqueda, filtros y reproducción |
+| `/en-vivo` | Público | Estación de YouTube con su chat en vivo |
 | `/verificar/:token` | Público | Verificación del QR de una credencial |
 | `/u/:username` | Público | Perfil público con nombre, `@username`, muro slam y solo sus publicaciones |
 | `/login` | Público | Inicio de sesión con email o usuario |
@@ -289,6 +291,29 @@ Fuera de `/discografia` el reproductor se reduce a una card pequeña con la port
 
 YouTube exige que su reproductor sea visible mientras suena el audio; ocultar el video es una decisión de diseño del sitio, no una función oficial de la API.
 
+## En vivo
+
+La ruta `/en-vivo` muestra un directo de YouTube junto con su chat en vivo. El contenido se edita en `public/data/live.json` y se lee en runtime: cambiar la URL no requiere volver a compilar.
+
+```json
+{
+  "enabled": true,
+  "videoUrl": "https://www.youtube.com/watch?v=VIDEO_ID",
+  "title": "La estación del club",
+  "description": "Directo permanente y su chat en vivo de YouTube.",
+  "chat": true,
+  "schedule": "Transmisión 24/7",
+  "offlineMessage": "Si no hay señal, abrí la transmisión en YouTube.",
+  "updated_at": "2026-12-11"
+}
+```
+
+- `videoUrl` acepta `watch?v=`, `youtu.be/`, `embed/`, `live/`, `shorts/`, un ID suelto o la variante `youtube-nocookie`. Si falta o no es válida, la página muestra `offlineMessage`.
+- `chat: false` oculta el panel del chat y el video ocupa todo el ancho.
+- El chat usa el iframe oficial `youtube.com/live_chat`, con `embed_domain` calculado desde el host de la página. Solo funciona en un **directo real con el chat habilitado**; un video grabado en loop o una playlist no tienen chat en vivo.
+- El chat se carga al pulsar **Cargar chat** para no instalar cookies de YouTube en la primera visita. Al iniciar el directo se pausa la música global del club.
+- Desde la web no se pueden leer, enviar ni moderar mensajes: eso ocurre dentro del iframe de YouTube. El enlace **Abrir en YouTube** queda como respaldo, sobre todo en móvil.
+
 ## Panel de administración
 
 - `/admin` lista usuarios y credenciales con **paginación y búsqueda server-side**: cada cambio de texto o de filtro consulta `GET /users` o `GET /credentials` con `q`, `status`, `limit` y `offset`.
@@ -371,6 +396,6 @@ src/
 ├── lib/          # Cliente HTTP, discografía, formato y países
 └── pages/        # Inicio, feed, discografía, verificación, login, registro, crear, perfil y admin
 public/
-├── data/         # JSON estático de la discografía, Apoyo y aviso de bienvenida
+├── data/         # JSON estático de la discografía, Apoyo, aviso de bienvenida, banderas y directo
 └── hero/         # Media opcional del hero
 ```

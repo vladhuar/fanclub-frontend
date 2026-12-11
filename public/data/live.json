@@ -1,0 +1,10 @@
+{
+  "enabled": true,
+  "videoUrl": "https://www.youtube.com/watch?v=zkCvuTJcWPk",
+  "title": "JOSE MADERO - STATION",
+  "description": "Directo permanente y su chat en vivo de YouTube.",
+  "chat": true,
+  "schedule": "Transmisión 24/7",
+  "offlineMessage": "Si no hay señal, abrí la transmisión en YouTube.",
+  "updated_at": "2026-12-11"
+}
