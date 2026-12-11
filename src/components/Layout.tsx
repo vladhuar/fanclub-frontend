@@ -190,9 +190,9 @@ export function Layout() {
               <button
                 type="button"
                 onClick={toggleChat}
-                aria-label={chatOpen ? 'Cerrar el chat en vivo' : 'Abrir el chat en vivo'}
+                aria-label={chatOpen ? 'Cerrar el chat flotante' : 'Abrir el chat flotante'}
                 aria-pressed={chatOpen}
-                title={chatOpen ? 'Cerrar el chat en vivo' : 'Abrir el chat en vivo'}
+                title={chatOpen ? 'Cerrar el chat flotante' : 'Abrir el chat flotante'}
                 className={`grid h-10 w-10 place-items-center rounded-md border transition-colors ${
                   chatOpen
                     ? 'border-brand text-brand'

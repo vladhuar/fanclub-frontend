@@ -22,8 +22,11 @@ const DOCKED_PATH = '/en-vivo'
 const COMPACT_HEIGHT = '18rem'
 /** Alto aproximado para ocho mensajes visibles. */
 const EXPANDED_HEIGHT = '34rem'
-/** La card mini del reproductor mide 3.5rem; se deja medio rem de separación. */
+/** La card mini del reproductor mide ~3.6rem; se deja separación para el chat. */
 const MINI_PLAYER_BOTTOM = 'calc(0.75rem + env(safe-area-inset-bottom, 0px) + 4.75rem)'
+/** Con el video de la card mini abierto, el chat sube por encima del dropup. */
+const MINI_PLAYER_VIDEO_BOTTOM =
+  'calc(0.75rem + env(safe-area-inset-bottom, 0px) + 16.25rem)'
 const FLOATING_BOTTOM = 'calc(0.75rem + env(safe-area-inset-bottom, 0px))'
 
 interface LiveChatContextValue {
@@ -50,7 +53,7 @@ const LiveChatContext = createContext<LiveChatContextValue | null>(null)
  */
 export function LiveChatProvider({ children }: { children: ReactNode }) {
   const location = useLocation()
-  const { mode: playerMode } = usePlayer()
+  const { mode: playerMode, videoOpen } = usePlayer()
   const { data } = useLiveConfig()
 
   const docked = location.pathname === DOCKED_PATH
@@ -63,14 +66,12 @@ export function LiveChatProvider({ children }: { children: ReactNode }) {
 
   const visible = available && (docked || open)
 
-  // En /en-vivo arranca acoplado y ampliado; si se sale de la página con el
-  // chat a la vista, sigue abierto como card flotante compacta. Fuera de la
-  // página la card solo aparece al pulsar el botón de la cabecera.
-  const wasDocked = useRef(docked)
+  // En /en-vivo el chat pertenece a la página. En el resto de rutas la card
+  // flotante es opt-in: solo aparece al pulsar el botón de la cabecera, y una
+  // visita a /en-vivo la cierra para que no reaparezca sola al cambiar de ruta.
   useEffect(() => {
-    if (wasDocked.current && !docked) setOpen(true)
-    wasDocked.current = docked
     setExpanded(docked)
+    if (docked) setOpen(false)
   }, [docked])
 
   const registerSlot = useCallback((element: HTMLDivElement | null) => {
@@ -103,16 +104,19 @@ export function LiveChatProvider({ children }: { children: ReactNode }) {
     setShellStyle({
       position: 'fixed',
       right: '0.75rem',
-      bottom: playerMode === 'mini' ? MINI_PLAYER_BOTTOM : FLOATING_BOTTOM,
+      bottom:
+        playerMode === 'mini'
+          ? videoOpen
+            ? MINI_PLAYER_VIDEO_BOTTOM
+            : MINI_PLAYER_BOTTOM
+          : FLOATING_BOTTOM,
       width: 'min(22rem, calc(100vw - 1.5rem))',
-      height: expanded
-        ? `min(${EXPANDED_HEIGHT}, calc(100vh - ${
-            playerMode === 'mini' ? '10.5rem' : '7rem'
-          }))`
-        : COMPACT_HEIGHT,
+      height: `min(${expanded ? EXPANDED_HEIGHT : COMPACT_HEIGHT}, calc(100vh - ${
+        playerMode === 'mini' ? (videoOpen ? '22rem' : '10.5rem') : '7rem'
+      }))`,
       zIndex: 60,
     })
-  }, [docked, expanded, playerMode, slot, visible])
+  }, [docked, expanded, playerMode, slot, videoOpen, visible])
 
   useLayoutEffect(() => {
     recompute()

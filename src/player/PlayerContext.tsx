@@ -58,6 +58,9 @@ interface PlayerContextValue {
   error: string | null
   canNext: boolean
   canPrevious: boolean
+  /** En la card mini, el video se muestra como dropup sobre la card. */
+  videoOpen: boolean
+  setVideoOpen: (open: boolean) => void
   play: (request: PlaybackRequest) => void
   toggle: () => void
   pause: () => void
@@ -112,6 +115,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const [isPlaying, setIsPlaying] = useState(false)
   const [mode, setMode] = useState<PlayerMode>('hidden')
   const [error, setError] = useState<string | null>(null)
+  const [videoOpen, setVideoOpen] = useState(false)
   const [slotVersion, setSlotVersion] = useState(0)
   const [shellStyle, setShellStyle] = useState<CSSProperties>(HIDDEN_STYLE)
 
@@ -443,6 +447,12 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     }
   }, [mode, current, slotVersion, recompute])
 
+  // El dropup solo existe en la card mini; al acoplar u ocultar el player se
+  // cierra para no dejar un video flotando sobre la tarjeta de la discografía.
+  useEffect(() => {
+    if (mode !== 'mini') setVideoOpen(false)
+  }, [mode])
+
   const canPrevious = current !== null && current.cursor > 0
   const canNext = current !== null && current.cursor + 1 < current.total
 
@@ -454,6 +464,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       error,
       canNext,
       canPrevious,
+      videoOpen,
+      setVideoOpen,
       play,
       toggle,
       pause,
@@ -468,6 +480,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       error,
       canNext,
       canPrevious,
+      videoOpen,
       play,
       toggle,
       pause,
@@ -566,17 +579,22 @@ function PlayerBar({
   shellStyle: CSSProperties
   mediaRef: RefObject<HTMLDivElement>
 }) {
-  const { mode, current, isPlaying, error, canNext, canPrevious, toggle, next, previous } =
-    usePlayer()
+  const {
+    mode,
+    current,
+    isPlaying,
+    error,
+    canNext,
+    canPrevious,
+    videoOpen,
+    setVideoOpen,
+    toggle,
+    next,
+    previous,
+  } = usePlayer()
 
   const mini = mode === 'mini'
   const visible = mode !== 'hidden'
-  /** El video se abre como dropup sobre la card; cerrado solo suena el audio. */
-  const [videoOpen, setVideoOpen] = useState(false)
-
-  useEffect(() => {
-    if (!mini) setVideoOpen(false)
-  }, [mini])
 
   const shellClasses = [
     mini
