@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Alert, Spinner } from '../components/ui'
-import { LiveChatSlot } from '../live/LiveChatContext'
+import { LiveChatSlot, useLiveChat } from '../live/LiveChatContext'
 import { useLiveConfig } from '../live/useLiveConfig'
 import { liveWatchUrl, type LiveConfig } from '../lib/live'
 import { SITE_NAME, useSeo } from '../lib/seo'
@@ -145,6 +145,10 @@ function LivePlayer({
 /** Contenido principal del directo: reproductor, estado y chat. */
 function LiveContent({ data }: { data: LiveConfig }) {
   const { pause } = usePlayer()
+  const { attached, float } = useLiveChat()
+
+  // Con el chat separado, la columna desaparece y el video usa todo el ancho.
+  const showChat = data.chat && attached
 
   if (!data.enabled) {
     return (
@@ -184,7 +188,7 @@ function LiveContent({ data }: { data: LiveConfig }) {
       {data.videoId ? (
         <div
           className={`mt-8 grid gap-6 ${
-            data.chat
+            showChat
               ? 'md:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_24rem]'
               : ''
           }`}
@@ -201,10 +205,21 @@ function LiveContent({ data }: { data: LiveConfig }) {
               >
                 Abrir transmisión en YouTube ↗
               </a>
+              {showChat && (
+                <button
+                  type="button"
+                  onClick={float}
+                  title="Separar el chat para que flote"
+                  className="inline-flex items-center gap-1.5 transition-colors hover:text-brand"
+                >
+                  <FloatIcon />
+                  Chat flotante
+                </button>
+              )}
             </div>
           </div>
 
-          {data.chat && <LiveChatSlot />}
+          {showChat && <LiveChatSlot />}
         </div>
       ) : (
         <div className="mt-8 space-y-3">
@@ -260,5 +275,25 @@ export function LivePage() {
         {data && <LiveContent data={data} />}
       </div>
     </section>
+  )
+}
+
+/** Dos ventanas superpuestas: separa el chat de la página. */
+function FloatIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="13"
+      height="13"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect x="3" y="3" width="13" height="13" rx="2" />
+      <path d="M11 21h8a2 2 0 0 0 2-2v-8" />
+    </svg>
   )
 }

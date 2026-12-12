@@ -32,14 +32,20 @@ const FLOATING_BOTTOM = 'calc(0.75rem + env(safe-area-inset-bottom, 0px))'
 interface LiveChatContextValue {
   /** Hay un directo configurado y el chat está habilitado. */
   available: boolean
-  /** Card flotante abierta desde la cabecera. */
+  /** Card flotante abierta. En `/en-vivo` significa que el chat está separado. */
   open: boolean
   /** `true` para 8 líneas; `false` para 3 líneas. */
   expanded: boolean
   /** El chat está acoplado en `/en-vivo`. */
+  attached: boolean
+  /** La ruta actual es `/en-vivo`. */
   docked: boolean
   toggle: () => void
   close: () => void
+  /** Saca el chat de la página y lo deja flotante. */
+  float: () => void
+  /** Devuelve el chat flotante a su columna en `/en-vivo`. */
+  dock: () => void
   toggleExpanded: () => void
   registerSlot: (element: HTMLDivElement | null) => void
 }
@@ -64,11 +70,13 @@ export function LiveChatProvider({ children }: { children: ReactNode }) {
   const [slot, setSlot] = useState<HTMLDivElement | null>(null)
   const [shellStyle, setShellStyle] = useState<CSSProperties | null>(null)
 
+  /** En `/en-vivo` el chat vive en su columna salvo que se haya separado. */
+  const attached = available && docked && !open
   const visible = available && (docked || open)
 
-  // En /en-vivo el chat pertenece a la página. En el resto de rutas la card
-  // flotante es opt-in: solo aparece al pulsar el botón de la cabecera, y una
-  // visita a /en-vivo la cierra para que no reaparezca sola al cambiar de ruta.
+  // En /en-vivo el chat pertenece a la página salvo que el usuario lo separe
+  // con el botón "Chat flotante". Al salir de la página sigue flotante; al
+  // volver se acopla de nuevo automáticamente.
   useEffect(() => {
     setExpanded(docked)
     if (docked) setOpen(false)
@@ -84,11 +92,10 @@ export function LiveChatProvider({ children }: { children: ReactNode }) {
       return
     }
 
-    if (docked) {
-      if (!slot) {
-        setShellStyle(null)
-        return
-      }
+    if (docked && !open) {
+      // Mientras el hueco se registra se conserva el estilo anterior: así el
+      // iframe no se desmonta ni recarga al volver a acoplar el chat.
+      if (!slot) return
       const rect = slot.getBoundingClientRect()
       setShellStyle({
         position: 'absolute',
@@ -116,7 +123,7 @@ export function LiveChatProvider({ children }: { children: ReactNode }) {
       }))`,
       zIndex: 60,
     })
-  }, [docked, expanded, playerMode, slot, videoOpen, visible])
+  }, [docked, expanded, open, playerMode, slot, videoOpen, visible])
 
   useLayoutEffect(() => {
     recompute()
@@ -125,7 +132,7 @@ export function LiveChatProvider({ children }: { children: ReactNode }) {
   // El slot cambia de tamaño al colapsar/expandir o al redimensionar la
   // ventana; se vuelve a medir para mantener el iframe encima.
   useEffect(() => {
-    if (!docked || !slot) return
+    if (!docked || open || !slot) return
     const handleResize = () => recompute()
     window.addEventListener('resize', handleResize)
     const observer = new ResizeObserver(handleResize)
@@ -134,7 +141,7 @@ export function LiveChatProvider({ children }: { children: ReactNode }) {
       window.removeEventListener('resize', handleResize)
       observer.disconnect()
     }
-  }, [docked, slot, recompute])
+  }, [docked, open, slot, recompute])
 
   const toggle = useCallback(() => {
     setOpen((value) => !value)
@@ -142,6 +149,19 @@ export function LiveChatProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const close = useCallback(() => setOpen(false), [])
+
+  /** Separa el chat de la columna del directo y lo deja flotante y compacto. */
+  const float = useCallback(() => {
+    setOpen(true)
+    setExpanded(false)
+  }, [])
+
+  /** Vuelve a colocar el chat junto al video, ampliado. */
+  const dock = useCallback(() => {
+    setOpen(false)
+    setExpanded(true)
+  }, [])
+
   const toggleExpanded = useCallback(() => setExpanded((value) => !value), [])
 
   const value = useMemo<LiveChatContextValue>(
@@ -149,13 +169,28 @@ export function LiveChatProvider({ children }: { children: ReactNode }) {
       available,
       open,
       expanded,
+      attached,
       docked,
       toggle,
       close,
+      float,
+      dock,
       toggleExpanded,
       registerSlot,
     }),
-    [available, open, expanded, docked, toggle, close, toggleExpanded, registerSlot],
+    [
+      available,
+      open,
+      expanded,
+      attached,
+      docked,
+      toggle,
+      close,
+      float,
+      dock,
+      toggleExpanded,
+      registerSlot,
+    ],
   )
 
   const videoId = data?.videoId ?? null
@@ -173,7 +208,7 @@ export function LiveChatProvider({ children }: { children: ReactNode }) {
             style={shellStyle}
             aria-label="Chat en vivo de YouTube"
             className={`flex flex-col overflow-hidden rounded-xl border border-line bg-panel ${
-              docked ? '' : 'shadow-[0_12px_32px_rgba(0,0,0,0.45)]'
+              open ? 'shadow-[0_12px_32px_rgba(0,0,0,0.45)]' : ''
             }`}
           >
             <header className="flex shrink-0 items-center justify-between gap-2 border-b border-line px-3 py-2">
@@ -200,6 +235,17 @@ export function LiveChatProvider({ children }: { children: ReactNode }) {
                 >
                   ↗
                 </a>
+                {docked && open && (
+                  <button
+                    type="button"
+                    onClick={dock}
+                    aria-label="Acoplar chat"
+                    title="Acoplar chat"
+                    className="grid h-7 w-7 place-items-center rounded-md border border-line text-mute transition-colors hover:border-brand hover:text-brand"
+                  >
+                    <DockIcon />
+                  </button>
+                )}
                 {!docked && (
                   <button
                     type="button"
@@ -241,7 +287,7 @@ export function LiveChatSlot() {
   const { expanded, registerSlot } = useLiveChat()
   const ref = useRef<HTMLDivElement>(null)
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     registerSlot(ref.current)
     return () => registerSlot(null)
   }, [registerSlot])
@@ -269,6 +315,26 @@ function ChevronIcon({ direction }: { direction: 'up' | 'down' }) {
       aria-hidden="true"
     >
       <path d={direction === 'up' ? 'm6 15 6-6 6 6' : 'm6 9 6 6-6-6'} />
+    </svg>
+  )
+}
+
+/** Icono de panel lateral: devuelve el chat a su columna del directo. */
+function DockIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="13"
+      height="13"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect x="3" y="4" width="18" height="16" rx="2" />
+      <path d="M14 4v16" />
     </svg>
   )
 }
