@@ -448,7 +448,7 @@ export function Hero() {
           <div className="mt-8 flex flex-wrap gap-3">
             {user ? (
               <Link
-                to="/crear"
+                to="/feed?compose=1"
                 className="rounded-md bg-brand px-6 py-3 font-bold text-ink transition-colors hover:bg-white"
               >
                 {club.hero.ctaMember}

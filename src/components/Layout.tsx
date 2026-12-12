@@ -87,7 +87,7 @@ export function Layout() {
   return (
     <div className="flex min-h-screen flex-col bg-ink text-paper">
       <header
-        className="sticky z-50 border-b border-line bg-ink/90 backdrop-blur"
+        className="sticky z-[70] border-b border-line bg-ink/90 backdrop-blur"
         style={{ top: 'env(safe-area-inset-top, 0px)' }}
       >
         <div className="mx-auto flex h-[72px] max-w-6xl items-center justify-between px-5">
@@ -132,9 +132,6 @@ export function Layout() {
             >
               Apoyo
             </button>*/}
-            <NavLink to="/crear" className={navLinkClass}>
-              Publicar
-            </NavLink>
             {user ? (
               <>
                 <NavLink to={`/u/${user.username}`} className={navLinkClass}>
@@ -276,9 +273,6 @@ export function Layout() {
             >
               Apoyo
             </button>*/}
-            <NavLink to="/crear" className="block py-3">
-              Publicar
-            </NavLink>
             {user ? (
               <>
                 <NavLink to={`/u/${user.username}`} className="block py-3">

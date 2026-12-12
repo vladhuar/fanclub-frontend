@@ -1033,7 +1033,7 @@ export function ProfilePage() {
             </div>
             <div className="flex flex-wrap gap-2">
               <Link
-                to="/crear"
+                to="/feed?compose=1"
                 className="rounded-md bg-brand px-4 py-2.5 font-bold text-ink hover:bg-white"
               >
                 Publicar
@@ -1131,7 +1131,7 @@ export function ProfilePage() {
             <p className="mt-2 text-sm text-mute">Vuelve a las historias de la comunidad.</p>
           </Link>
           <Link
-            to="/crear"
+            to="/feed?compose=1"
             className="rounded-2xl bg-brand p-6 text-ink transition-colors hover:bg-white"
           >
             <p className="font-display text-2xl uppercase">Nueva publicación</p>

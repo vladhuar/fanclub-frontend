@@ -322,7 +322,7 @@ export function PostCard({
         </button>
 
         <Link
-          to="/crear"
+          to={user ? '/feed?compose=1' : '/register'}
           className="ml-auto text-sm font-medium text-mute transition-colors hover:text-brand"
         >
           Compartir algo tuyo →

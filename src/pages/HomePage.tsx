@@ -75,7 +75,7 @@ export function HomePage() {
             ))}
           </div>
           <Link
-            to={user ? '/crear' : '/register'}
+            to={user ? '/feed?compose=1' : '/register'}
             className="mt-10 inline-block rounded-md bg-paper px-8 py-4 font-display text-2xl uppercase tracking-wide text-ink transition-colors hover:bg-brand"
           >
             {user ? club.home.membership.ctaMember : club.home.membership.ctaGuest}

@@ -82,7 +82,7 @@ se edita `public/data/discography.json`.
 | `/u/:username` | Público | Perfil público con nombre, `@username`, muro slam y solo sus publicaciones |
 | `/login` | Público | Inicio de sesión con email o usuario |
 | `/register` | Público | Registro con aprobación pendiente |
-| `/crear` | Autenticado | Publicación con hasta 6 elementos de media |
+| `/crear` | Autenticado | Redirige a `/feed?compose=1`, que abre el modal de publicación |
 | `/publicaciones/:id/editar` | Autor | Edición de una publicación propia |
 | `/perfil` | Autenticado | Datos, edición de perfil, contraseña, credencial con QR y mi muro |
 | `/admin` | Admin | Usuarios, aprobaciones, roles y credenciales |
@@ -337,6 +337,7 @@ La ruta `/en-vivo` muestra un directo de YouTube junto con su chat en vivo. El c
 
 ## Perfiles, edición y media
 
+- Publicar ya no es una página ni una pestaña del menú: el formulario con vista previa se abre en un **modal** sobre el feed. `Publicar` en el feed y en los demás accesos de la web abren `/feed?compose=1`; `/crear` redirige ahí por compatibilidad.
 - Los autores pueden editar o eliminar sus propias publicaciones desde el menú `⋯` de cada tarjeta.
 - Los admins y superadmins solo pueden eliminar publicaciones ajenas, no editarlas.
 - El avatar del perfil se configura pegando una URL pública (por ejemplo DiceBear o Gravatar); no hay subida de archivos.
@@ -397,7 +398,7 @@ src/
 ├── auth/         # Contexto de sesión y refresh automático
 ├── components/   # Layout, hero, tarjetas, muro slam, discografía, comentarios y UI compartida
 ├── lib/          # Cliente HTTP, discografía, formato y países
-└── pages/        # Inicio, feed, discografía, verificación, login, registro, crear, perfil y admin
+└── pages/        # Inicio, feed, discografía, verificación, login, registro, perfil y admin
 public/
 ├── data/         # JSON estático de la discografía, Apoyo, aviso de bienvenida, banderas y directo
 └── hero/         # Media opcional del hero

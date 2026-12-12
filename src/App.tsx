@@ -1,9 +1,8 @@
-import { Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes } from 'react-router-dom'
 import { Layout } from './components/Layout'
 import { ProtectedRoute } from './components/ProtectedRoute'
 import { AdminPage } from './pages/AdminPage'
 import { AudioPage } from './pages/AudioPage'
-import { CreatePostPage } from './pages/CreatePostPage'
 import { DiscographyPage } from './pages/DiscographyPage'
 import { EditPostPage } from './pages/EditPostPage'
 import { FeedPage } from './pages/FeedPage'
@@ -34,14 +33,8 @@ export default function App() {
         <Route path="privacidad" element={<PrivacyPage />} />
         <Route path="verificar/:token" element={<VerifyPage />} />
         <Route path="u/:username" element={<PublicProfilePage />} />
-        <Route
-          path="crear"
-          element={
-            <ProtectedRoute>
-              <CreatePostPage />
-            </ProtectedRoute>
-          }
-        />
+        {/* Publicar ya no es una página: el formulario vive en el feed. */}
+        <Route path="crear" element={<Navigate to="/feed?compose=1" replace />} />
         <Route
           path="publicaciones/:id/editar"
           element={

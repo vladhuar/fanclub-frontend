@@ -177,7 +177,7 @@ export function PostFeed({
             {!authorId &&
               (user ? (
                 <Link
-                  to="/crear"
+                  to="/feed?compose=1"
                   className="mt-6 inline-block rounded-md bg-brand px-6 py-3 font-bold text-ink hover:bg-white"
                 >
                   Crear la primera publicación
