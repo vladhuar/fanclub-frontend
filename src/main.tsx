@@ -7,6 +7,7 @@ import { AuthProvider } from './auth/AuthContext'
 import './index.css'
 import { queryClient } from './lib/queryClient'
 import { LiveChatProvider } from './live/LiveChatContext'
+import { LiveStationProvider } from './live/LiveStationContext'
 import { PlayerProvider } from './player/PlayerContext'
 import { applyClubTheme } from './theme'
 
@@ -19,11 +20,13 @@ ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
     <BrowserRouter>
       <QueryClientProvider client={queryClient}>
         <PlayerProvider>
-          <LiveChatProvider>
-            <AuthProvider>
-              <App />
-            </AuthProvider>
-          </LiveChatProvider>
+          <LiveStationProvider>
+            <LiveChatProvider>
+              <AuthProvider>
+                <App />
+              </AuthProvider>
+            </LiveChatProvider>
+          </LiveStationProvider>
         </PlayerProvider>
       </QueryClientProvider>
     </BrowserRouter>

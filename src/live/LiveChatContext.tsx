@@ -15,6 +15,7 @@ import { useLocation } from 'react-router-dom'
 import { liveChatUrl, liveWatchUrl } from '../lib/live'
 import { usePlayer } from '../player/PlayerContext'
 import { useLiveConfig } from './useLiveConfig'
+import { useLiveStation } from './LiveStationContext'
 
 const DOCKED_PATH = '/en-vivo'
 
@@ -25,12 +26,9 @@ const DOCKED_PATH = '/en-vivo'
 const COMPACT_HEIGHT = '24rem'
 /** Alto aproximado para ocho mensajes visibles. */
 const EXPANDED_HEIGHT = '34rem'
-/** La card mini del reproductor mide ~3.6rem; se deja separación para el chat. */
-const MINI_PLAYER_BOTTOM = 'calc(0.75rem + env(safe-area-inset-bottom, 0px) + 4.75rem)'
-/** Con el video de la card mini abierto, el chat sube por encima del dropup. */
-const MINI_PLAYER_VIDEO_BOTTOM =
-  'calc(0.75rem + env(safe-area-inset-bottom, 0px) + 16.25rem)'
-const FLOATING_BOTTOM = 'calc(0.75rem + env(safe-area-inset-bottom, 0px))'
+const BASE_BOTTOM = '0.75rem + env(safe-area-inset-bottom, 0px)'
+/** Cada card mini mide ~3.6rem; se deja separación para la siguiente. */
+const MINI_CARD_OFFSET = '4.75rem'
 
 interface LiveChatContextValue {
   /** Hay un directo configurado y el chat está habilitado. */
@@ -63,6 +61,7 @@ const LiveChatContext = createContext<LiveChatContextValue | null>(null)
 export function LiveChatProvider({ children }: { children: ReactNode }) {
   const location = useLocation()
   const { mode: playerMode, videoOpen } = usePlayer()
+  const { mini: liveMini } = useLiveStation()
   const { data } = useLiveConfig()
 
   const docked = location.pathname === DOCKED_PATH
@@ -111,22 +110,24 @@ export function LiveChatProvider({ children }: { children: ReactNode }) {
       return
     }
 
+    // La columna de cards mini se apila de abajo hacia arriba: música, directo
+    // y encima el chat. Con el video de la card de música abierto, su dropup
+    // empuja las dos cards superiores.
+    const musicOffset =
+      playerMode === 'mini' ? (videoOpen ? '16.25rem' : MINI_CARD_OFFSET) : '0rem'
+    const liveOffset = liveMini ? MINI_CARD_OFFSET : '0rem'
+
     setShellStyle({
       position: 'fixed',
       right: '0.75rem',
-      bottom:
-        playerMode === 'mini'
-          ? videoOpen
-            ? MINI_PLAYER_VIDEO_BOTTOM
-            : MINI_PLAYER_BOTTOM
-          : FLOATING_BOTTOM,
+      bottom: `calc(${BASE_BOTTOM} + ${musicOffset} + ${liveOffset})`,
       width: 'min(22rem, calc(100vw - 1.5rem))',
       height: `min(${expanded ? EXPANDED_HEIGHT : COMPACT_HEIGHT}, calc(100vh - ${
         playerMode === 'mini' ? (videoOpen ? '18rem' : '10.5rem') : '7rem'
-      }))`,
+      } - ${liveOffset}))`,
       zIndex: 60,
     })
-  }, [docked, expanded, open, playerMode, slot, videoOpen, visible])
+  }, [docked, expanded, liveMini, open, playerMode, slot, videoOpen, visible])
 
   useLayoutEffect(() => {
     recompute()

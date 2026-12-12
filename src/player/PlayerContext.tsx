@@ -67,6 +67,11 @@ interface PlayerContextValue {
   next: () => void
   previous: () => void
   registerSlot: (sourceId: string, element: HTMLDivElement | null) => void
+  /**
+   * Avisa cuando la música empieza a sonar. Lo usa el directo para pausarse y
+   * evitar que dos audios suenen a la vez.
+   */
+  subscribePlay: (listener: () => void) => () => void
 }
 
 const PLAYING = 1
@@ -134,6 +139,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   /** Playlist ya cargada, para usar `playVideoAt` en vez de recargarla. */
   const loadedPlaylistRef = useRef<string | null>(null)
   const slotsRef = useRef(new Map<string, HTMLDivElement>())
+  const playListenersRef = useRef(new Set<() => void>())
   const currentRef = useRef<PlaybackInfo | null>(null)
   const locationRef = useRef(location)
   const endedRef = useRef<() => void>(() => {})
@@ -248,6 +254,13 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     setSlotVersion((version) => version + 1)
   }, [])
 
+  const subscribePlay = useCallback((listener: () => void) => {
+    playListenersRef.current.add(listener)
+    return () => {
+      playListenersRef.current.delete(listener)
+    }
+  }, [])
+
   endedRef.current = () => {
     const queue = queueRef.current
     if (!queue) return
@@ -297,6 +310,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
               if (data === PLAYING) {
                 setIsPlaying(true)
                 setError(null)
+                // Pausa otros reproductores (la estación en vivo).
+                playListenersRef.current.forEach((listener) => listener())
                 const player = playerRef.current
                 const video = player?.getVideoData()
                 const queue = queueRef.current
@@ -472,6 +487,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       next,
       previous,
       registerSlot,
+      subscribePlay,
     }),
     [
       current,
@@ -487,6 +503,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       next,
       previous,
       registerSlot,
+      subscribePlay,
     ],
   )
 

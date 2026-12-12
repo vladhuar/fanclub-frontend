@@ -72,6 +72,17 @@ export function liveWatchUrl(videoId: string): string {
   return `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`
 }
 
+/** Traduce los códigos de error de la IFrame Player API del directo. */
+export function livePlayerErrorMessage(code: number): string {
+  if (code === 101 || code === 150) {
+    return 'La transmisión no permite reproducirse fuera de YouTube.'
+  }
+  if (code === 100) return 'No encontramos la transmisión configurada.'
+  if (code === 2) return 'La URL del directo no es válida.'
+  if (code === 5) return 'Este navegador no puede reproducir la transmisión.'
+  return 'No pudimos reproducir la transmisión.'
+}
+
 /**
  * Chat incrustable del directo. `embed_domain` debe coincidir con el host que
  * contiene el iframe; se calcula en runtime para que funcione en localhost y en
