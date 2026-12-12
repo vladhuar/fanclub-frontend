@@ -92,6 +92,14 @@ export function LiveStationProvider({ children }: { children: ReactNode }) {
   const [slot, setSlot] = useState<HTMLDivElement | null>(null)
   const [shellStyle, setShellStyle] = useState<CSSProperties>(HIDDEN_STYLE)
 
+  /**
+   * En `/en-vivo` el reproductor existe desde el principio para que el usuario
+   * pulse el **play nativo de YouTube**. Así el navegador registra un gesto
+   * real y permite que el audio siga en segundo plano. Fuera de la página solo
+   * se mantiene si ya se había iniciado (o si venía sonando al navegar).
+   */
+  const shouldLoad = available && Boolean(videoId) && (docked || started)
+
   const mountRef = useRef<HTMLDivElement>(null)
   const playerRef = useRef<YTPlayer | null>(null)
   const readyRef = useRef(false)
@@ -100,7 +108,7 @@ export function LiveStationProvider({ children }: { children: ReactNode }) {
   // El reproductor se crea solo cuando el usuario pulsa play; a partir de ahí
   // se mantiene montado aunque cambie de ruta.
   useEffect(() => {
-    if (!started || !available || !videoId) return
+    if (!shouldLoad || !videoId) return
 
     let cancelled = false
     setReady(false)
@@ -136,6 +144,9 @@ export function LiveStationProvider({ children }: { children: ReactNode }) {
             onStateChange: (event) => {
               if (cancelled) return
               if (event.data === YT_PLAYING) {
+                // Desde este momento la estación acompaña al usuario fuera de
+                // `/en-vivo` (card mini) sin recargar el iframe.
+                setStarted(true)
                 setPlaying(true)
                 setError(null)
                 // Dos audios a la vez: la música del club se pausa.
@@ -176,7 +187,7 @@ export function LiveStationProvider({ children }: { children: ReactNode }) {
       }
       playerRef.current = null
     }
-  }, [available, pauseMusic, started, videoId])
+  }, [pauseMusic, shouldLoad, videoId])
 
   // Si arranca la música, el directo se pausa para no superponer audios.
   useEffect(
@@ -372,7 +383,7 @@ function LiveStationBar({
   videoId: string
   title: string
 }) {
-  const { docked, started, playing, ready, error, play, toggle, stop } = useLiveStation()
+  const { docked, started, playing, ready, error, toggle, stop } = useLiveStation()
   const mini = !docked
   const visible = docked || started
 
@@ -396,14 +407,14 @@ function LiveStationBar({
         <div
           className={
             mini
-              ? 'player-video-hidden relative h-10 w-10 shrink-0 overflow-hidden rounded-md border border-line bg-black'
+              ? 'relative h-10 w-10 shrink-0 overflow-hidden rounded-md border border-line bg-black'
               : 'relative h-full w-full overflow-hidden bg-black'
           }
         >
           <div ref={mediaRef} className="h-full w-full" />
 
-          {mini ? (
-            <span className="absolute inset-0 block" aria-hidden="true">
+          {mini && (
+            <span className="absolute inset-0 block bg-ink" aria-hidden="true">
               <img
                 src={youtubeThumbnail(videoId, 'mqdefault')}
                 alt=""
@@ -417,38 +428,9 @@ function LiveStationBar({
                 />
               </span>
             </span>
-          ) : (
-            !started && (
-              <button
-                type="button"
-                onClick={play}
-                className="absolute inset-0 grid place-items-center overflow-hidden bg-ink text-center"
-                aria-label={`Reproducir ${title}`}
-              >
-                <img
-                  src={youtubeThumbnail(videoId, 'maxresdefault')}
-                  alt=""
-                  className="absolute inset-0 h-full w-full object-cover opacity-35"
-                  onError={(event) => {
-                    const image = event.currentTarget
-                    if (image.dataset.fallback) return
-                    image.dataset.fallback = '1'
-                    image.src = youtubeThumbnail(videoId, 'hqdefault')
-                  }}
-                />
-                <span className="relative flex flex-col items-center gap-3">
-                  <span className="grid h-16 w-16 place-items-center rounded-full bg-brand text-ink shadow-2xl">
-                    <PlayIcon />
-                  </span>
-                  <span className="text-xs font-bold uppercase tracking-[0.18em] text-paper">
-                    Reproducir estación
-                  </span>
-                </span>
-              </button>
-            )
           )}
 
-          {started && !ready && !error && (
+          {visible && !ready && !error && (
             <div className="absolute inset-0 grid place-items-center bg-ink/80">
               <span className="h-7 w-7 animate-spin rounded-full border-2 border-line border-t-brand" />
               <span className="sr-only">Cargando transmisión…</span>
