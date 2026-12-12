@@ -231,7 +231,7 @@ export function Layout() {
         {menuOpen && (
           <nav
             id="mobileNav"
-            className="border-t border-line bg-ink px-5 pb-4 text-sm font-medium lg:hidden"
+            className="absolute inset-x-0 top-full z-10 max-h-[calc(100dvh-72px)] overflow-y-auto bg-ink px-5 pb-4 text-sm font-medium shadow-2xl lg:hidden"
             aria-label="Móvil"
           >
             {user && (
