@@ -314,7 +314,7 @@ La ruta `/en-vivo` muestra un directo de YouTube junto con su chat en vivo. El c
 - El chat se carga solo al entrar a la página. Al iniciar el directo se pausa la música global del club.
 - En `/en-vivo` el chat ocupa la columna derecha (video y chat lado a lado desde 768 px, apilados en móvil) y arranca ampliado. El botón **Chat flotante**, debajo del video, lo separa de la página: la columna se libera, el video pasa a ancho completo y el chat queda como card compacta; el botón **Acoplar chat** de la card lo devuelve a su columna.
 - En el resto de rutas la card flotante es **opcional**: el botón de burbuja de la cabecera la abre y la cierra, y navegar por sí solo no la muestra. Si la card del reproductor global tiene el video abierto, el chat sube por encima del video para no taparlo.
-- El botón de chevron del chat alterna entre **3 líneas** (~18 rem) y **8 líneas** (~34 rem). El alto es aproximado: la interfaz interna de YouTube decide cuántos mensajes entran.
+- El botón de chevron del chat alterna entre el alto compacto (~24 rem) y el ampliado (~34 rem). El compacto deja visible el campo de escritura: YouTube exige un mínimo de 320 px dentro del iframe y la card añade su cabecera. El alto es aproximado: la interfaz interna de YouTube decide cuántos mensajes entran.
 - Desde la web no se pueden leer, enviar ni moderar mensajes: eso ocurre dentro del iframe de YouTube. El enlace **Abrir en YouTube** queda como respaldo, sobre todo en móvil.
 
 ## Panel de administración

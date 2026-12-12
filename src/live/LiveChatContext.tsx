@@ -18,8 +18,11 @@ import { useLiveConfig } from './useLiveConfig'
 
 const DOCKED_PATH = '/en-vivo'
 
-/** Alto aproximado para tres mensajes visibles. */
-const COMPACT_HEIGHT = '18rem'
+/**
+ * YouTube impone un mínimo de 320 px dentro del iframe del chat; la card suma
+ * la cabecera, así que 24 rem garantizan que el campo de escritura se vea.
+ */
+const COMPACT_HEIGHT = '24rem'
 /** Alto aproximado para ocho mensajes visibles. */
 const EXPANDED_HEIGHT = '34rem'
 /** La card mini del reproductor mide ~3.6rem; se deja separación para el chat. */
@@ -34,7 +37,7 @@ interface LiveChatContextValue {
   available: boolean
   /** Card flotante abierta. En `/en-vivo` significa que el chat está separado. */
   open: boolean
-  /** `true` para 8 líneas; `false` para 3 líneas. */
+  /** `true` para el alto ampliado; `false` para el compacto con campo de escritura. */
   expanded: boolean
   /** El chat está acoplado en `/en-vivo`. */
   attached: boolean
@@ -119,7 +122,7 @@ export function LiveChatProvider({ children }: { children: ReactNode }) {
           : FLOATING_BOTTOM,
       width: 'min(22rem, calc(100vw - 1.5rem))',
       height: `min(${expanded ? EXPANDED_HEIGHT : COMPACT_HEIGHT}, calc(100vh - ${
-        playerMode === 'mini' ? (videoOpen ? '22rem' : '10.5rem') : '7rem'
+        playerMode === 'mini' ? (videoOpen ? '18rem' : '10.5rem') : '7rem'
       }))`,
       zIndex: 60,
     })
