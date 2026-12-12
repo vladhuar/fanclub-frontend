@@ -1,16 +1,19 @@
 import { Alert, Spinner } from '../components/ui'
 import { LiveChatSlot, useLiveChat } from '../live/LiveChatContext'
-import { LivePlayerSlot } from '../live/LiveStationContext'
+import { LivePlayerSlot, useLiveStation } from '../live/LiveStationContext'
 import { useLiveConfig } from '../live/useLiveConfig'
 import { liveWatchUrl, type LiveConfig } from '../lib/live'
 import { SITE_NAME, useSeo } from '../lib/seo'
 
 /** Contenido principal del directo: reproductor, estado y chat. */
 function LiveContent({ data }: { data: LiveConfig }) {
-  const { attached, float } = useLiveChat()
+  const { attached, float, open } = useLiveChat()
+  const { error: playerError } = useLiveStation()
 
-  // Con el chat separado, la columna desaparece y el video usa todo el ancho.
+  // Con el chat flotante se reserva la columna en escritorio para que la card
+  // no quede encima del video; el hueco del chat solo existe cuando está acoplado.
   const showChat = data.chat && attached
+  const reserveChatColumn = data.chat && (attached || open)
 
   if (!data.enabled) {
     return (
@@ -50,15 +53,20 @@ function LiveContent({ data }: { data: LiveConfig }) {
       {data.videoId ? (
         <div
           className={`mt-8 grid gap-6 ${
-            showChat
+            reserveChatColumn
               ? 'md:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_24rem]'
               : ''
           }`}
         >
           <div className="min-w-0">
             <LivePlayerSlot />
+            {playerError && (
+              <div className="mt-3">
+                <Alert tone="error">{playerError}</Alert>
+              </div>
+            )}
             <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-bold uppercase tracking-[0.14em] text-mute">
-              <span>La estación sigue sonando al navegar</span>
+              <span>La estación sigue visible y suena al navegar</span>
               {data.updatedAt && <span>Actualizado: {data.updatedAt}</span>}
               <a
                 href={liveWatchUrl(data.videoId)}
@@ -73,7 +81,7 @@ function LiveContent({ data }: { data: LiveConfig }) {
                   type="button"
                   onClick={float}
                   title="Separar el chat para que flote"
-                  className="inline-flex items-center gap-1.5 transition-colors hover:text-brand"
+                  className="hidden items-center gap-1.5 transition-colors hover:text-brand md:inline-flex"
                 >
                   <FloatIcon />
                   Chat flotante

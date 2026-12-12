@@ -18,7 +18,6 @@ import {
   YT_PAUSED,
   YT_PLAYING,
   loadYouTubeApi,
-  youtubeThumbnail,
   type YTPlayer,
   type YouTubeWindow,
 } from '../lib/youtube'
@@ -69,7 +68,7 @@ const LiveStationContext = createContext<LiveStationContextValue | null>(null)
  * Un solo reproductor de YouTube para el directo en toda la app. El iframe vive
  * en un portal sobre `body`, así que sigue sonando al cambiar de ruta. En
  * `/en-vivo` se acopla al hueco del video; fuera de ahí queda una card mini con
- * pausa/play y un acceso para volver.
+ * el video visible, pausa/play y un acceso para volver.
  */
 export function LiveStationProvider({ children }: { children: ReactNode }) {
   const location = useLocation()
@@ -225,8 +224,15 @@ export function LiveStationProvider({ children }: { children: ReactNode }) {
   }, [play, started])
 
   const stop = useCallback(() => {
+    pendingPlayRef.current = false
+    try {
+      playerRef.current?.stopVideo()
+    } catch {
+      // El player puede no estar listo todavía.
+    }
     setStarted(false)
     setPlaying(false)
+    setError(null)
   }, [])
 
   const registerSlot = useCallback((element: HTMLDivElement | null) => {
@@ -271,7 +277,7 @@ export function LiveStationProvider({ children }: { children: ReactNode }) {
       position: 'fixed',
       right: '0.75rem',
       bottom: `calc(${BASE_BOTTOM} + ${musicOffset})`,
-      width: 'min(19rem, calc(100vw - 1.5rem))',
+      width: 'min(24rem, calc(100vw - 1.5rem))',
       zIndex: 60,
     })
   }, [available, docked, playerMode, slot, started, videoOpen])
@@ -357,7 +363,9 @@ export function LivePlayerSlot() {
     return () => registerSlot(null)
   }, [registerSlot])
 
-  return <div ref={ref} aria-hidden="true" className="aspect-video w-full" />
+  return (
+    <div ref={ref} aria-hidden="true" className="aspect-video min-h-[200px] w-full" />
+  )
 }
 
 /* --------------------------------------------------------------------- card */
@@ -389,7 +397,7 @@ function LiveStationBar({
 
   const shellClasses = [
     mini
-      ? 'w-[19rem] max-w-[calc(100vw_-_1.5rem)] rounded-xl border border-line bg-panel/95 shadow-[0_12px_32px_rgba(0,0,0,0.45)] backdrop-blur'
+      ? 'overflow-hidden rounded-xl border border-line bg-panel/95 shadow-[0_12px_32px_rgba(0,0,0,0.45)] backdrop-blur'
       : 'overflow-hidden rounded-xl border border-line bg-ink',
     visible ? '' : 'pointer-events-none opacity-0',
   ]
@@ -403,85 +411,51 @@ function LiveStationBar({
       aria-hidden={!visible}
       className={shellClasses}
     >
-      <div className={mini ? 'flex items-center gap-2.5 p-2' : 'h-full w-full'}>
+      <div className={mini ? 'flex flex-col' : 'h-full w-full'}>
+        {/* El iframe siempre es el primer hijo: no se remonta al cambiar de modo. */}
         <div
           className={
             mini
-              ? 'relative h-10 w-10 shrink-0 overflow-hidden rounded-md border border-line bg-black'
+              ? 'relative aspect-video min-h-[200px] w-full shrink-0 overflow-hidden bg-black'
               : 'relative h-full w-full overflow-hidden bg-black'
           }
         >
           <div ref={mediaRef} className="h-full w-full" />
-
-          {mini && (
-            <span className="absolute inset-0 block bg-ink" aria-hidden="true">
-              <img
-                src={youtubeThumbnail(videoId, 'mqdefault')}
-                alt=""
-                className="h-full w-full object-cover"
-              />
-              <span className="absolute inset-0 grid place-items-center bg-ink/50">
-                <span
-                  className={`h-1.5 w-1.5 rounded-full ${
-                    playing ? 'animate-pulse bg-brand' : 'bg-mute'
-                  }`}
-                />
-              </span>
-            </span>
-          )}
-
-          {visible && !ready && !error && (
-            <div className="absolute inset-0 grid place-items-center bg-ink/80">
-              <span className="h-7 w-7 animate-spin rounded-full border-2 border-line border-t-brand" />
-              <span className="sr-only">Cargando transmisión…</span>
-            </div>
-          )}
-
-          {error && !mini && (
-            <div className="absolute inset-0 grid place-items-center bg-ink/95 p-4 text-center">
-              <div className="max-w-xs space-y-2">
-                <p role="alert" className="text-xs text-mute">
-                  {error}
-                </p>
-                <a
-                  href={liveWatchUrl(videoId)}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-block rounded-md bg-brand px-3 py-1.5 text-xs font-bold text-ink transition-colors hover:bg-white"
-                >
-                  Ver en YouTube ↗
-                </a>
-              </div>
-            </div>
-          )}
         </div>
 
         {mini && visible && (
-          <>
-            <div className="min-w-0 flex-1">
-              {error ? (
-                <p
-                  className="truncate text-[10px] font-bold uppercase tracking-wide text-red-400"
-                  title={error}
-                >
-                  {error}
-                </p>
-              ) : (
-                <>
-                  <p className="truncate text-[10px] font-bold uppercase tracking-[0.14em] text-brand">
-                    {playing ? 'En vivo' : 'Estación en pausa'}
-                  </p>
-                  <p
-                    className="truncate text-[11px] font-bold uppercase tracking-wide text-paper"
-                    title={title}
-                  >
-                    {title}
-                  </p>
-                </>
-              )}
+          <div className="space-y-2 p-2.5">
+            <div className="flex items-center gap-2">
+              <span
+                className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                  playing ? 'animate-pulse bg-brand' : 'bg-mute'
+                }`}
+                aria-hidden="true"
+              />
+              <p className="truncate text-[10px] font-bold uppercase tracking-[0.14em] text-brand">
+                {error
+                  ? 'No disponible'
+                  : !ready
+                    ? 'Cargando…'
+                    : playing
+                      ? 'En vivo'
+                      : 'Estación en pausa'}
+              </p>
+              <p
+                className="ml-auto min-w-0 truncate text-[11px] font-bold uppercase tracking-wide text-paper"
+                title={title}
+              >
+                {title}
+              </p>
             </div>
 
-            <div className="flex shrink-0 items-center gap-1">
+            {error && (
+              <p className="truncate text-[10px] text-red-400" title={error}>
+                {error}
+              </p>
+            )}
+
+            <div className="flex items-center gap-1.5">
               <button
                 type="button"
                 onClick={toggle}
@@ -491,6 +465,16 @@ function LiveStationBar({
               >
                 {playing ? <PauseIcon /> : <PlayIcon size={13} />}
               </button>
+
+              <a
+                href={liveWatchUrl(videoId)}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-full border border-line px-3 text-[10px] font-bold uppercase tracking-wide text-mute transition-colors hover:border-brand hover:text-brand"
+              >
+                Ver en YouTube ↗
+              </a>
+
               <Link
                 to="/en-vivo"
                 aria-label="Volver a la estación en vivo"
@@ -509,7 +493,7 @@ function LiveStationBar({
                 <CloseIcon />
               </button>
             </div>
-          </>
+          </div>
         )}
       </div>
     </div>

@@ -27,8 +27,10 @@ const COMPACT_HEIGHT = '24rem'
 /** Alto aproximado para ocho mensajes visibles. */
 const EXPANDED_HEIGHT = '34rem'
 const BASE_BOTTOM = '0.75rem + env(safe-area-inset-bottom, 0px)'
-/** Cada card mini mide ~3.6rem; se deja separación para la siguiente. */
+/** Alto de la card mini de música más su separación. */
 const MINI_CARD_OFFSET = '4.75rem'
+/** Alto aproximado de la card mini del directo (video 200 + pie). */
+const LIVE_CARD_HEIGHT = '19.5rem'
 
 interface LiveChatContextValue {
   /** Hay un directo configurado y el chat está habilitado. */
@@ -84,6 +86,18 @@ export function LiveChatProvider({ children }: { children: ReactNode }) {
     if (docked) setOpen(false)
   }, [docked])
 
+  // En móvil el chat flotante taparía el video: se vuelve a acoplar.
+  useEffect(() => {
+    if (!docked || !open) return
+    const media = window.matchMedia('(max-width: 767px)')
+    const dockOnMobile = () => {
+      if (media.matches) setOpen(false)
+    }
+    dockOnMobile()
+    media.addEventListener('change', dockOnMobile)
+    return () => media.removeEventListener('change', dockOnMobile)
+  }, [docked, open])
+
   const registerSlot = useCallback((element: HTMLDivElement | null) => {
     setSlot(element)
   }, [])
@@ -115,7 +129,7 @@ export function LiveChatProvider({ children }: { children: ReactNode }) {
     // empuja las dos cards superiores.
     const musicOffset =
       playerMode === 'mini' ? (videoOpen ? '16.25rem' : MINI_CARD_OFFSET) : '0rem'
-    const liveOffset = liveMini ? MINI_CARD_OFFSET : '0rem'
+    const liveOffset = liveMini ? LIVE_CARD_HEIGHT : '0rem'
 
     setShellStyle({
       position: 'fixed',
