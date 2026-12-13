@@ -17,10 +17,12 @@ export const GOOGLE_CLIENT_ID = (rawGoogleClientId ?? '').trim()
 /** Clave de localStorage donde se guarda la sesión. */
 export const TOKEN_STORAGE_KEY = 'hub3.tokens.v1'
 
-// Media opcional del hero: una imagen o un video propio. Sin media, el hero
-// usa la animación CSS de respaldo. YouTube ya no se usa como fondo: para
+// Media opcional del hero: una imagen o un video propio. Por defecto usa
+// /portada.png y conserva la animación de la aurora encima. Sin media, el hero
+// queda solo con la animación CSS. YouTube ya no se usa como fondo: para
 // cumplir sus políticas el reproductor tendría que quedar visible con sus
 // controles, sin póster ni overlays encima.
+const HERO_DEFAULT_IMAGE = '/portada.png'
 const rawHeroMedia = (import.meta.env.VITE_HERO_MEDIA_URL as string | undefined) ?? ''
 const rawHeroType = (import.meta.env.VITE_HERO_MEDIA_TYPE as string | undefined) ?? ''
 const rawHeroPoster = (import.meta.env.VITE_HERO_POSTER_URL as string | undefined) ?? ''
@@ -28,11 +30,11 @@ const rawHeroStart = (import.meta.env.VITE_HERO_VIDEO_START as string | undefine
 const rawHeroEnd = (import.meta.env.VITE_HERO_VIDEO_END as string | undefined) ?? ''
 
 const trimmedHeroMedia = rawHeroMedia.trim()
-/** Una URL de YouTube se ignora: el hero cae en la animación de respaldo. */
+/** Una URL de YouTube se ignora: el hero cae en la imagen por defecto. */
 const heroMediaIsYouTube = Boolean(parseYouTubeVideoId(trimmedHeroMedia))
 
 export const HERO_MEDIA_URL =
-  trimmedHeroMedia && !heroMediaIsYouTube ? trimmedHeroMedia : ''
+  trimmedHeroMedia && !heroMediaIsYouTube ? trimmedHeroMedia : HERO_DEFAULT_IMAGE
 export const HERO_POSTER_URL = rawHeroPoster.trim()
 
 export type HeroMediaKind = 'video' | 'image'

@@ -123,15 +123,24 @@ body::before {
   animation: sheen 11s ease-in-out infinite;
 }
 
-/* Con media de fondo, las animaciones decorativas compiten por GPU y hacen que
-   la reproducción del video se entrecorte. Se retiran o se congelan. */
-.hero-has-media .hero-ring,
-.hero-has-media .hero-sheen {
+/* La aurora encima de la portada: se mezcla con la imagen en vez de taparla. */
+.hero-aurora-over {
+  mix-blend-mode: screen;
+  opacity: 0.6;
+  filter: saturate(1.35);
+  pointer-events: none;
+}
+
+/* Con video propio, las animaciones decorativas compiten por GPU y hacen que
+   la reproducción se entrecorte: se retiran o se congelan. Con una imagen se
+   conservan, porque la portada y la aurora se mueven juntas. */
+.hero-has-video .hero-ring,
+.hero-has-video .hero-sheen {
   display: none;
 }
 
-.hero-has-media .hero-aurora,
-.hero-has-media .hero-card {
+.hero-has-video .hero-aurora,
+.hero-has-video .hero-card {
   animation: none;
 }
 

@@ -39,7 +39,7 @@ Solo se exponen las variables con prefijo `VITE_`. Se leen en `src/config.ts`.
 | Variable | Obligatoria | Descripción |
 |---|---|---|
 | `VITE_API_URL` | Sí | URL pública del backend, sin barra final |
-| `VITE_HERO_MEDIA_URL` | No | Imagen o video propio del hero; sin valor se usa la animación CSS |
+| `VITE_HERO_MEDIA_URL` | No | Imagen o video propio del hero; por defecto `/portada.png` |
 | `VITE_HERO_MEDIA_TYPE` | No | `video` o `image`; si se omite se detecta por la URL |
 | `VITE_HERO_VIDEO_START` | No | Segundo donde arranca el fragmento (0 = inicio) |
 | `VITE_HERO_VIDEO_END` | No | Segundo donde termina el fragmento (0 = video completo) |
@@ -109,11 +109,11 @@ La ficha es una página de tipo `article`: `useSeo` actualiza título, descripci
 
 ## Hero
 
-El hero usa la **animación CSS** por defecto. Opcionalmente se le puede poner una **imagen** o un **video propio** como fondo; si la media falla, vuelve a la animación.
+El hero usa **`/portada.png`** como fondo y le aplica encima su **animación CSS** (aurora, retícula y brillo). Opcionalmente se puede cambiar por otra **imagen** o un **video propio**; si la media falla, cae en la animación sola.
 
 > YouTube ya no se usa como fondo del hero. Para cumplir sus políticas, un reproductor embebido tiene que quedar visible, con sus controles y sin póster, texto ni overlays encima, así que no sirve como fondo decorativo. Un `VITE_HERO_MEDIA_TYPE=youtube` o una URL de YouTube se ignora.
 
-### Imagen (opcional)
+### Imagen
 
 ```bash
 VITE_HERO_MEDIA_TYPE=image
@@ -374,7 +374,7 @@ Si el JSON falta, falla o es inválido, todas las banderas quedan apagadas. El a
 4. `public/_headers` cachea los assets con hash y fuerza la revalidación de `/data/*.json`.
 5. `public/data/features.json` controla las secciones en runtime. El primer deploy del muro usa `"wall": "admins"`; para abrirlo a toda la comunidad, cambialo a `true` y volvé a publicar el archivo.
 6. Agregar el dominio del frontend a `CORS_ALLOWED_ORIGINS` y a `QR_BASE_URL` en el backend, y a la política CORS del bucket R2 (`PUT` y `Content-Type`) para que funcionen las subidas firmadas. Para compartir el archivo de audio desde el navegador (Web Share API nivel 2), la política del bucket también debe permitir `GET` sobre las URLs firmadas.
-7. El hero usa su animación CSS si no configurás media. Para poner `/portada.png` o un video propio, subí la imagen a `public/hero/` y configurá las variables `VITE_HERO_*` en el mismo panel.
+7. El hero usa `/portada.png` con su animación CSS encima. Para cambiar el fondo, subí la imagen o el video a `public/hero/` y configurá las variables `VITE_HERO_*` en el mismo panel.
 
 ## Estructura
 
@@ -387,5 +387,5 @@ src/
 public/
 ├── data/         # JSON estático de la discografía, Apoyo, aviso de bienvenida, banderas y directo
 ├── hero/         # Media opcional del hero
-└── portada.png   # Portada opcional del hero
+└── portada.png   # Imagen de fondo por defecto del hero
 ```

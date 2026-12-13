@@ -137,34 +137,39 @@ export function Hero() {
   return (
     <section
       className={`relative isolate overflow-hidden border-b border-line${
-        hasMedia ? ' hero-has-media' : ''
+        hasMedia ? (mediaKind === 'video' ? ' hero-has-video' : ' hero-has-image') : ''
       }`}
     >
-      {/* Fondo: media opcional + aurora CSS de respaldo. */}
+      {/* Fondo: media opcional y, encima, la misma animación del hero. */}
       <div className="absolute inset-0 -z-10" aria-hidden="true">
-        <div className="hero-aurora" />
-        <div className="hero-grid absolute inset-0 opacity-70" />
-        <div className="hero-ring absolute -right-40 top-1/2 h-[44rem] w-[44rem] -translate-y-1/2 rounded-full opacity-60 blur-2xl" />
+        {!hasMedia && <div className="hero-aurora" />}
 
-        <div className="absolute inset-0">
-          {showPoster && (
-            <img
-              className="absolute inset-0 h-full w-full object-cover"
-              src={HERO_POSTER_URL}
-              alt=""
-              {...{ fetchpriority: 'high' }}
-              decoding="async"
-              onError={() => setPosterFailed(true)}
-            />
-          )}
+        {hasMedia && (
+          <div className="absolute inset-0">
+            {showPoster && (
+              <img
+                className="absolute inset-0 h-full w-full object-cover"
+                src={HERO_POSTER_URL}
+                alt=""
+                {...{ fetchpriority: 'high' }}
+                decoding="async"
+                onError={() => setPosterFailed(true)}
+              />
+            )}
 
-          {hasMedia &&
-            (mediaKind === 'video' ? (
+            {mediaKind === 'video' ? (
               <DirectVideoHero reducedMotion={reducedMotion} onFail={handleMediaFail} />
             ) : (
               <ImageHero onFail={handleMediaFail} />
-            ))}
-        </div>
+            )}
+          </div>
+        )}
+
+        <div className="hero-grid absolute inset-0 opacity-70" />
+        <div className="hero-ring absolute -right-40 top-1/2 h-[44rem] w-[44rem] -translate-y-1/2 rounded-full opacity-60 blur-2xl" />
+
+        {/* La aurora tiñe la portada en modo mezcla y sigue animando. */}
+        {hasMedia && <div className="hero-aurora hero-aurora-over" />}
 
         <div className="absolute inset-0 bg-gradient-to-r from-ink via-ink/80 to-ink/15" />
         <div className="absolute inset-0 bg-gradient-to-t from-ink via-transparent to-ink/35" />
