@@ -14,6 +14,7 @@ import {
 import { createPortal } from 'react-dom'
 import { Link, useLocation } from 'react-router-dom'
 import { livePlayerErrorMessage, liveWatchUrl } from '../lib/live'
+import { blurPlayer, focusPlayer, useFocusedPlayer } from '../lib/mediaFocus'
 import {
   YT_PAUSED,
   YT_PLAYING,
@@ -28,8 +29,6 @@ const DOCKED_PATH = '/en-vivo'
 
 /** Debajo de la cabecera; deja margen con el borde inferior de la ventana. */
 const BASE_BOTTOM = '0.75rem + env(safe-area-inset-bottom, 0px)'
-/** Alto de la card mini de música más su separación. */
-const MUSIC_CARD_HEIGHT = '19.5rem'
 
 const HIDDEN_STYLE: CSSProperties = {
   position: 'fixed',
@@ -75,9 +74,9 @@ export function LiveStationProvider({ children }: { children: ReactNode }) {
   const {
     pause: pauseMusic,
     subscribePlay,
-    mode: playerMode,
   } = usePlayer()
   const { data } = useLiveConfig()
+  const focused = useFocusedPlayer()
 
   const docked = location.pathname === DOCKED_PATH
   const videoId = data?.videoId ?? null
@@ -147,6 +146,7 @@ export function LiveStationProvider({ children }: { children: ReactNode }) {
                 setStarted(true)
                 setPlaying(true)
                 setError(null)
+                focusPlayer('live')
                 // Dos audios a la vez: la música del club se pausa.
                 pauseMusic()
               } else if (event.data === YT_PAUSED || event.data === 0) {
@@ -196,8 +196,16 @@ export function LiveStationProvider({ children }: { children: ReactNode }) {
     [subscribePlay],
   )
 
+  // El foco decide qué card mini se ve: al pasar a la música se pausa el
+  // directo, y al volver al directo se pausa la música.
+  useEffect(() => {
+    if (focused === 'music') playerRef.current?.pauseVideo()
+    else if (focused === 'live') pauseMusic()
+  }, [focused, pauseMusic])
+
   const play = useCallback(() => {
     if (!available) return
+    focusPlayer('live')
     setStarted(true)
     const player = playerRef.current
     if (player && readyRef.current) player.playVideo()
@@ -232,13 +240,15 @@ export function LiveStationProvider({ children }: { children: ReactNode }) {
     setStarted(false)
     setPlaying(false)
     setError(null)
+    blurPlayer('live')
   }, [])
 
   const registerSlot = useCallback((element: HTMLDivElement | null) => {
     setSlot(element)
   }, [])
 
-  const mini = available && started && !docked
+  // La card mini no se muestra cuando el foco está en la música.
+  const mini = available && started && !docked && focused !== 'music'
 
   const recompute = useCallback(() => {
     if (!available) {
@@ -262,22 +272,20 @@ export function LiveStationProvider({ children }: { children: ReactNode }) {
       return
     }
 
-    if (!started) {
+    // La música tiene el foco: la card del directo se oculta.
+    if (!started || focused === 'music') {
       setShellStyle(HIDDEN_STYLE)
       return
     }
 
-    // La card mini se apila sobre la del reproductor de música.
-    const musicOffset = playerMode === 'mini' ? MUSIC_CARD_HEIGHT : '0rem'
-
     setShellStyle({
       position: 'fixed',
       right: '0.75rem',
-      bottom: `calc(${BASE_BOTTOM} + ${musicOffset})`,
+      bottom: `calc(${BASE_BOTTOM})`,
       width: 'min(24rem, calc(100vw - 1.5rem))',
       zIndex: 60,
     })
-  }, [available, docked, playerMode, slot, started])
+  }, [available, docked, focused, slot, started])
 
   useLayoutEffect(() => {
     recompute()
@@ -388,12 +396,14 @@ function LiveStationBar({
   videoId: string
   title: string
 }) {
-  const { docked, started, playing, ready, error, toggle, stop } = useLiveStation()
-  const mini = !docked
-  const visible = docked || started
+  const { docked, mini, playing, ready, error, toggle, stop } = useLiveStation()
+  // `mini` (del contexto) indica si la card flotante se ve; el diseño de la
+  // card depende solo de la ruta, no del foco.
+  const asMini = !docked
+  const visible = docked || mini
 
   const shellClasses = [
-    mini
+    asMini
       ? 'overflow-hidden rounded-xl border border-line bg-panel/95 shadow-[0_12px_32px_rgba(0,0,0,0.45)] backdrop-blur'
       : 'overflow-hidden rounded-xl border border-line bg-ink',
     visible ? '' : 'pointer-events-none opacity-0',
@@ -403,16 +413,16 @@ function LiveStationBar({
 
   return (
     <div
-      id={mini ? 'liveStationMini' : 'liveStationPanel'}
+      id={asMini ? 'liveStationMini' : 'liveStationPanel'}
       style={shellStyle}
       aria-hidden={!visible}
       className={shellClasses}
     >
-      <div className={mini ? 'flex flex-col' : 'h-full w-full'}>
+      <div className={asMini ? 'flex flex-col' : 'h-full w-full'}>
         {/* El iframe siempre es el primer hijo: no se remonta al cambiar de modo. */}
         <div
           className={
-            mini
+            asMini
               ? 'relative aspect-video min-h-[200px] w-full shrink-0 overflow-hidden bg-black'
               : 'relative h-full w-full overflow-hidden bg-black'
           }
@@ -420,7 +430,7 @@ function LiveStationBar({
           <div ref={mediaRef} className="h-full w-full" />
         </div>
 
-        {mini && visible && (
+        {asMini && visible && (
           <div className="space-y-2 p-2.5">
             <div className="flex items-center gap-2">
               <span

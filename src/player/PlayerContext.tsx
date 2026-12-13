@@ -13,6 +13,7 @@ import {
 } from 'react'
 import { createPortal } from 'react-dom'
 import { useLocation } from 'react-router-dom'
+import { blurPlayer, focusPlayer, useFocusedPlayer } from '../lib/mediaFocus'
 import { loadYouTubeApi, type YTPlayer, type YouTubeWindow } from '../lib/youtube'
 
 export interface PlaybackTrack {
@@ -61,6 +62,8 @@ interface PlayerContextValue {
   play: (request: PlaybackRequest) => void
   toggle: () => void
   pause: () => void
+  /** Detiene la música y cierra la card flotante. */
+  stop: () => void
   next: () => void
   previous: () => void
   registerSlot: (sourceId: string, element: HTMLDivElement | null) => void
@@ -186,6 +189,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 
   const play = useCallback(
     (request: PlaybackRequest) => {
+      // Al arrancar la música, su card reemplaza a la del directo.
+      focusPlayer('music')
       const maxIndex = Math.max(0, request.tracks.length - 1)
       const startIndex = Math.min(Math.max(request.startIndex ?? 0, 0), maxIndex)
       queueRef.current = {
@@ -233,6 +238,22 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 
   const pause = useCallback(() => {
     playerRef.current?.pauseVideo()
+  }, [])
+
+  /** Cierra la card: detiene el video y suelta el foco flotante. */
+  const stop = useCallback(() => {
+    try {
+      playerRef.current?.stopVideo()
+    } catch {
+      // El player puede no estar listo todavía.
+    }
+    queueRef.current = null
+    cursorRef.current = 0
+    loadedPlaylistRef.current = null
+    setCurrent(null)
+    setIsPlaying(false)
+    setError(null)
+    blurPlayer('music')
   }, [])
 
   const registerSlot = useCallback((sourceId: string, element: HTMLDivElement | null) => {
@@ -465,6 +486,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       play,
       toggle,
       pause,
+      stop,
       next,
       previous,
       registerSlot,
@@ -480,6 +502,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       play,
       toggle,
       pause,
+      stop,
       next,
       previous,
       registerSlot,
@@ -517,6 +540,22 @@ function SkipIcon({ direction }: { direction: 'back' | 'forward' }) {
   )
 }
 
+function CloseIcon() {
+  return (
+    <svg
+      viewBox="0 0 20 20"
+      width="12"
+      height="12"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      aria-hidden="true"
+    >
+      <path d="M5 5l10 10M15 5L5 15" />
+    </svg>
+  )
+}
+
 /**
  * El iframe se monta siempre en el mismo nodo: cambiar entre "acoplado" y
  * "card flotante" solo altera clases, así que el video no se recarga ni se
@@ -537,12 +576,15 @@ function PlayerBar({
     canNext,
     canPrevious,
     toggle,
+    stop,
     next,
     previous,
   } = usePlayer()
 
+  const focused = useFocusedPlayer()
   const mini = mode === 'mini'
-  const visible = mode !== 'hidden'
+  // Con el directo en foco, la card de música se oculta (su audio queda pausado).
+  const visible = mode !== 'hidden' && !(mini && focused === 'live')
 
   // Enlace de respaldo: el video actual o, en modo playlist, la lista.
   const watchUrl = current?.videoId
@@ -663,6 +705,16 @@ function PlayerBar({
                   Ver en YouTube ↗
                 </a>
               )}
+
+              <button
+                type="button"
+                onClick={stop}
+                aria-label="Cerrar reproductor"
+                title="Cerrar reproductor"
+                className={`${CONTROL} ml-auto`}
+              >
+                <CloseIcon />
+              </button>
             </div>
           </div>
         )}

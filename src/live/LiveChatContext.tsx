@@ -12,6 +12,7 @@ import {
 } from 'react'
 import { createPortal } from 'react-dom'
 import { useLocation } from 'react-router-dom'
+import { useFocusedPlayer } from '../lib/mediaFocus'
 import { liveChatUrl, liveWatchUrl } from '../lib/live'
 import { usePlayer } from '../player/PlayerContext'
 import { useLiveConfig } from './useLiveConfig'
@@ -27,10 +28,8 @@ const COMPACT_HEIGHT = '24rem'
 /** Alto aproximado para ocho mensajes visibles. */
 const EXPANDED_HEIGHT = '34rem'
 const BASE_BOTTOM = '0.75rem + env(safe-area-inset-bottom, 0px)'
-/** Alto de la card mini de música más su separación. */
-const MUSIC_CARD_HEIGHT = '19.5rem'
-/** Alto aproximado de la card mini del directo (video 200 + pie). */
-const LIVE_CARD_HEIGHT = '19.5rem'
+/** Alto aproximado de la card mini de música o del directo (video 200 + pie). */
+const MINI_CARD_HEIGHT = '19.5rem'
 
 interface LiveChatContextValue {
   /** Hay un directo configurado y el chat está habilitado. */
@@ -65,6 +64,7 @@ export function LiveChatProvider({ children }: { children: ReactNode }) {
   const { mode: playerMode } = usePlayer()
   const { mini: liveMini } = useLiveStation()
   const { data } = useLiveConfig()
+  const focused = useFocusedPlayer()
 
   const docked = location.pathname === DOCKED_PATH
   const available = Boolean(data?.enabled && data.chat && data.videoId)
@@ -124,22 +124,22 @@ export function LiveChatProvider({ children }: { children: ReactNode }) {
       return
     }
 
-    // La columna de cards mini se apila de abajo hacia arriba: música, directo
-    // y encima el chat; las dos mini llevan el video visible.
-    const musicOffset = playerMode === 'mini' ? MUSIC_CARD_HEIGHT : '0rem'
-    const liveOffset = liveMini ? LIVE_CARD_HEIGHT : '0rem'
+    // Solo hay una card mini visible: la del reproductor que tiene el foco
+    // (música o directo). El chat se apila encima de esa, no de las dos.
+    const musicMini = playerMode === 'mini' && focused !== 'live'
+    const hasMini = musicMini || liveMini
 
     setShellStyle({
       position: 'fixed',
       right: '0.75rem',
-      bottom: `calc(${BASE_BOTTOM} + ${musicOffset} + ${liveOffset})`,
+      bottom: `calc(${BASE_BOTTOM} + ${hasMini ? MINI_CARD_HEIGHT : '0rem'})`,
       width: 'min(22rem, calc(100vw - 1.5rem))',
       height: `min(${expanded ? EXPANDED_HEIGHT : COMPACT_HEIGHT}, calc(100vh - ${
-        playerMode === 'mini' ? '21rem' : '7rem'
-      } - ${liveOffset}))`,
+        hasMini ? '21rem' : '7rem'
+      }))`,
       zIndex: 60,
     })
-  }, [docked, expanded, liveMini, open, playerMode, slot, visible])
+  }, [docked, expanded, focused, liveMini, open, playerMode, slot, visible])
 
   useLayoutEffect(() => {
     recompute()
