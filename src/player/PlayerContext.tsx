@@ -58,9 +58,6 @@ interface PlayerContextValue {
   error: string | null
   canNext: boolean
   canPrevious: boolean
-  /** En la card mini, el video se muestra como dropup sobre la card. */
-  videoOpen: boolean
-  setVideoOpen: (open: boolean) => void
   play: (request: PlaybackRequest) => void
   toggle: () => void
   pause: () => void
@@ -93,17 +90,8 @@ const MINI_STYLE: CSSProperties = {
   position: 'fixed',
   right: '0.75rem',
   bottom: 'calc(0.75rem + env(safe-area-inset-bottom, 0px))',
+  width: 'min(24rem, calc(100vw - 1.5rem))',
   zIndex: 60,
-}
-
-/** Iniciales de respaldo para la portada generada. */
-function initials(text: string): string {
-  return text
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((word) => word[0]?.toUpperCase() ?? '')
-    .join('')
 }
 
 const PlayerContext = createContext<PlayerContextValue | null>(null)
@@ -112,7 +100,7 @@ const PlayerContext = createContext<PlayerContextValue | null>(null)
  * Un solo reproductor para toda la app. El iframe vive en un portal sobre
  * `document.body`, así que no se desmonta al cambiar de ruta. En /discografia
  * se "acopla" sobre el hueco de la tarjeta activa; fuera de ahí se vuelve una
- * card flotante con el video oculto.
+ * card flotante con el video visible y sus controles nativos.
  */
 export function PlayerProvider({ children }: { children: ReactNode }) {
   const location = useLocation()
@@ -120,7 +108,6 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const [isPlaying, setIsPlaying] = useState(false)
   const [mode, setMode] = useState<PlayerMode>('hidden')
   const [error, setError] = useState<string | null>(null)
-  const [videoOpen, setVideoOpen] = useState(false)
   const [slotVersion, setSlotVersion] = useState(0)
   const [shellStyle, setShellStyle] = useState<CSSProperties>(HIDDEN_STYLE)
 
@@ -462,12 +449,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     }
   }, [mode, current, slotVersion, recompute])
 
-  // El dropup solo existe en la card mini; al acoplar u ocultar el player se
-  // cierra para no dejar un video flotando sobre la tarjeta de la discografía.
-  useEffect(() => {
-    if (mode !== 'mini') setVideoOpen(false)
-  }, [mode])
-
+  // El iframe se mantiene montado aunque la card esté oculta: al empezar a
+  // sonar el video ya queda visible dentro de la tarjeta o de la card mini.
   const canPrevious = current !== null && current.cursor > 0
   const canNext = current !== null && current.cursor + 1 < current.total
 
@@ -479,8 +462,6 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       error,
       canNext,
       canPrevious,
-      videoOpen,
-      setVideoOpen,
       play,
       toggle,
       pause,
@@ -496,7 +477,6 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       error,
       canNext,
       canPrevious,
-      videoOpen,
       play,
       toggle,
       pause,
@@ -528,58 +508,11 @@ const CONTROL =
 const PLAY_BUTTON =
   'grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand text-ink transition-colors hover:bg-white disabled:cursor-not-allowed disabled:opacity-40'
 
-/** Portada: miniatura real del video o degradado con iniciales. */
-function CoverArt({ videoId, title, accent }: { videoId?: string; title: string; accent?: string }) {
-  const [failedId, setFailedId] = useState<string | null>(null)
-  const showThumbnail = Boolean(videoId) && failedId !== videoId
-
-  return (
-    <span className="absolute inset-0 block overflow-hidden" aria-hidden="true">
-      {showThumbnail ? (
-        <img
-          src={`https://i.ytimg.com/vi/${encodeURIComponent(videoId ?? '')}/mqdefault.jpg`}
-          alt=""
-          loading="lazy"
-          className="h-full w-full object-cover"
-          onError={() => setFailedId(videoId ?? null)}
-        />
-      ) : (
-        <span
-          className="grid h-full w-full place-items-center font-display text-xs uppercase leading-none text-ink"
-          style={{
-            background: `linear-gradient(145deg, ${accent ?? '#2f9e62'} 0%, rgb(var(--color-ink)) 130%)`,
-          }}
-        >
-          {initials(title) || '♪'}
-        </span>
-      )}
-    </span>
-  )
-}
-
 function SkipIcon({ direction }: { direction: 'back' | 'forward' }) {
   return (
     <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true">
       <path d={direction === 'back' ? 'M19 5v14L9 12z' : 'M5 5v14l10-7z'} />
       <rect x={direction === 'back' ? 5 : 17} y="5" width="2" height="14" rx="1" />
-    </svg>
-  )
-}
-
-function ChevronIcon({ direction }: { direction: 'up' | 'down' }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      width="11"
-      height="11"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.4"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d={direction === 'up' ? 'm6 15 6-6 6 6' : 'm6 9 6 6 6-6'} />
     </svg>
   )
 }
@@ -603,8 +536,6 @@ function PlayerBar({
     error,
     canNext,
     canPrevious,
-    videoOpen,
-    setVideoOpen,
     toggle,
     next,
     previous,
@@ -613,11 +544,17 @@ function PlayerBar({
   const mini = mode === 'mini'
   const visible = mode !== 'hidden'
 
+  // Enlace de respaldo: el video actual o, en modo playlist, la lista.
+  const watchUrl = current?.videoId
+    ? `https://www.youtube.com/watch?v=${encodeURIComponent(current.videoId)}`
+    : current?.playlistId
+      ? `https://www.youtube.com/playlist?list=${encodeURIComponent(current.playlistId)}`
+      : null
+
   const shellClasses = [
     mini
-      ? 'w-[19rem] max-w-[calc(100vw_-_1.5rem)] rounded-xl border border-line bg-panel/95 shadow-[0_12px_32px_rgba(0,0,0,0.45)] backdrop-blur'
-      : 'rounded-xl border border-line bg-panel',
-    mini && videoOpen ? 'overflow-visible' : 'overflow-hidden',
+      ? 'overflow-hidden rounded-xl border border-line bg-panel/95 shadow-[0_12px_32px_rgba(0,0,0,0.45)] backdrop-blur'
+      : 'overflow-hidden rounded-xl border border-line bg-panel',
     visible ? '' : 'pointer-events-none opacity-0',
   ]
     .filter(Boolean)
@@ -625,80 +562,48 @@ function PlayerBar({
 
   return (
     <div style={shellStyle} aria-hidden={!visible} className={shellClasses}>
-      <div className={mini ? 'flex items-center gap-2.5 p-2' : 'h-full w-full'}>
-        {/* El iframe vive acá: cerrado queda oculto con la portada encima; abierto
-            sube como dropup con los controles de YouTube. */}
+      <div className={mini ? 'flex flex-col' : 'h-full w-full'}>
+        {/* El iframe es el primer hijo en ambos modos: no se remonta al pasar
+            de la tarjeta de la discografía a la card flotante. */}
         <div
           className={
             mini
-              ? videoOpen
-                ? 'absolute bottom-full left-0 right-0 mb-2 aspect-video overflow-hidden rounded-lg border border-line bg-black shadow-2xl'
-                : 'player-video-hidden relative h-10 w-10 shrink-0 overflow-hidden rounded-md border border-line bg-ink'
+              ? 'relative aspect-video min-h-[200px] w-full shrink-0 overflow-hidden bg-black'
               : 'relative h-full w-full overflow-hidden bg-ink'
           }
         >
           <div ref={mediaRef} className="h-full w-full" />
-
-          {mini && !videoOpen && (
-            <button
-              type="button"
-              onClick={() => setVideoOpen(true)}
-              aria-label="Ver video"
-              title="Ver video"
-              className="absolute inset-0 block cursor-pointer"
-            >
-              <CoverArt
-                videoId={current?.videoId}
-                title={current?.title ?? 'Reproductor'}
-                accent={current?.accent}
-              />
-              <span className="absolute bottom-0 right-0 grid h-3.5 w-3.5 place-items-center rounded-sm bg-ink/85 text-paper">
-                <ChevronIcon direction="up" />
-              </span>
-            </button>
-          )}
         </div>
 
-        {/* Con el video abierto se mantiene el hueco de la portada: la card no
-            cambia de tamaño y el botón de cerrar queda a mano. */}
-        {mini && videoOpen && (
-          <button
-            type="button"
-            onClick={() => setVideoOpen(false)}
-            aria-label="Ocultar video"
-            title="Ocultar video"
-            className="grid h-10 w-10 shrink-0 place-items-center rounded-md border border-line bg-ink text-mute transition-colors hover:border-brand hover:text-brand"
-          >
-            <ChevronIcon direction="down" />
-          </button>
-        )}
-
         {mini && (
-          <>
-            <div className="min-w-0 flex-1">
-              {error ? (
+          <div className="space-y-2 p-2.5">
+            <div className="flex items-center gap-2">
+              <span
+                className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                  isPlaying ? 'animate-pulse bg-brand' : 'bg-mute'
+                }`}
+                aria-hidden="true"
+              />
+              <div className="min-w-0 flex-1">
                 <p
-                  className="truncate text-[10px] font-bold uppercase tracking-wide text-red-400"
-                  title={error}
+                  className="truncate text-[11px] font-bold uppercase tracking-wide text-paper"
+                  title={current?.title}
                 >
-                  {error}
+                  {error ? 'No disponible' : (current?.title ?? 'Reproductor')}
                 </p>
-              ) : (
-                <>
-                  <p
-                    className="truncate text-[11px] font-bold uppercase tracking-wide text-paper"
-                    title={current?.title}
-                  >
-                    {current?.title ?? 'Reproductor'}
-                  </p>
-                  <p className="truncate text-[9px] uppercase tracking-[0.12em] text-mute">
-                    {current ? `Tema ${current.cursor + 1} de ${current.total || '—'}` : 'YouTube'}
-                  </p>
-                </>
-              )}
+                <p className="truncate text-[9px] uppercase tracking-[0.12em] text-mute">
+                  {current ? `Tema ${current.cursor + 1} de ${current.total || '—'}` : 'YouTube'}
+                </p>
+              </div>
             </div>
 
-            <div className="flex shrink-0 items-center gap-1">
+            {error && (
+              <p className="truncate text-[10px] text-red-400" title={error}>
+                {error}
+              </p>
+            )}
+
+            <div className="flex items-center gap-1.5">
               <button
                 type="button"
                 onClick={previous}
@@ -747,8 +652,19 @@ function PlayerBar({
               >
                 <SkipIcon direction="forward" />
               </button>
+
+              {watchUrl && (
+                <a
+                  href={watchUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-full border border-line px-3 text-[10px] font-bold uppercase tracking-wide text-mute transition-colors hover:border-brand hover:text-brand"
+                >
+                  Ver en YouTube ↗
+                </a>
+              )}
             </div>
-          </>
+          </div>
         )}
       </div>
     </div>

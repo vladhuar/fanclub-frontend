@@ -28,7 +28,7 @@ const COMPACT_HEIGHT = '24rem'
 const EXPANDED_HEIGHT = '34rem'
 const BASE_BOTTOM = '0.75rem + env(safe-area-inset-bottom, 0px)'
 /** Alto de la card mini de música más su separación. */
-const MINI_CARD_OFFSET = '4.75rem'
+const MUSIC_CARD_HEIGHT = '19.5rem'
 /** Alto aproximado de la card mini del directo (video 200 + pie). */
 const LIVE_CARD_HEIGHT = '19.5rem'
 
@@ -62,7 +62,7 @@ const LiveChatContext = createContext<LiveChatContextValue | null>(null)
  */
 export function LiveChatProvider({ children }: { children: ReactNode }) {
   const location = useLocation()
-  const { mode: playerMode, videoOpen } = usePlayer()
+  const { mode: playerMode } = usePlayer()
   const { mini: liveMini } = useLiveStation()
   const { data } = useLiveConfig()
 
@@ -125,10 +125,8 @@ export function LiveChatProvider({ children }: { children: ReactNode }) {
     }
 
     // La columna de cards mini se apila de abajo hacia arriba: música, directo
-    // y encima el chat. Con el video de la card de música abierto, su dropup
-    // empuja las dos cards superiores.
-    const musicOffset =
-      playerMode === 'mini' ? (videoOpen ? '16.25rem' : MINI_CARD_OFFSET) : '0rem'
+    // y encima el chat; las dos mini llevan el video visible.
+    const musicOffset = playerMode === 'mini' ? MUSIC_CARD_HEIGHT : '0rem'
     const liveOffset = liveMini ? LIVE_CARD_HEIGHT : '0rem'
 
     setShellStyle({
@@ -137,11 +135,11 @@ export function LiveChatProvider({ children }: { children: ReactNode }) {
       bottom: `calc(${BASE_BOTTOM} + ${musicOffset} + ${liveOffset})`,
       width: 'min(22rem, calc(100vw - 1.5rem))',
       height: `min(${expanded ? EXPANDED_HEIGHT : COMPACT_HEIGHT}, calc(100vh - ${
-        playerMode === 'mini' ? (videoOpen ? '18rem' : '10.5rem') : '7rem'
+        playerMode === 'mini' ? '21rem' : '7rem'
       } - ${liveOffset}))`,
       zIndex: 60,
     })
-  }, [docked, expanded, liveMini, open, playerMode, slot, videoOpen, visible])
+  }, [docked, expanded, liveMini, open, playerMode, slot, visible])
 
   useLayoutEffect(() => {
     recompute()

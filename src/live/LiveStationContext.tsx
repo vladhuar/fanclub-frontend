@@ -28,8 +28,8 @@ const DOCKED_PATH = '/en-vivo'
 
 /** Debajo de la cabecera; deja margen con el borde inferior de la ventana. */
 const BASE_BOTTOM = '0.75rem + env(safe-area-inset-bottom, 0px)'
-/** Altura de la card mini de música más su separación. */
-const MUSIC_CARD_HEIGHT = '4.75rem'
+/** Alto de la card mini de música más su separación. */
+const MUSIC_CARD_HEIGHT = '19.5rem'
 
 const HIDDEN_STYLE: CSSProperties = {
   position: 'fixed',
@@ -76,7 +76,6 @@ export function LiveStationProvider({ children }: { children: ReactNode }) {
     pause: pauseMusic,
     subscribePlay,
     mode: playerMode,
-    videoOpen,
   } = usePlayer()
   const { data } = useLiveConfig()
 
@@ -268,10 +267,8 @@ export function LiveStationProvider({ children }: { children: ReactNode }) {
       return
     }
 
-    // La card mini se apila sobre la del reproductor de música; si el video de
-    // esa card está desplegado, se sube por encima del dropup.
-    const musicOffset =
-      playerMode === 'mini' ? (videoOpen ? '16.25rem' : MUSIC_CARD_HEIGHT) : '0rem'
+    // La card mini se apila sobre la del reproductor de música.
+    const musicOffset = playerMode === 'mini' ? MUSIC_CARD_HEIGHT : '0rem'
 
     setShellStyle({
       position: 'fixed',
@@ -280,7 +277,7 @@ export function LiveStationProvider({ children }: { children: ReactNode }) {
       width: 'min(24rem, calc(100vw - 1.5rem))',
       zIndex: 60,
     })
-  }, [available, docked, playerMode, slot, started, videoOpen])
+  }, [available, docked, playerMode, slot, started])
 
   useLayoutEffect(() => {
     recompute()

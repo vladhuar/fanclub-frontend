@@ -17,80 +17,54 @@ export const GOOGLE_CLIENT_ID = (rawGoogleClientId ?? '').trim()
 /** Clave de localStorage donde se guarda la sesión. */
 export const TOKEN_STORAGE_KEY = 'hub3.tokens.v1'
 
-// Media opcional del hero: un fragmento de YouTube (contenido de artista), un
-// video propio o una imagen. Si no se configura, el hero usa la animación CSS
-// de respaldo.
+// Media opcional del hero: una imagen o un video propio. YouTube ya no se usa
+// como fondo: para cumplir sus políticas el reproductor tendría que quedar
+// visible con sus controles, sin póster ni overlays encima.
+const HERO_DEFAULT_IMAGE = '/portada.png'
 const rawHeroMedia = (import.meta.env.VITE_HERO_MEDIA_URL as string | undefined) ?? ''
 const rawHeroType = (import.meta.env.VITE_HERO_MEDIA_TYPE as string | undefined) ?? ''
 const rawHeroPoster = (import.meta.env.VITE_HERO_POSTER_URL as string | undefined) ?? ''
 const rawHeroStart = (import.meta.env.VITE_HERO_VIDEO_START as string | undefined) ?? ''
 const rawHeroEnd = (import.meta.env.VITE_HERO_VIDEO_END as string | undefined) ?? ''
-const rawHeroAspect = (import.meta.env.VITE_HERO_VIDEO_ASPECT as string | undefined) ?? ''
 
-export const HERO_MEDIA_URL = rawHeroMedia.trim()
+const trimmedHeroMedia = rawHeroMedia.trim()
+/** Una URL de YouTube se ignora: el hero cae en la imagen por defecto. */
+const heroMediaIsYouTube = Boolean(parseYouTubeVideoId(trimmedHeroMedia))
+
+export const HERO_MEDIA_URL =
+  trimmedHeroMedia && !heroMediaIsYouTube ? trimmedHeroMedia : HERO_DEFAULT_IMAGE
 export const HERO_POSTER_URL = rawHeroPoster.trim()
 
-/** ID de YouTube ya normalizado (null si la URL no es de YouTube). */
-export const HERO_YOUTUBE_VIDEO_ID = parseYouTubeVideoId(HERO_MEDIA_URL)
-
-export type HeroMediaKind = 'youtube' | 'video' | 'image'
+export type HeroMediaKind = 'video' | 'image'
 
 /**
- * Tipo de media del hero. Acepta `youtube`, `video` o `image`; si se omite se
- * detecta por la URL. Una URL de YouTube siempre se trata como `youtube`
- * aunque el .env diga `video`, porque un <video> no puede reproducirla.
+ * Tipo de media del hero. Si se omite, se detecta por la URL. Cualquier
+ * configuración de YouTube (`youtube` o una URL de YouTube) se trata como
+ * imagen para no volver a introducir un fondo no conforme.
  */
 function detectHeroMediaKind(): HeroMediaKind {
   const declared = rawHeroType.trim().toLowerCase()
-  if (declared === 'youtube') return 'youtube'
-  if (declared === 'video') {
-    return HERO_YOUTUBE_VIDEO_ID ? 'youtube' : 'video'
-  }
-  if (declared === 'image') return 'image'
-  if (HERO_YOUTUBE_VIDEO_ID) return 'youtube'
+  if (declared === 'video' && trimmedHeroMedia && !heroMediaIsYouTube) return 'video'
+  if (declared === 'image' || declared === 'youtube' || heroMediaIsYouTube) return 'image'
   return /\.(mp4|webm|ogv|mov|m4v)(?:[?#]|$)/i.test(HERO_MEDIA_URL) ? 'video' : 'image'
 }
 
 export const HERO_MEDIA_KIND = detectHeroMediaKind()
 
-/** Convierte segundos desde env o desde `?start=`/`?end=` de la URL. */
+/** Convierte segundos desde env. */
 function heroSeconds(value: string | null | undefined): number {
   if (!value) return 0
   const parsed = Number.parseFloat(value.trim().replace(/s$/i, ''))
   return Number.isFinite(parsed) && parsed > 0 ? parsed : 0
 }
 
-/** Lee `start`/`end` de la URL de YouTube como respaldo de las variables. */
-function youTubeTimeParam(key: 'start' | 'end'): number {
-  try {
-    const url = new URL(HERO_MEDIA_URL, 'https://www.youtube.com')
-    return heroSeconds(url.searchParams.get(key))
-  } catch {
-    return 0
-  }
-}
-
 /** Segundo donde arranca el fragmento del hero (0 = desde el inicio). */
-export const HERO_VIDEO_START = heroSeconds(rawHeroStart) || youTubeTimeParam('start')
+export const HERO_VIDEO_START = heroSeconds(rawHeroStart)
 
 /** Segundo donde termina el fragmento (0 = reproducir completo). */
-const rawHeroEndSeconds = heroSeconds(rawHeroEnd) || youTubeTimeParam('end')
+const rawHeroEndSeconds = heroSeconds(rawHeroEnd)
 export const HERO_VIDEO_END =
   rawHeroEndSeconds > HERO_VIDEO_START ? rawHeroEndSeconds : 0
-
-/**
- * Relación de aspecto del video del hero (ancho / alto). Acepta `4/3`, `4:3`
- * o un número como `1.333`. Se usa para recortar el iframe en "cover" sin
- * dejar barras negras. Por defecto, 16/9.
- */
-function heroAspect(value: string): number {
-  const raw = value.trim().replace(',', '.')
-  const pair = /^(\d+(?:\.\d+)?)\s*[:/x]\s*(\d+(?:\.\d+)?)$/i.exec(raw)
-  const ratio = pair ? Number(pair[1]) / Number(pair[2]) : Number(raw)
-  return Number.isFinite(ratio) && ratio >= 0.5 && ratio <= 3 ? ratio : 16 / 9
-}
-
-export const HERO_VIDEO_ASPECT = heroAspect(rawHeroAspect)
 
 /** Cantidad de publicaciones por página del feed. */
 export const FEED_PAGE_SIZE = 10

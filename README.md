@@ -39,12 +39,11 @@ Solo se exponen las variables con prefijo `VITE_`. Se leen en `src/config.ts`.
 | Variable | Obligatoria | Descripción |
 |---|---|---|
 | `VITE_API_URL` | Sí | URL pública del backend, sin barra final |
-| `VITE_HERO_MEDIA_URL` | No | URL de YouTube, video propio o imagen del hero |
-| `VITE_HERO_MEDIA_TYPE` | No | `youtube`, `video` o `image`; si se omite se detecta por la URL |
+| `VITE_HERO_MEDIA_URL` | No | Imagen o video propio del hero; por defecto `/portada.png` |
+| `VITE_HERO_MEDIA_TYPE` | No | `video` o `image`; si se omite se detecta por la URL |
 | `VITE_HERO_VIDEO_START` | No | Segundo donde arranca el fragmento (0 = inicio) |
 | `VITE_HERO_VIDEO_END` | No | Segundo donde termina el fragmento (0 = video completo) |
 | `VITE_HERO_POSTER_URL` | No | Imagen de portada mientras carga el video o si falla |
-| `VITE_HERO_VIDEO_ASPECT` | No | Relación de aspecto del video (`4/3`, `16/9`, `1.333`); por defecto 16/9 |
 
 Sin `VITE_API_URL` la constante `API_URL` queda vacía y las peticiones apuntan al mismo origen que sirve la app.
 
@@ -72,7 +71,7 @@ se edita `public/data/discography.json`.
 
 | Ruta | Acceso | Contenido |
 |---|---|---|
-| `/` | Público | Hero animado, lema, últimas publicaciones y membresía |
+| `/` | Público | Hero con imagen, lema, últimas publicaciones y membresía |
 | `/feed` | Público | Publicaciones con filtros `Recientes` y `Más gustadas` |
 | `/publicaciones/:id` | Público | Ficha individual de una publicación con botón de compartir y SEO de artículo |
 | `/discografia` | Público | Discografía estática cargada desde `public/data/discography.json` |
@@ -108,31 +107,23 @@ La ficha es una página de tipo `article`: `useSeo` actualiza título, descripci
 - El canonical apunta a `/publicaciones/:id`, así el contenido individual se indexa y se muestra como resultado propio en Google.
 - El botón de compartir genera el mismo URL que el canonical, así el link que se comparte es el que se indexa.
 
-## Hero animado
+## Hero
 
-El hero acepta tres tipos de media, configurados en `.env`. Si no hay media o falla la carga, se muestra la animación CSS de respaldo.
+El hero usa una **imagen** o un **video propio** como fondo. Si no se configura, toma `/portada.png`; si la media falla, cae en la animación CSS de respaldo.
 
-### Club de artista: YouTube
+> YouTube ya no se usa como fondo del hero. Para cumplir sus políticas, un reproductor embebido tiene que quedar visible, con sus controles y sin póster, texto ni overlays encima, así que no sirve como fondo decorativo. Un `VITE_HERO_MEDIA_TYPE=youtube` o una URL de YouTube se ignora y se usa la imagen por defecto.
 
-Para contenido de artistas usá la **IFrame Player API oficial** de YouTube. No descargues ni rehostees el video: la reproducción ocurre en el reproductor de YouTube, silenciada, sin controles y en loop.
+### Imagen (recomendado)
 
 ```bash
-VITE_HERO_MEDIA_TYPE=youtube
-VITE_HERO_MEDIA_URL=https://www.youtube.com/watch?v=Lsx-dckDa3c
-VITE_HERO_VIDEO_START=30
-VITE_HERO_VIDEO_END=90
-VITE_HERO_POSTER_URL=https://i.ytimg.com/vi/Lsx-dckDa3c/maxresdefault.jpg
-VITE_HERO_VIDEO_ASPECT=16/9
+VITE_HERO_MEDIA_TYPE=image
+VITE_HERO_MEDIA_URL=/portada.png
 ```
 
-- Se aceptan `watch?v=`, `youtu.be/`, `embed/`, `shorts/` y `youtube-nocookie.com`.
-- Si `VITE_HERO_VIDEO_END` es `0` o menor que `START`, se reproduce el video completo.
-- El loop del fragmento se controla con JavaScript (`seekTo` + `getCurrentTime`), porque los parámetros `start`/`end`/`loop` de la URL no son exactos.
-- Si el video no permite inserción (`101`/`150`), queda el poster y la aurora CSS.
-- Una URL de YouTube se detecta automáticamente aunque `VITE_HERO_MEDIA_TYPE` diga `video`.
-- `VITE_HERO_VIDEO_ASPECT` recorta el video en "cover" para que llene todo el hero sin barras negras; ajustalo a la relación real del video (por ejemplo, `4/3` o `1.4556`).
+- Ideal 1920×1080 o mayor. Se recorta con `object-cover`; en móvil conviene que el sujeto quede centrado.
+- Acepta JPG, PNG o WebP. Mantené el archivo por debajo de ~5 MB.
 
-### Club sin contenido de artista: video propio
+### Video propio
 
 Los archivos van en `public/hero/` y se usan con ruta absoluta.
 
@@ -146,14 +137,7 @@ VITE_HERO_POSTER_URL=/hero/hero-poster.jpg
 
 Se reproduce en loop, silenciado y con `playsInline`. Si definís `START` y `END`, el componente loopea solo ese fragmento; si `END` es `0`, reproduce el video completo.
 
-### Imagen
-
-```bash
-VITE_HERO_MEDIA_TYPE=image
-VITE_HERO_MEDIA_URL=/hero/hero.gif
-```
-
-Con `prefers-reduced-motion` no arranca ningún video: se muestra el poster o la imagen fija, y el parallax se desactiva.
+Con `prefers-reduced-motion` no arranca el video: se muestra el poster o la imagen fija.
 
 ## Apoyo al proyecto
 
@@ -283,13 +267,12 @@ El reproductor es **global**: al cambiar de ruta (Inicio, Feed, etc.) se convier
 
 ### Card flotante
 
-Fuera de `/discografia` el reproductor se reduce a una card pequeña con la portada (miniatura del video), el título del tema, `Tema X de N` y solo tres botones: **anterior**, **reproducir/pausar** y **siguiente**. No hay temporal, volumen, aleatorio ni repetir.
+Fuera de `/discografia` el reproductor queda como una card abajo a la derecha con el **video visible** (16:9, mínimo 200 px de alto), los controles nativos de YouTube, el título del tema, `Tema X de N`, los botones **anterior**, **reproducir/pausar** y **siguiente**, y un enlace para abrir el tema en YouTube.
 
-- **Video desplegable**: por defecto solo suena el audio y la portada va encima del reproductor. Al pulsar la portada (la flecha ▲ indica que se puede desplegar), el video se abre como **dropup** justo encima de la card, con el mismo ancho que la card y los controles de YouTube. La flecha ▼ del panel lo vuelve a cerrar sin cortar el audio.
-- En `/discografia` el video se ve dentro de la tarjeta, como siempre.
-- Si el tema no permite inserción, la card muestra el error en lugar del título.
-
-YouTube exige que su reproductor sea visible mientras suena el audio; ocultar el video es una decisión de diseño del sitio, no una función oficial de la API.
+- No hay miniatura ni portada encima del video: el iframe real y los controles de YouTube quedan siempre a la vista.
+- En `/discografia` el video se acopla en la tarjeta del lanzamiento, también con una altura mínima de 200 px.
+- Si el tema no permite inserción, la card muestra el error en el pie y YouTube dibuja su aviso dentro del reproductor.
+- El video no se oculta al navegar ni al pausar: así se respetan las políticas de YouTube. Para reproducir solo audio haría falta un archivo con licencia propia, no un iframe oculto.
 
 ## En vivo
 
@@ -314,7 +297,7 @@ La ruta `/en-vivo` muestra un directo de YouTube junto con su chat en vivo. El c
 - El chat se carga solo al entrar a la página. La música global y el directo se excluyen: al iniciar uno se pausa el otro.
 - El video del directo vive en un portal global (`LiveStationContext`) y no se desmonta al navegar: una vez iniciado sigue sonando en cualquier ruta. En `/en-vivo` se acopla al hueco del reproductor; fuera de ahí aparece una card mini **En vivo** abajo a la derecha con el video visible (16:9, mínimo 200 px de alto), pausa/play, un acceso para volver a la estación y un botón para cerrarla. El video y los controles nativos de YouTube siempre quedan visibles: no se tapan con miniaturas ni overlays.
 - En `/en-vivo` el chat ocupa la columna derecha (video y chat lado a lado desde 768 px, apilados en móvil) y arranca ampliado. El botón **Chat flotante** (solo en escritorio), debajo del video, lo separa de la página y lo deja como card compacta abajo a la derecha; la columna del chat se mantiene reservada para que la card no tape el video. El botón **Acoplar chat** de la card lo devuelve a su columna.
-- En el resto de rutas la card flotante del chat es **opcional**: el botón de burbuja de la cabecera la abre y la cierra, y navegar por sí solo no la muestra. Las cards flotantes se apilan de abajo hacia arriba: música, directo y chat. Si la card de música tiene el video abierto, las superiores suben por encima del dropup para no taparlo.
+- En el resto de rutas la card flotante del chat es **opcional**: el botón de burbuja de la cabecera la abre y la cierra, y navegar por sí solo no la muestra. Las cards flotantes se apilan de abajo hacia arriba: música, directo y chat.
 - El botón de chevron del chat alterna entre el alto compacto (~24 rem) y el ampliado (~34 rem). El compacto deja visible el campo de escritura: YouTube exige un mínimo de 320 px dentro del iframe y la card añade su cabecera. El alto es aproximado: la interfaz interna de YouTube decide cuántos mensajes entran.
 - Desde la web no se pueden leer, enviar ni moderar mensajes: eso ocurre dentro del iframe de YouTube. El enlace **Abrir en YouTube** queda como respaldo, sobre todo en móvil.
 
@@ -390,7 +373,7 @@ Si el JSON falta, falla o es inválido, todas las banderas quedan apagadas. El a
 4. `public/_headers` cachea los assets con hash y fuerza la revalidación de `/data/*.json`.
 5. `public/data/features.json` controla las secciones en runtime. El primer deploy del muro usa `"wall": "admins"`; para abrirlo a toda la comunidad, cambialo a `true` y volvé a publicar el archivo.
 6. Agregar el dominio del frontend a `CORS_ALLOWED_ORIGINS` y a `QR_BASE_URL` en el backend, y a la política CORS del bucket R2 (`PUT` y `Content-Type`) para que funcionen las subidas firmadas. Para compartir el archivo de audio desde el navegador (Web Share API nivel 2), la política del bucket también debe permitir `GET` sobre las URLs firmadas.
-7. Si el hero usa YouTube o un video propio, configurá también las variables `VITE_HERO_*` en el mismo panel. Sin ellas se muestra la animación CSS de respaldo.
+7. El hero usa `/portada.png` por defecto; si querés otro fondo, subí la imagen o el video a `public/hero/` y configurá las variables `VITE_HERO_*` en el mismo panel.
 
 ## Estructura
 
@@ -402,5 +385,6 @@ src/
 └── pages/        # Inicio, feed, discografía, verificación, login, registro, perfil y admin
 public/
 ├── data/         # JSON estático de la discografía, Apoyo, aviso de bienvenida, banderas y directo
-└── hero/         # Media opcional del hero
+├── hero/         # Media opcional del hero
+└── portada.png   # Imagen de fondo por defecto del hero
 ```

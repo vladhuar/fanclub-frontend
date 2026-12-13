@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { club } from '../club'
@@ -6,22 +6,9 @@ import {
   HERO_MEDIA_KIND,
   HERO_MEDIA_URL,
   HERO_POSTER_URL,
-  HERO_VIDEO_ASPECT,
   HERO_VIDEO_END,
   HERO_VIDEO_START,
-  HERO_YOUTUBE_VIDEO_ID,
 } from '../config'
-import {
-  YT_BUFFERING,
-  YT_CUED,
-  YT_ENDED,
-  YT_PAUSED,
-  YT_PLAYING,
-  YT_UNSTARTED,
-  loadYouTubeApi,
-  type YTPlayer,
-  type YouTubeWindow,
-} from '../lib/youtube'
 import { Avatar } from './Avatar'
 import { SocialLinks } from './SocialLinks'
 
@@ -58,239 +45,6 @@ interface HeroMediaProps {
   reducedMotion: boolean
   /** Avisa al hero para caer en el poster o en la aurora CSS. */
   onFail: () => void
-}
-
-/**
- * Tiempo que el poster tapa el video desde que arranca. YouTube muestra sus
- * controles iniciales (play/pause, anterior/siguiente) durante los primeros
- * segundos; mantener el poster encima evita que se vean.
- */
-const HERO_REVEAL_DELAY_MS = 3900
-
-/**
- * Espera tras PLAYING en cada reinicio del loop. YouTube mantiene visibles su
- * control central de play/pause durante ~4,5 s después de cualquier seek, así
- * que el poster tiene que cubrir todo ese lapso.
- */
-const HERO_LOOP_REVEAL_DELAY_MS = 4700
-
-/**
- * Fundido con el que el video aparece tras el poster. Es solo estético: no
- * altera los delays de arriba, que son los que tapan los controles de YouTube.
- */
-const HERO_REVEAL_FADE_MS = 1100
-
-/**
- * Fondo de YouTube para clubes de artistas. Reproduce solo el fragmento
- * configurado con la IFrame Player API, silenciado, sin controles y en loop
- * exacto (la API no garantiza `end`/`loop` por sí sola).
- */
-function YouTubeHero({ reducedMotion, onFail }: HeroMediaProps) {
-  const videoId = HERO_YOUTUBE_VIDEO_ID
-  const containerRef = useRef<HTMLDivElement>(null)
-  // El poster tapa el iframe hasta un instante después de PLAYING: así no se
-  // ven el botón de play ni los controles que YouTube muestra al arrancar.
-  const [revealed, setRevealed] = useState(false)
-
-  useEffect(() => {
-    if (!videoId || reducedMotion) return
-
-    const container = containerRef.current
-    if (!container) return
-
-    // La API reemplaza el nodo de montaje por su iframe. Creamos uno nuevo en
-    // cada efecto para que el doble montaje de StrictMode no reutilice un nodo
-    // que ya fue reemplazado.
-    const mount = document.createElement('div')
-    container.appendChild(mount)
-
-    let cancelled = false
-    let player: YTPlayer | null = null
-    let ready = false
-    let timer = 0
-    let revealTimer = 0
-    // Espera antes de destapar: corta en el loop, larga en el arranque inicial.
-    let revealDelay = HERO_REVEAL_DELAY_MS
-
-    const start = HERO_VIDEO_START
-    const end = HERO_VIDEO_END
-
-    const restart = (cover = false) => {
-      if (!player || cancelled || !ready) return
-      if (cover) {
-        // El seek hace que YouTube muestre su control central de play/pause
-        // mientras rebufferea: tapamos con el poster antes de saltar.
-        revealDelay = HERO_LOOP_REVEAL_DELAY_MS
-        window.clearTimeout(revealTimer)
-        setRevealed(false)
-      }
-      player.seekTo(start, true)
-      player.playVideo()
-    }
-
-    // El autoplay puede quedar bloqueado o el player pausarse al perder foco.
-    // Reanudamos para que nunca quede visible el botón de play de YouTube.
-    const ensurePlaying = () => {
-      if (!player || cancelled || !ready) return
-      const state = player.getPlayerState()
-      if (state !== YT_PLAYING && state !== YT_BUFFERING) player.playVideo()
-    }
-
-    // Retraso tras PLAYING antes de descubrir el video: deja pasar el overlay
-    // de YouTube (play/pause, anterior/siguiente) bajo el poster.
-    const revealSoon = () => {
-      window.clearTimeout(revealTimer)
-      revealTimer = window.setTimeout(() => {
-        if (cancelled || !player) return
-        const state = player.getPlayerState()
-        // En el loop exigimos PLAYING: si todavía bufferea, el control central
-        // de YouTube seguiría visible y conviene dejar el poster encima.
-        const isLoop = revealDelay === HERO_LOOP_REVEAL_DELAY_MS
-        const canReveal =
-          state === YT_PLAYING || (!isLoop && state === YT_BUFFERING)
-        if (canReveal) {
-          setRevealed(true)
-          revealDelay = HERO_REVEAL_DELAY_MS
-        }
-      }, revealDelay)
-    }
-
-    // Al volver a la pestaña, YouTube reanuda y muestra su overlay: tapamos de
-    // nuevo con el poster y reiniciamos el fragmento en vez de dejarlo pausado.
-    const onVisibilityChange = () => {
-      revealDelay = HERO_REVEAL_DELAY_MS
-      window.clearTimeout(revealTimer)
-      setRevealed(false)
-      if (document.visibilityState === 'visible') restart()
-    }
-    document.addEventListener('visibilitychange', onVisibilityChange)
-
-    loadYouTubeApi()
-      .then(() => {
-        if (cancelled) return
-        const yt = (window as YouTubeWindow).YT
-        if (!yt) return
-
-        player = new yt.Player(mount, {
-          width: '100%',
-          height: '100%',
-          // Sin `videoId` el iframe queda vacío y YouTube muestra su error de
-          // configuración (153), así que el poster nunca se descubre.
-          videoId,
-          // Modo privacidad: el mismo host que usa Elementor para sus fondos.
-          host: 'https://www.youtube-nocookie.com',
-          playerVars: {
-            autoplay: 1,
-            mute: 1,
-            controls: 0,
-            rel: 0,
-            playsinline: 1,
-            iv_load_policy: 3,
-            disablekb: 1,
-            fs: 0,
-            modestbranding: 1,
-            showinfo: 0,
-            cc_load_policy: 0,
-            // Con fragmento el loop lo hace el reloj de JS; `loop`/`playlist`
-            // solo agregan el chrome de playlist (anterior/siguiente).
-            ...(end > start ? {} : { loop: 1, playlist: videoId, start: Math.floor(start) }),
-            origin: window.location.origin,
-          },
-          events: {
-            onReady: () => {
-              if (cancelled || !player) return
-              ready = true
-              player.mute()
-              restart()
-            },
-            onStateChange: (event) => {
-              if (event.data === YT_PLAYING) {
-                revealSoon()
-                return
-              }
-              // Al terminar el video volvemos al inicio del fragmento tapando
-              // con el poster para que no se vea el control de YouTube.
-              if (event.data === YT_ENDED) {
-                restart(true)
-                return
-              }
-              // Si YouTube queda pausado o en cola, reanudamos de inmediato
-              // para que nunca quede visible su botón de play.
-              if (
-                event.data === YT_PAUSED ||
-                event.data === YT_CUED ||
-                event.data === YT_UNSTARTED
-              ) {
-                ensurePlaying()
-              }
-            },
-            onError: () => {
-              if (!cancelled) onFail()
-            },
-          },
-        })
-
-        // Un solo reloj vigila dos cosas: que el video siga reproduciendo (si
-        // no, YouTube muestra su botón de play) y que el `end` corte a tiempo,
-        // porque la API no lo garantiza.
-        timer = window.setInterval(() => {
-          if (!player || cancelled || !ready) return
-          const state = player.getPlayerState()
-          if (state !== YT_PLAYING && state !== YT_BUFFERING) {
-            player.playVideo()
-            return
-          }
-          if (end > start) {
-            const current = player.getCurrentTime()
-            if (Number.isFinite(current) && current >= end) restart(true)
-          }
-        }, 250)
-      })
-      .catch(() => {
-        if (!cancelled) onFail()
-      })
-
-    return () => {
-      cancelled = true
-      if (timer) window.clearInterval(timer)
-      window.clearTimeout(revealTimer)
-      document.removeEventListener('visibilitychange', onVisibilityChange)
-      try {
-        player?.destroy()
-      } catch {
-        // El player pudo no haberse creado todavía.
-      }
-      player = null
-      mount.remove()
-    }
-  }, [videoId, reducedMotion, onFail])
-
-  return (
-    <div ref={containerRef} className="pointer-events-none absolute inset-0 overflow-hidden">
-      {/* Tapadera: el poster (o un fondo opaco si no hay poster) queda encima
-          del iframe hasta que el video lleva un momento reproduciendo y, en
-          cada loop, hasta que YouTube oculta su control central. */}
-      <div
-        aria-hidden="true"
-        className={`absolute inset-0 z-10 bg-ink transition-opacity ease-[cubic-bezier(0.22,1,0.36,1)] ${
-          revealed ? 'opacity-0' : 'opacity-100'
-        }`}
-        // Tapar es instantáneo (el icono de YouTube aparece de golpe); destapar
-        // se hace con un fundido suave y lento para que el video emerja.
-        style={{ transitionDuration: revealed ? `${HERO_REVEAL_FADE_MS}ms` : '0ms' }}
-      >
-        {HERO_POSTER_URL && (
-          <img
-            src={HERO_POSTER_URL}
-            alt=""
-            {...{ fetchpriority: 'high' }}
-            decoding="async"
-            className="h-full w-full object-cover"
-          />
-        )}
-      </div>
-    </div>
-  )
 }
 
 /** Video propio para clubes que no dependen de contenido de terceros. */
@@ -350,9 +104,11 @@ function DirectVideoHero({ reducedMotion, onFail }: HeroMediaProps) {
 function ImageHero({ onFail }: { onFail: () => void }) {
   return (
     <img
-      className="h-full w-full object-cover"
+      className="h-full w-full object-cover object-center"
       src={HERO_MEDIA_URL}
       alt=""
+      {...{ fetchpriority: 'high' }}
+      decoding="async"
       onError={onFail}
     />
   )
@@ -360,8 +116,9 @@ function ImageHero({ onFail }: { onFail: () => void }) {
 
 /**
  * Hero cinematográfico inspirado en lab3.gg.
- * Usa YouTube, un video propio o una imagen según `VITE_HERO_*` y cae en una
- * animación CSS cuando no hay media o falla su carga.
+ * Usa una imagen o un video propio según `VITE_HERO_*` y cae en la animación
+ * CSS cuando la media falla. YouTube ya no se usa como fondo: su reproductor
+ * debe quedar visible, sin póster ni overlays encima.
  */
 export function Hero() {
   const { user } = useAuth()
@@ -372,13 +129,10 @@ export function Hero() {
   const handleMediaFail = useCallback(() => setMediaFailed(true), [])
 
   const mediaKind = HERO_MEDIA_KIND
-  const hasMedia =
-    Boolean(HERO_MEDIA_URL) &&
-    !mediaFailed &&
-    (mediaKind !== 'youtube' || Boolean(HERO_YOUTUBE_VIDEO_ID))
-  // El poster queda debajo del video: si YouTube no permite la inserción o la
-  // red falla, se sigue viendo una imagen en lugar de un hueco.
-  const showPoster = Boolean(HERO_POSTER_URL) && !posterFailed && mediaKind !== 'image'
+  const hasMedia = Boolean(HERO_MEDIA_URL) && !mediaFailed
+  // El poster solo se usa debajo de un video propio: si la red o el archivo
+  // fallan, se sigue viendo una imagen en lugar de un hueco.
+  const showPoster = Boolean(HERO_POSTER_URL) && !posterFailed && mediaKind === 'video'
 
   return (
     <section
@@ -392,12 +146,7 @@ export function Hero() {
         <div className="hero-grid absolute inset-0 opacity-70" />
         <div className="hero-ring absolute -right-40 top-1/2 h-[44rem] w-[44rem] -translate-y-1/2 rounded-full opacity-60 blur-2xl" />
 
-        {/* El video y el poster comparten el contenedor de consulta: el
-            recorte "cover" usa la relación de aspecto real del video. */}
-        <div
-          className="hero-media absolute inset-0"
-          style={{ '--hero-media-aspect': HERO_VIDEO_ASPECT } as CSSProperties}
-        >
+        <div className="absolute inset-0">
           {showPoster && (
             <img
               className="absolute inset-0 h-full w-full object-cover"
@@ -410,9 +159,7 @@ export function Hero() {
           )}
 
           {hasMedia &&
-            (mediaKind === 'youtube' ? (
-              <YouTubeHero reducedMotion={reducedMotion} onFail={handleMediaFail} />
-            ) : mediaKind === 'video' ? (
+            (mediaKind === 'video' ? (
               <DirectVideoHero reducedMotion={reducedMotion} onFail={handleMediaFail} />
             ) : (
               <ImageHero onFail={handleMediaFail} />

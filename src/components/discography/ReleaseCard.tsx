@@ -168,7 +168,7 @@ function PlayerSlot({ sourceId }: { sourceId: string }) {
     <div
       ref={ref}
       aria-hidden="true"
-      className="aspect-video w-full rounded-xl border border-line bg-ink"
+      className="aspect-video min-h-[200px] w-full rounded-xl border border-line bg-ink"
     />
   )
 }
