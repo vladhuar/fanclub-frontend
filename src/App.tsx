@@ -1,7 +1,9 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { Layout } from './components/Layout'
 import { ProtectedRoute } from './components/ProtectedRoute'
+import { AboutPage } from './pages/AboutPage'
 import { AdminPage } from './pages/AdminPage'
+import { AlbumPage } from './pages/AlbumPage'
 import { AudioPage } from './pages/AudioPage'
 import { DiscographyPage } from './pages/DiscographyPage'
 import { EditPostPage } from './pages/EditPostPage'
@@ -25,8 +27,10 @@ export default function App() {
         <Route index element={<HomePage />} />
         <Route path="feed" element={<FeedPage />} />
         <Route path="discografia" element={<DiscographyPage />} />
+        <Route path="discografia/:album" element={<AlbumPage />} />
         <Route path="audios" element={<AudioPage />} />
         <Route path="en-vivo" element={<LivePage />} />
+        <Route path="sobre" element={<AboutPage />} />
         <Route path="publicaciones/:id" element={<PostDetailPage />} />
         <Route path="login" element={<LoginPage />} />
         <Route path="register" element={<RegisterPage />} />

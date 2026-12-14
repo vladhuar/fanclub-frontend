@@ -445,11 +445,11 @@ export function AudioPage() {
         <div className="max-w-2xl">
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand">Biblioteca</p>
           <h1 className="mt-2 font-display text-[clamp(2.8rem,7vw,5rem)] uppercase leading-none">
-            Audios
+            Audios y <span className="text-brand">covers</span>
           </h1>
           <p className="mt-3 text-mute">
-            Escucha y descarga los audios, cortos de PP para poder crear stickers con sonido, o
-            solo si lo quieres para tus tonos.
+            Audios y covers de José Madero compartidos por la comunidad: cortos para crear
+            stickers con sonido, tonos de llamada y grabaciones de los fans del club.
           </p>
         </div>
 

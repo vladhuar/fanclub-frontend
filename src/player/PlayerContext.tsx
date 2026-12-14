@@ -424,7 +424,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const recompute = useCallback(() => {
     const active = currentRef.current
     const slot = active ? slotsRef.current.get(active.sourceId) : undefined
-    const onDiscography = locationRef.current.pathname === '/discografia'
+    const onDiscography = locationRef.current.pathname.startsWith('/discografia')
 
     if (!active) {
       setMode('hidden')

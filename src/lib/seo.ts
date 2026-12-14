@@ -11,6 +11,22 @@ export const SITE_URL = (
 
 export const SITE_NAME = 'JMV Fans'
 
+/**
+ * Descripción corta para metadatos: usa la primera frase completa si cabe y,
+ * si no, recorta sin partir palabras. Evita los cortes a media enumeración.
+ */
+export function seoDescription(text: string, max = 160): string {
+  const clean = text.replace(/\s+/g, ' ').trim()
+  if (clean.length <= max) return clean
+
+  const sentence = clean.match(/^.{60,}?[.!?](?=\s|$)/)
+  if (sentence && sentence[0].length <= max) return sentence[0]
+
+  const cut = clean.slice(0, max)
+  const space = cut.lastIndexOf(' ')
+  return `${cut.slice(0, space > 40 ? space : max).trimEnd()}…`
+}
+
 /** Imagen de respaldo para Open Graph y Twitter Cards (1200×630 ideal). */
 export const DEFAULT_SEO_IMAGE = `${SITE_URL}/querido.jpg`
 
@@ -52,6 +68,26 @@ function upsertLink(rel: string, href: string): void {
     document.head.appendChild(element)
   }
   element.setAttribute('href', href)
+}
+
+/**
+ * Inyecta un bloque JSON-LD específico de la página y lo retira al salir, para
+ * que al navegar dentro de la SPA no queden datos estructurados de otra ruta.
+ */
+export function useJsonLd(id: string, data: unknown): void {
+  const json = JSON.stringify(data)
+
+  useEffect(() => {
+    const script = document.createElement('script')
+    script.type = 'application/ld+json'
+    script.id = id
+    script.textContent = json
+    document.head.appendChild(script)
+
+    return () => {
+      script.remove()
+    }
+  }, [id, json])
 }
 
 /**

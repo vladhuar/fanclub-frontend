@@ -49,6 +49,10 @@ function LiveContent({ data }: { data: LiveConfig }) {
       </div>
 
       <p className="mt-4 max-w-2xl text-lg text-mute">{data.description}</p>
+      <p className="mt-2 max-w-2xl text-sm text-mute">
+        José Madero en vivo: la estación del club con programación y transmisiones para la
+        comunidad maderista.
+      </p>
 
       {data.videoId ? (
         <div
@@ -112,10 +116,12 @@ export function LivePage() {
   const { data, error, isPending, refetch } = useLiveConfig()
 
   useSeo({
-    title: data ? `${data.title} — ${SITE_NAME}` : `En vivo — ${SITE_NAME}`,
+    title: data
+      ? `${data.title}: José Madero en vivo — ${SITE_NAME}`
+      : `José Madero en vivo — ${SITE_NAME}`,
     description: data
       ? data.description
-      : 'Transmisión en directo con su chat en vivo de YouTube.',
+      : 'Estación en directo de la comunidad de fans de José Madero, con chat en vivo de YouTube.',
     path: '/en-vivo',
   })
 

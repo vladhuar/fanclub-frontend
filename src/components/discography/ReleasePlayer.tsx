@@ -1,11 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import {
-  accentAlpha,
-  accentForeground,
   buildQueue,
-  initials,
-  readableText,
-  releaseCover,
   trackLink,
   type Release,
 } from '../../lib/discography'
@@ -173,15 +168,35 @@ function PlayerSlot({ sourceId }: { sourceId: string }) {
   )
 }
 
-/** Fachada + reproductor global + lista, para un release con playlist. */
-function ReleasePlayer({ release }: { release: Release }) {
+interface ReleasePlayerProps {
+  release: Release
+  /** Título de la lista de temas; por defecto "Playlist". */
+  tracksLabel?: string
+}
+
+/**
+ * Fachada + reproductor global + lista de temas de un lanzamiento. Se usa en
+ * la ficha del álbum (`/discografia/:album`).
+ */
+export function ReleasePlayer({ release, tracksLabel = 'Playlist' }: ReleasePlayerProps) {
   const { current, play, pause } = usePlayer()
   const playlistId = release.playlistId
   const active = current?.sourceId === release.id
   const queue = buildQueue(release)
 
   if (!playlistId) {
-    return release.tracks.length > 0 ? <TrackList release={release} /> : null
+    if (release.tracks.length === 0) return null
+
+    return (
+      <div className="min-w-0">
+        <h2 className="text-[10px] font-bold uppercase tracking-[0.16em] text-mute">
+          {tracksLabel}
+        </h2>
+        <div className="mt-2">
+          <TrackList release={release} />
+        </div>
+      </div>
+    )
   }
 
   const startPlaylist = () => {
@@ -236,103 +251,13 @@ function ReleasePlayer({ release }: { release: Release }) {
 
       {release.tracks.length > 0 && (
         <div className="min-w-0">
-          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-mute">Playlist</p>
+          <h2 className="text-[10px] font-bold uppercase tracking-[0.16em] text-mute">
+            {tracksLabel}
+          </h2>
           <p className="mb-2 mt-1 text-xs text-mute">Pulsa un tema para reproducirlo.</p>
           <TrackList release={release} />
         </div>
       )}
     </div>
-  )
-}
-
-/**
- * Tarjeta del lanzamiento seleccionado. Conserva el diseño actual (portada
- * degradada, título, tipo, descripción y reproductor) y suma el acento del
- * álbum en el borde, la barra superior y el badge.
- */
-export function ReleaseCard({ release }: { release: Release }) {
-  const accent = release.accent
-  const cover = releaseCover(release)
-  const [coverFailed, setCoverFailed] = useState(false)
-  const showCover = Boolean(cover) && !coverFailed
-
-  return (
-    <article
-      className="relative overflow-hidden rounded-2xl border bg-panel p-6 md:p-7"
-      style={{ borderColor: accentAlpha(accent, 0.38) }}
-    >
-      <span
-        aria-hidden="true"
-        className="absolute inset-x-0 top-0 h-1"
-        style={{ backgroundColor: accent }}
-      />
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full blur-3xl"
-        style={{ backgroundColor: accentAlpha(accent, 0.14) }}
-      />
-
-      <div className="relative grid gap-6 md:grid-cols-[11rem_1fr]">
-        <div
-          className="relative aspect-square w-full max-w-[11rem] overflow-hidden rounded-xl"
-          style={{
-            background: `linear-gradient(145deg, ${accent} 0%, rgb(var(--color-ink)) 130%)`,
-          }}
-          aria-hidden="true"
-        >
-          {showCover ? (
-            <img
-              src={cover ?? ''}
-              alt=""
-              loading="lazy"
-              decoding="async"
-              onError={() => setCoverFailed(true)}
-              className="h-full w-full object-cover"
-            />
-          ) : (
-            <>
-              <span className="absolute inset-0 opacity-30 [background-image:radial-gradient(rgba(255,255,255,.35)_1px,transparent_1.5px)] [background-size:16px_16px]" />
-              <span
-                className="relative grid h-full w-full place-items-center font-display text-5xl uppercase"
-                style={{ color: readableText(accent) }}
-              >
-                {initials(release.title)}
-              </span>
-            </>
-          )}
-          <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/60 via-transparent to-transparent" />
-          {release.year !== undefined && (
-            <span className="absolute bottom-2 right-3 rounded bg-ink/70 px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-paper">
-              {release.year}
-            </span>
-          )}
-        </div>
-
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <h2 className="font-display text-4xl uppercase leading-none">{release.title}</h2>
-            <span
-              className="rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide"
-              style={{
-                borderColor: accentAlpha(accent, 0.45),
-                backgroundColor: accentAlpha(accent, 0.12),
-                color: accentForeground(accent),
-              }}
-            >
-              {release.type}
-            </span>
-          </div>
-          {release.description && (
-            <p className="mt-2 max-w-2xl text-mute">{release.description}</p>
-          )}
-        </div>
-      </div>
-
-      {(release.playlistId || release.tracks.length > 0) && (
-        <div className="relative mt-6">
-          <ReleasePlayer release={release} />
-        </div>
-      )}
-    </article>
   )
 }

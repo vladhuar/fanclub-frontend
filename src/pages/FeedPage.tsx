@@ -49,8 +49,12 @@ export function FeedPage() {
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-brand">Comunidad</p>
 
+            <h1 className="mt-2 font-display text-[clamp(2.4rem,6vw,4.4rem)] uppercase leading-none">
+              Publicaciones de la <span className="text-brand">comunidad</span>
+            </h1>
+
             <p className="mt-3 max-w-xl text-mute">
-              Todas las publicaciones de la comunidad
+              Historias, fotos y proyectos que comparten los fans de José Madero en el club.
             </p>
           </div>
           {user ? (

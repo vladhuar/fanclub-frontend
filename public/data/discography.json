@@ -13,6 +13,7 @@
       "section": "discografia",
       "youtubePlaylistUrl": "https://www.youtube.com/playlist?list=PLZlZFx4Ru12AAfiLXT8wpHM4dLkNoeKNR",
       "description": "13 canciones  para recordar, el mas reciente album de Jose Madero.",
+      "summary": "Querido... es el álbum más reciente de José Madero, publicado en 2026 con trece canciones. Llegó después de Sarajevo y reúne temas como «¿Y ahora qué?», «Dedos rotos y funerales», «Postales desde el fin del mundo» y «A pesar de mí».",
       "tracks": [
         { "title": "¿y ahora que?", "duration": "4:39", "youtubeVideoId": "pH3zonR6M4g", "featured": false },
         { "title": "Dedos rotos y funerales", "duration": "4:09", "youtubeVideoId": "F7dyFU3SqfU", "featured": true },
@@ -41,6 +42,7 @@
       "section": "discografia",
       "youtubePlaylistUrl": "https://youtube.com/playlist?list=OLAK5uy_noqFTFpYhkJy6Fva6yjt9gCqKpBZIHCx0&si=2KezrgWCbIehnqeY",
       "description": "Jose Madero Sarajevo Album Completo",
+      "summary": "Sarajevo es el sexto álbum de estudio de José Madero, publicado en 2024 con doce canciones. Incluye las colaboraciones «Rey ahogado» con Lasso y «Dafne» con Sofía Thompson, además de temas como «Cum laude», «Luciérnaga» y «Noble gas».",
       "tracks": [
         { "title": "Hablemos del Campo", "duration": "4:23", "youtubeVideoId": "d34qL6AWbNo", "featured": false },
         { "title": "Cum Laude", "duration": "4:00", "youtubeVideoId": "yFir9oHlBCo", "featured": true },
@@ -70,6 +72,7 @@
       "section": "discografia",
       "youtubePlaylistUrl": "https://youtube.com/playlist?list=PLAJJI3fAlP-vJTbHqhFQj7YjF5rDI83zl&si=IjApuvsMDCAaYapa",
       "description": "Quintó álbum solista de José Madero Vizcaíno.",
+      "summary": "Giallo es el quinto álbum de estudio de José Madero, publicado en 2022 con trece canciones. Lo escribió durante la cuarentena por COVID-19 y lo produjo Flip Tamez, guitarrista de Jumbo. Sus letras giran alrededor de las enfermedades mentales.",
       "tracks": [
         { "title": "Quita Esa Cara", "duration": "4:18", "youtubeVideoId": "td--MagS-R8", "featured": false },
         { "title": "Soy El Diluvio", "duration": "3:18", "youtubeVideoId": "G7uviLQFoUo", "featured": false },
@@ -100,6 +103,7 @@
       "section": "discografia",
       "youtubePlaylistUrl": "https://youtube.com/playlist?list=PLhuQmd478lebxmnlA4m_cal-szjaVDtPL&si=yGVWv-TTrJn7DysS",
       "description": "El nuevo disco completo de Jose Madero | Psalmos",
+      "summary": "Psalmos es el cuarto álbum de estudio de José Madero, publicado en 2019 con doce canciones. Tiene un sonido más cercano al britpop y fue el primero en incluir una colaboración de estudio: Cami canta en «Codependientes», un tema escrito como una conversación a dos voces.",
       "tracks": [
         { "title": "Lamentable", "duration": "3:53", "youtubeVideoId": "gsFDLaXkyGA", "featured": false },
         { "title": "Violencia", "duration": "4:28", "youtubeVideoId": "AlGDoqlml6k", "featured": true },
@@ -130,6 +134,7 @@
       "section": "discografia",
       "youtubePlaylistUrl": "https://youtube.com/playlist?list=PLAJJI3fAlP-tXRAGj8miUwVtEGQO2O1Zj&si=SOWuMxEfyGdPAn-D",
       "description": "Tercer álbum solista de José Madero Vizcaíno.",
+      "summary": "Alba es el tercer álbum de estudio de José Madero, publicado en 2018. Salió primero en formato digital y después en una edición física limitada, con diez canciones entre las que están «La célula no explotó» y «Caballeros británicos».",
       "tracks": [
         { "title": "Willkommen", "duration": "2:53", "youtubeVideoId": "eqQ-r6_HUbo", "featured": false },
         { "title": "Aún Hay Más", "duration": "2:48", "youtubeVideoId": "iMenMXjVhu4", "featured": true },
@@ -152,12 +157,13 @@
       "id": "noche",
       "title": "Noche",
       "cover": "https://i.ytimg.com/vi/FnDME2swTJw/hqdefault.jpg?sqp=-oaymwExCNACELwBSFryq4qpAyMIARUAAIhCGAHwAQH4Af4JgALQBYoCDAgAEAEYZSBlKGUwDw==&rs=AOn4CLB7OjTvjUbyrGwwKEg9I6KrmEm5Mw",
-      "year": 2019,
+      "year": 2017,
       "type": "Album",
       "accent": "#000000",
       "section": "discografia",
       "youtubePlaylistUrl": "https://youtube.com/playlist?list=OLAK5uy_k8PZ7RCWmx_PfufTJyAzRiD4t5deB1Aek&si=pwD02CSvgni3WBjG",
       "description": "El nuevo disco completo de Jose Madero | Noche",
+      "summary": "Noche es el segundo álbum de estudio de José Madero, publicado en julio de 2017 con trece canciones. Lo presentó con la gira «Una noche con José Madero» y con el tiempo obtuvo disco de oro por ventas.",
       "tracks": [
         { "title": "Noche de Lluvia", "duration": "2:26", "youtubeVideoId": "mHI-Z7qToL0", "featured": true },
         { "title": "Lo Sobrenatural", "duration": "2:57", "youtubeVideoId": "jcK2n-cIyOc", "featured": false },
@@ -187,6 +193,7 @@
       "section": "discografia",
       "youtubePlaylistUrl": "https://youtube.com/playlist?list=OLAK5uy_lVLTr1NEL-_VXclLyovra_50faOSquNA0&si=WIFSumauWe-Mhj5G",
       "description": "Primer disco solista de Jose Madero | Carmesí",
+      "summary": "Carmesí es el primer álbum de estudio de José Madero como solista, publicado en abril de 2016 con trece canciones. Llegó después del final de Panda, fue certificado disco de oro y más tarde platino, y abrió la etapa con «Lunes 28».",
       "tracks": [
         { "title": "Lunes 28", "duration": "3:50", "youtubeVideoId": "UGllZSBPk6U", "featured": true },
         { "title": "Con Ustedes, La Rocola Humana", "duration": "3:39", "youtubeVideoId": "DynSmdP6CNY", "featured": false },
@@ -215,6 +222,7 @@
       "section": "Otros",
       "youtubePlaylistUrl": "https://youtube.com/playlist?list=PLZlZFx4Ru12AsPs4zyP06uksSf9c90Ttc&si=VYEVuBs0mfNdbkUe",
        "description": "Una selección de demos y grabaciones caseras que dieron origen al proyecto.",
+       "summary": "Canciones Miseras es una selección de catorce demos y grabaciones caseras de José Madero, material de trabajo que acompaña a sus lanzamientos oficiales. Incluye temas como «Ojalá», «Riesgo de contagio» y «La petite mort».",
   "tracks": [
     { "title": "Ojalá", "duration": "4:10", "featured": true },
     { "title": "Final Ruin", "duration": "3:46", "featured": false },
@@ -242,6 +250,7 @@
   "section": "Otros",
   "youtubePlaylistUrl": "https://youtube.com/playlist?list=PL6IBeQLVO73tRKS0BHDU-40aRiRmMo9aW&si=_d9BSybEHMF9k8xA",
   "description": "Edición Deluxe del primer álbum como solista de José Madero, cinco temas adicionales, entre ellos covers y canciones inéditas.",
+  "summary": "Carmesí (Deluxe) es la edición ampliada del primer disco solista de José Madero. Conserva el material original y suma temas adicionales, entre covers y canciones inéditas, pensados para quienes quieren escuchar la etapa completa de Carmesí.",
   "tracks": [
     { "title": "El Pájaro Vio El Cielo Y Se Voló", "duration": "3:45", "youtubeVideoId": "oryXBXrUfNA", "featured": false },
     { "title": "Sólo Un Momento", "duration": "4:20", "youtubeVideoId": "7-9NHg1Dgz8", "featured": false },
@@ -264,6 +273,7 @@
   "section": "Singles",
   "youtubePlaylistUrl": "https://youtube.com/playlist?list=PLFZUaCFyMUFg&si=7KOo-YE4zPC65MNX",
   "description": "Sencillo Rompope para uno",
+  "summary": "Rompope para uno es un sencillo de José Madero publicado al margen de sus álbumes de estudio. Forma parte de sus lanzamientos independientes y también aparece en la edición Deluxe de Carmesí.",
   "tracks": [
    { "title": "Rompope para uno", "duration": "3:34", "youtubeVideoId": "XO3eA8kb3Ss", "featured": true }
    

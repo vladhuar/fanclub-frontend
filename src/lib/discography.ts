@@ -31,6 +31,8 @@ export interface ReleaseInput {
   /** Portada propia para la pestaña. Si falta se usa la miniatura de YouTube. */
   cover?: string
   description?: string
+  /** Texto propio de la ficha: párrafo visible en la página del álbum. */
+  summary?: string
   youtubePlaylistUrl?: string
   /** Compatibilidad con el campo antiguo; se acepta igual que la URL. */
   youtubePlaylistId?: string
@@ -47,6 +49,7 @@ export interface Release {
   accent: string
   cover?: string
   description?: string
+  summary?: string
   playlistId?: string
   tracks: Track[]
 }
@@ -157,6 +160,16 @@ export function buildQueue(release: Release) {
   }))
 }
 
+/** Ruta pública del detalle de un lanzamiento (`/discografia/carmesi`). */
+export function releasePath(id: string): string {
+  return `/discografia/${encodeURIComponent(id)}`
+}
+
+/** Título visible de la ficha: "Carmesí de José Madero". */
+export function releaseHeading(release: Release): string {
+  return `${release.title} de José Madero`
+}
+
 /** Normaliza texto para comparar secciones y tipos sin acentos ni mayúsculas. */
 function normalizeText(value?: string): string {
   return (value ?? '')
@@ -208,6 +221,7 @@ export function normalizeRelease(input: ReleaseInput, index: number): Release {
     accent: safeAccent(input.accent?.trim() || ACCENTS[index % ACCENTS.length]),
     cover: input.cover?.trim() || undefined,
     description: input.description?.trim() || undefined,
+    summary: input.summary?.trim() || undefined,
     playlistId: playlistId ?? undefined,
     tracks: Array.isArray(input.tracks)
       ? input.tracks

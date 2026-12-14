@@ -61,7 +61,7 @@ export const club = {
     titleLines: ['José Madero'],
     titleAccent: 'Fans',
     subtitle:
-      'Esta es una web app hecha por un fan para fans, dedicada para compartir noticias, logros y musica de nuestro artista favorito José Madero.',
+      'Fan club no oficial de José Madero: noticias, logros y música de nuestro artista favorito, compartidos por la comunidad.',
     highlights: ['Historias de la comunidad', 'Eventos y logros de nuestro artista favorito'],
     ctaGuest: 'Unirme ahora',
     ctaMember: 'Crear publicación',
