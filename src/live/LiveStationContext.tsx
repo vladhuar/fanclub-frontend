@@ -283,7 +283,8 @@ export function LiveStationProvider({ children }: { children: ReactNode }) {
       position: 'fixed',
       right: '0.75rem',
       bottom: `calc(${BASE_BOTTOM})`,
-      width: 'min(24rem, calc(100vw - 1.5rem))',
+      // Mismo ancho que la card de música y el chat: comparten columna.
+      width: 'min(22rem, calc(100% - 1.5rem))',
       zIndex: 60,
     })
   }, [available, docked, focused, slot, started])

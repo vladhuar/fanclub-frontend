@@ -94,7 +94,9 @@ const MINI_STYLE: CSSProperties = {
   position: 'fixed',
   right: '0.75rem',
   bottom: 'calc(0.75rem + env(safe-area-inset-bottom, 0px))',
-  width: 'min(24rem, calc(100vw - 1.5rem))',
+  // Mismo ancho que el chat flotante: comparten columna, el chat encima.
+  // `100%` en un elemento fijo descuenta la barra de scroll (a diferencia de 100vw).
+  width: 'min(22rem, calc(100% - 1.5rem))',
   zIndex: 60,
 }
 
@@ -531,6 +533,24 @@ const CONTROL =
   'grid h-7 w-7 shrink-0 place-items-center rounded-full border border-line text-paper transition-colors hover:border-brand hover:text-brand disabled:cursor-not-allowed disabled:opacity-40'
 const PLAY_BUTTON =
   'grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand text-ink transition-colors hover:bg-white disabled:cursor-not-allowed disabled:opacity-40'
+/** Controles de la card plegada: caben en una sola fila de ~32 px. */
+const CONTROL_SM =
+  'grid h-6 w-6 shrink-0 place-items-center rounded-full border border-line text-paper transition-colors hover:border-brand hover:text-brand disabled:cursor-not-allowed disabled:opacity-40'
+const CONTROL_SM_PLAY =
+  'grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand text-ink transition-colors hover:bg-white disabled:cursor-not-allowed disabled:opacity-40'
+
+function PlayPauseIcon({ playing }: { playing: boolean }) {
+  return playing ? (
+    <svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" aria-hidden="true">
+      <rect x="6" y="4" width="4" height="16" rx="1.2" />
+      <rect x="14" y="4" width="4" height="16" rx="1.2" />
+    </svg>
+  ) : (
+    <svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" aria-hidden="true">
+      <path d="M8 4.5v15l12-7.5z" />
+    </svg>
+  )
+}
 
 function SkipIcon({ direction }: { direction: 'back' | 'forward' }) {
   return (
@@ -586,6 +606,11 @@ function PlayerBar({
   const mini = mode === 'mini'
   const { chatOpen, suppressMini } = useFloatingLayout()
   const shellRef = useRef<HTMLDivElement>(null)
+  // Al abrir el chat la card se pliega a su barra de controles para dejarle el
+  // alto; al cerrarlo vuelve a su tamaño completo. El video de YouTube nunca se
+  // toca: solo se pliega nuestro pie.
+  const [collapsed, setCollapsed] = useState(false)
+  useEffect(() => setCollapsed(chatOpen), [chatOpen])
   // La música sigue sonando aunque la card se oculte para dejar sitio al chat.
   const hiddenByChat = mini && chatOpen && suppressMini
   // Con el directo en foco, la card de música se oculta (su audio queda pausado).
@@ -623,7 +648,53 @@ function PlayerBar({
           <div ref={mediaRef} className="h-full w-full" />
         </div>
 
-        {mini && (
+        {mini && collapsed && (
+          <div className="flex items-center gap-1.5 px-2 py-1">
+            <span
+              className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                isPlaying ? 'animate-pulse bg-brand' : 'bg-mute'
+              }`}
+              aria-hidden="true"
+            />
+            <p
+              className="min-w-0 flex-1 truncate text-[10px] font-bold uppercase tracking-wide text-paper"
+              title={error ? error : current?.title}
+            >
+              {error ? 'No disponible' : (current?.title ?? 'Reproductor')}
+            </p>
+            <button
+              type="button"
+              onClick={toggle}
+              disabled={!current}
+              aria-label={isPlaying ? 'Pausar' : 'Reproducir'}
+              title={isPlaying ? 'Pausar' : 'Reproducir'}
+              className={CONTROL_SM_PLAY}
+            >
+              <PlayPauseIcon playing={isPlaying} />
+            </button>
+            <button
+              type="button"
+              onClick={next}
+              disabled={!current || !canNext}
+              aria-label="Tema siguiente"
+              title="Tema siguiente"
+              className={CONTROL_SM}
+            >
+              <SkipIcon direction="forward" />
+            </button>
+            <button
+              type="button"
+              onClick={stop}
+              aria-label="Cerrar reproductor"
+              title="Cerrar reproductor"
+              className={CONTROL_SM}
+            >
+              <CloseIcon />
+            </button>
+          </div>
+        )}
+
+        {mini && !collapsed && (
           <div className="space-y-2 p-2.5">
             <div className="flex items-center gap-2">
               <span
@@ -668,28 +739,7 @@ function PlayerBar({
                 aria-label={isPlaying ? 'Pausar' : 'Reproducir'}
                 className={PLAY_BUTTON}
               >
-                {isPlaying ? (
-                  <svg
-                    viewBox="0 0 24 24"
-                    width="14"
-                    height="14"
-                    fill="currentColor"
-                    aria-hidden="true"
-                  >
-                    <rect x="6" y="4" width="4" height="16" rx="1.2" />
-                    <rect x="14" y="4" width="4" height="16" rx="1.2" />
-                  </svg>
-                ) : (
-                  <svg
-                    viewBox="0 0 24 24"
-                    width="13"
-                    height="13"
-                    fill="currentColor"
-                    aria-hidden="true"
-                  >
-                    <path d="M8 4.5v15l12-7.5z" />
-                  </svg>
-                )}
+                <PlayPauseIcon playing={isPlaying} />
               </button>
               <button
                 type="button"

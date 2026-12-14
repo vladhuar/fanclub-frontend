@@ -13,20 +13,19 @@ import { useEffect, useState, useSyncExternalStore, type RefObject } from 'react
 
 /** Separación entre cards y con los bordes de la ventana. */
 export const FLOATING_GAP = 12
-/** Ancho de la card mini (24rem). */
-export const MINI_CARD_WIDTH = 384
-/** Ancho del chat flotante en escritorio (22rem). */
+/** Ancho del chat flotante, el mismo de la card mini (22rem): van en columna. */
 export const CHAT_WIDTH = 352
 /** Debajo de este ancho el chat es una hoja de ancho completo. */
 export const NARROW_VIEWPORT = 768
 /**
- * Alto mínimo del panel del chat para que YouTube pinte el campo de escritura
- * y la línea legal. Medido con iframes del chat real: por debajo de ~400 px el
- * input queda fuera del recorte.
+ * Alto mínimo del panel del chat para que YouTube pinte el campo de escritura.
+ * Medido con iframes del chat real: a 300 px el campo se ve pero se corta la
+ * línea legal, a 360 px ya se ve todo. 380 deja el input usable en ventanas
+ * bajas sin renunciar a la card plegada.
  */
-export const CHAT_MIN_HEIGHT = 416
+export const CHAT_STACK_MIN = 380
 /** Alto cómodo con el chat reducido. */
-export const CHAT_COMFORT_HEIGHT = 416
+export const CHAT_COMFORT_HEIGHT = 440
 /** Alto con el chat ampliado. */
 export const CHAT_MAX_HEIGHT = 544
 
@@ -139,33 +138,48 @@ export function useFloatingCardHeight(
   }, [source, ref, enabled])
 }
 
+/**
+ * Tamaño del viewport de *layout*: `clientWidth`/`clientHeight` descuentan la
+ * barra de scroll, que es justo el área donde se ancla `position: fixed`.
+ * `innerWidth` la incluye y hacía que las cards sobresalieran por el borde.
+ */
+function measureViewport() {
+  if (typeof document === 'undefined') return { width: 1280, height: 800 }
+  const root = document.documentElement
+  return {
+    width: root.clientWidth || window.innerWidth,
+    height: root.clientHeight || window.innerHeight,
+  }
+}
+
 /** Tamaño de la ventana que se actualiza con zoom, redimensionado y giro. */
 export function useViewport() {
-  const [size, setSize] = useState(() =>
-    typeof window === 'undefined'
-      ? { width: 1280, height: 800 }
-      : { width: window.innerWidth, height: window.innerHeight },
-  )
+  const [size, setSize] = useState(measureViewport)
 
   useEffect(() => {
     const update = () => {
-      const width = window.innerWidth
-      const height = window.innerHeight
+      const next = measureViewport()
       setSize((previous) =>
-        previous.width === width && previous.height === height ? previous : { width, height },
+        previous.width === next.width && previous.height === next.height ? previous : next,
       )
     }
 
-    // `resize` cubre el redimensionado y el zoom del navegador; `visualViewport`
-    // añade los cambios de la barra del navegador en móvil.
+    // `resize` cubre el redimensionado y el zoom; `visualViewport` añade los
+    // cambios de la barra del navegador en móvil. El observer del documento
+    // atrapa lo que no dispara `resize`: la aparición de la barra de scroll,
+    // que cambia `clientWidth`, y los cambios de zoom del navegador.
     window.addEventListener('resize', update)
     window.addEventListener('orientationchange', update)
     const viewport = window.visualViewport
     viewport?.addEventListener('resize', update)
+    const observer = new ResizeObserver(update)
+    observer.observe(document.documentElement)
+    update()
     return () => {
       window.removeEventListener('resize', update)
       window.removeEventListener('orientationchange', update)
       viewport?.removeEventListener('resize', update)
+      observer.disconnect()
     }
   }, [])
 
@@ -209,10 +223,10 @@ interface LayoutInput {
  * Coloca el chat flotante respecto a la card mini:
  *
  * 1. Pantallas estrechas: hoja de ancho completo y la card mini se oculta.
- * 2. Si caben uno al lado del otro, el chat va a la izquierda de la card mini
- *    y los dos conservan su tamaño completo.
- * 3. Si no caben en horizontal pero sí apilados, el chat se pone encima.
- * 4. Si no cabe de ninguna forma, el chat toma todo el alto y la card se oculta.
+ * 2. El chat se apila **encima** de la card mini, en la misma columna de la
+ *    derecha, con la card plegada (solo su barra de controles).
+ * 3. Si el hueco no llega al mínimo de YouTube, el chat toma todo el alto y la
+ *    card se oculta mientras el chat esté abierto; el audio sigue sonando.
  */
 export function layoutFloatingChat({
   viewportWidth,
@@ -223,38 +237,26 @@ export function layoutFloatingChat({
   const gap = FLOATING_GAP
   const bottomGap = gap + readSafeAreaBottom()
   const fullWidth = Math.max(240, viewportWidth - gap * 2)
-  const height = Math.min(maxHeight, Math.max(240, viewportHeight - bottomGap - gap))
+  const room = Math.max(240, viewportHeight - bottomGap - gap)
 
   if (viewportWidth < NARROW_VIEWPORT) {
     return {
       right: gap,
       bottom: bottomGap,
       width: fullWidth,
-      height,
+      height: Math.min(maxHeight, room),
       suppressMini: miniHeight > 0,
     }
   }
 
-  const miniWidth = Math.min(MINI_CARD_WIDTH, fullWidth)
-  const chatWidth = Math.min(CHAT_WIDTH, fullWidth)
-  const sideBySide = gap + miniWidth + gap + chatWidth + gap
-
-  if (miniHeight > 0 && viewportWidth >= sideBySide) {
-    return {
-      right: gap + miniWidth + gap,
-      bottom: bottomGap,
-      width: chatWidth,
-      height,
-      suppressMini: false,
-    }
-  }
-
+  const width = Math.min(CHAT_WIDTH, fullWidth)
   const stacked = viewportHeight - bottomGap - miniHeight - gap - gap
-  if (miniHeight > 0 && stacked >= CHAT_MIN_HEIGHT) {
+
+  if (miniHeight > 0 && stacked >= CHAT_STACK_MIN) {
     return {
       right: gap,
       bottom: bottomGap + miniHeight + gap,
-      width: chatWidth,
+      width,
       height: Math.min(maxHeight, stacked),
       suppressMini: false,
     }
@@ -263,8 +265,8 @@ export function layoutFloatingChat({
   return {
     right: gap,
     bottom: bottomGap,
-    width: chatWidth,
-    height,
+    width,
+    height: Math.min(maxHeight, room),
     suppressMini: miniHeight > 0,
   }
 }
