@@ -87,6 +87,7 @@ export function Layout() {
   return (
     <div className="flex min-h-screen flex-col bg-ink text-paper">
       <header
+        id="site-header"
         className="sticky z-[70] border-b border-line bg-ink/90 backdrop-blur"
         style={{ top: 'env(safe-area-inset-top, 0px)' }}
       >

@@ -18,6 +18,7 @@ import {
   layoutFloatingChat,
   setFloatingChat,
   useFloatingLayout,
+  useFloatingTopInset,
   useViewport,
 } from '../lib/floatingLayout'
 import { liveChatUrl, liveWatchUrl } from '../lib/live'
@@ -57,6 +58,7 @@ export function LiveChatProvider({ children }: { children: ReactNode }) {
   const location = useLocation()
   const { data } = useLiveConfig()
   const { width: viewportWidth, height: viewportHeight } = useViewport()
+  const topInset = useFloatingTopInset()
   const { miniHeight } = useFloatingLayout()
 
   const docked = location.pathname === DOCKED_PATH
@@ -102,9 +104,10 @@ export function LiveChatProvider({ children }: { children: ReactNode }) {
         viewportWidth,
         viewportHeight,
         miniHeight,
+        topInset,
         maxHeight: expanded ? CHAT_MAX_HEIGHT : CHAT_COMFORT_HEIGHT,
       }),
-    [expanded, miniHeight, viewportHeight, viewportWidth],
+    [expanded, miniHeight, topInset, viewportHeight, viewportWidth],
   )
 
   const recompute = useCallback(() => {

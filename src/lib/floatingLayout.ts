@@ -22,6 +22,10 @@ export const MINI_CARD_WIDTH = 384
 export const CHAT_WIDTH = 384
 /** Debajo de este ancho el chat es una hoja de ancho completo. */
 export const NARROW_VIEWPORT = 768
+/** Alto mínimo para apilar el chat sobre la card mini en móvil. */
+export const CHAT_NARROW_MIN = 240
+/** Cabecera fija de la página: el chat apilado en móvil no se mete debajo. */
+const SITE_HEADER_ID = 'site-header'
 /**
  * Ancho mínimo para poner la card a la izquierda del chat: card, separación,
  * chat y los dos márgenes de la ventana.
@@ -207,6 +211,37 @@ export function useViewport() {
   return size
 }
 
+/** Borde inferior de la cabecera fija (0 si todavía no está montada). */
+function readTopInset(): number {
+  if (typeof document === 'undefined') return 0
+  const header = document.getElementById(SITE_HEADER_ID)
+  return header ? Math.max(0, Math.round(header.getBoundingClientRect().bottom)) : 0
+}
+
+/**
+ * Mide la cabecera fija para que el chat de móvil empiece por debajo de ella
+ * y no quede tapado por la barra de navegación.
+ */
+export function useFloatingTopInset(): number {
+  const [inset, setInset] = useState(readTopInset)
+
+  useEffect(() => {
+    const header = document.getElementById(SITE_HEADER_ID)
+    if (!header) return
+    const report = () => setInset(readTopInset())
+    report()
+    const observer = new ResizeObserver(report)
+    observer.observe(header)
+    window.addEventListener('resize', report)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('resize', report)
+    }
+  }, [])
+
+  return inset
+}
+
 /** Insets del sistema (muesca y barra de gestos). */
 let safeAreaBottom: number | null = null
 
@@ -242,12 +277,16 @@ interface LayoutInput {
   miniHeight: number
   /** Alto máximo según el estado (reducido o ampliado). */
   maxHeight: number
+  /** Borde inferior de la cabecera fija; en móvil el chat no se mete debajo. */
+  topInset?: number
 }
 
 /**
  * Coloca el chat flotante respecto a la card mini:
  *
- * 1. Pantallas estrechas: hoja de ancho completo y la card mini se oculta.
+ * 1. Pantallas estrechas: el chat va a ancho completo **encima** de la card
+ *    mini, así el video sigue visible abajo. Si no hay hueco para los dos, el
+ *    chat toma el alto y la card se oculta mientras esté abierto.
  * 2. El chat se apila **encima** de la card mini, en la misma columna de la
  *    derecha, con la card plegada (solo su barra de controles).
  * 3. Si la ventana no da el alto necesario pero sí el ancho (1024x768 al 100 %
@@ -264,6 +303,7 @@ export function layoutFloatingChat({
   viewportHeight,
   miniHeight,
   maxHeight,
+  topInset = 0,
 }: LayoutInput): FloatingChatLayout {
   const gap = FLOATING_GAP
   const bottomGap = gap + readSafeAreaBottom()
@@ -271,11 +311,30 @@ export function layoutFloatingChat({
   const room = Math.max(240, viewportHeight - bottomGap - gap)
 
   if (viewportWidth < NARROW_VIEWPORT) {
+    // En móvil el chat nunca tapa el reproductor: se apila encima de la card
+    // mini y el video queda visible debajo. Se descuenta la cabecera fija para
+    // que el panel y sus botones no terminen detrás de ella.
+    const topGap = gap + Math.max(0, topInset)
+    const narrowRoom = Math.max(240, viewportHeight - bottomGap - topGap)
+    const stacked = viewportHeight - bottomGap - miniHeight - topGap - gap
+
+    if (miniHeight > 0 && stacked >= CHAT_NARROW_MIN) {
+      return {
+        right: gap,
+        bottom: bottomGap + miniHeight + gap,
+        width: fullWidth,
+        height: Math.min(maxHeight, stacked),
+        suppressMini: false,
+        sideBySide: false,
+        miniOffset: 0,
+      }
+    }
+
     return {
       right: gap,
       bottom: bottomGap,
       width: fullWidth,
-      height: Math.min(maxHeight, room),
+      height: Math.min(maxHeight, narrowRoom),
       suppressMini: miniHeight > 0,
       sideBySide: false,
       miniOffset: 0,
