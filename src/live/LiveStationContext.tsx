@@ -382,6 +382,11 @@ const CONTROL =
   'grid h-7 w-7 shrink-0 place-items-center rounded-full border border-line text-paper transition-colors hover:border-brand hover:text-brand'
 const PLAY_BUTTON =
   'grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand text-ink transition-colors hover:bg-white'
+/** Controles de la card plegada: caben en una sola fila de ~32 px. */
+const CONTROL_SM =
+  'grid h-6 w-6 shrink-0 place-items-center rounded-full border border-line text-paper transition-colors hover:border-brand hover:text-brand'
+const CONTROL_SM_PLAY =
+  'grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand text-ink transition-colors hover:bg-white'
 
 /**
  * El nodo del iframe se mantiene siempre en el mismo lugar del árbol. Cambiar
@@ -409,6 +414,11 @@ function LiveStationBar({
   const visible = (docked || mini) && !hiddenByChat
   const shellRef = useRef<HTMLDivElement>(null)
   useFloatingCardHeight('live', shellRef, asMini && mini)
+  // Al abrir el chat la card se pliega a su barra de controles para dejarle el
+  // alto; al cerrarlo vuelve a su tamaño completo. El video de YouTube nunca se
+  // toca: solo se pliega nuestro pie, igual que en la card de música.
+  const [collapsed, setCollapsed] = useState(false)
+  useEffect(() => setCollapsed(chatOpen), [chatOpen])
   // En ventanas bajas el chat va a la derecha y la card se aparta a su izquierda.
   const style: CSSProperties =
     asMini && miniOffset ? { ...shellStyle, right: `calc(0.75rem + ${miniOffset}px)` } : shellStyle
@@ -442,7 +452,60 @@ function LiveStationBar({
           <div ref={mediaRef} className="h-full w-full" />
         </div>
 
-        {asMini && visible && (
+        {asMini && collapsed && (
+          <div className="flex items-center gap-1.5 px-2 py-1">
+            <span
+              className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                playing ? 'animate-pulse bg-brand' : 'bg-mute'
+              }`}
+              aria-hidden="true"
+            />
+            <p className="shrink-0 text-[10px] font-bold uppercase tracking-[0.14em] text-brand">
+              {error
+                ? 'No disponible'
+                : !ready
+                  ? 'Cargando…'
+                  : playing
+                    ? 'En vivo'
+                    : 'En pausa'}
+            </p>
+            <p
+              className="min-w-0 flex-1 truncate text-[10px] font-bold uppercase tracking-wide text-paper"
+              title={title}
+            >
+              {title}
+            </p>
+            <button
+              type="button"
+              onClick={toggle}
+              aria-label={playing ? 'Pausar la estación' : 'Reproducir la estación'}
+              title={playing ? 'Pausar la estación' : 'Reproducir la estación'}
+              className={CONTROL_SM_PLAY}
+            >
+              {playing ? <PauseIcon size={11} /> : <PlayIcon size={11} />}
+            </button>
+            <button
+              type="button"
+              onClick={() => setCollapsed(false)}
+              aria-label="Mostrar todos los controles"
+              title="Mostrar todos los controles"
+              className={CONTROL_SM}
+            >
+              <ChevronIcon direction="up" />
+            </button>
+            <button
+              type="button"
+              onClick={stop}
+              aria-label="Cerrar la estación"
+              title="Cerrar la estación"
+              className={CONTROL_SM}
+            >
+              <CloseIcon />
+            </button>
+          </div>
+        )}
+
+        {asMini && !collapsed && (
           <div className="space-y-2 p-2.5">
             <div className="flex items-center gap-2">
               <span
@@ -533,11 +596,36 @@ function PlayIcon({ size = 26 }: { size?: number }) {
   )
 }
 
-function PauseIcon() {
+function PauseIcon({ size = 14 }: { size?: number }) {
   return (
-    <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true">
+    <svg
+      viewBox="0 0 24 24"
+      width={size}
+      height={size}
+      fill="currentColor"
+      aria-hidden="true"
+    >
       <rect x="6" y="4" width="4" height="16" rx="1.2" />
       <rect x="14" y="4" width="4" height="16" rx="1.2" />
+    </svg>
+  )
+}
+
+/** Chevron para plegar/desplegar el pie de la card mini. */
+function ChevronIcon({ direction }: { direction: 'up' | 'down' }) {
+  return (
+    <svg
+      viewBox="0 0 20 20"
+      width="12"
+      height="12"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d={direction === 'up' ? 'M5 12l5-5 5 5' : 'M5 8l5 5 5-5'} />
     </svg>
   )
 }
