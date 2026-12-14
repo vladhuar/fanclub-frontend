@@ -131,7 +131,7 @@ export function LiveChatProvider({ children }: { children: ReactNode }) {
 
     // Si hay reproductor mini y chat flotante en móvil (<768px), ajusta alturas para que quepan los dos.
     // El chat ocupa la mayor parte y el reproductor se fija abajo a la derecha.
-    if (playerMode === 'mini' && !docked && window.innerWidth < 768) {
+    if (playerMode === 'mini' && !docked && window.innerWidth < 820) {
       setShellStyle({
         position: 'fixed',
         right: '1rem',
