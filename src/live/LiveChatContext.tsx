@@ -15,6 +15,7 @@ import { useLocation } from 'react-router-dom'
 import {
   CHAT_COMFORT_HEIGHT,
   CHAT_MAX_HEIGHT,
+  NARROW_VIEWPORT,
   layoutFloatingChat,
   setFloatingChat,
   useFloatingLayout,
@@ -222,6 +223,9 @@ export function LiveChatProvider({ children }: { children: ReactNode }) {
 
   const videoId = data?.videoId ?? null
   const hostname = typeof window === 'undefined' ? '' : window.location.hostname
+  // En móvil la card flotante no lleva barra de título: el iframe gana ese alto
+  // y solo queda una × superpuesta para cerrar.
+  const compact = floating && viewportWidth < NARROW_VIEWPORT
 
   return (
     <LiveChatContext.Provider value={value}>
@@ -238,54 +242,66 @@ export function LiveChatProvider({ children }: { children: ReactNode }) {
               open ? 'shadow-[0_12px_32px_rgba(0,0,0,0.45)]' : ''
             }`}
           >
-            <header className="flex shrink-0 items-center justify-between gap-2 border-b border-line px-3 py-2">
-              <h2 className="text-[10px] font-bold uppercase tracking-[0.16em] text-mute">
-                Chat en vivo
-              </h2>
-              <div className="flex items-center gap-1">
-                <button
-                  type="button"
-                  onClick={toggleExpanded}
-                  aria-label={expanded ? 'Reducir chat' : 'Ampliar chat'}
-                  title={expanded ? 'Reducir chat' : 'Ampliar chat'}
-                  className="grid h-7 w-7 place-items-center rounded-md border border-line text-mute transition-colors hover:border-brand hover:text-brand"
-                >
-                  {expanded ? <ChevronIcon direction="down" /> : <ChevronIcon direction="up" />}
-                </button>
-                <a
-                  href={liveWatchUrl(videoId)}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label="Abrir en YouTube"
-                  title="Abrir en YouTube"
-                  className="grid h-7 w-7 place-items-center rounded-md border border-line text-[11px] text-mute transition-colors hover:border-brand hover:text-brand"
-                >
-                  ↗
-                </a>
-                {docked && open && (
+            {compact ? (
+              <button
+                type="button"
+                onClick={close}
+                aria-label="Cerrar chat"
+                title="Cerrar chat"
+                className="absolute right-2 top-2 z-10 grid h-8 w-8 place-items-center rounded-full border border-line bg-ink/80 text-base leading-none text-paper shadow-[0_4px_12px_rgba(0,0,0,0.45)] backdrop-blur transition-colors hover:border-brand hover:text-brand"
+              >
+                ×
+              </button>
+            ) : (
+              <header className="flex shrink-0 items-center justify-between gap-2 border-b border-line px-3 py-2">
+                <h2 className="text-[10px] font-bold uppercase tracking-[0.16em] text-mute">
+                  Chat en vivo
+                </h2>
+                <div className="flex items-center gap-1">
                   <button
                     type="button"
-                    onClick={dock}
-                    aria-label="Acoplar chat"
-                    title="Acoplar chat"
+                    onClick={toggleExpanded}
+                    aria-label={expanded ? 'Reducir chat' : 'Ampliar chat'}
+                    title={expanded ? 'Reducir chat' : 'Ampliar chat'}
                     className="grid h-7 w-7 place-items-center rounded-md border border-line text-mute transition-colors hover:border-brand hover:text-brand"
                   >
-                    <DockIcon />
+                    {expanded ? <ChevronIcon direction="down" /> : <ChevronIcon direction="up" />}
                   </button>
-                )}
-                {!docked && (
-                  <button
-                    type="button"
-                    onClick={close}
-                    aria-label="Cerrar chat"
-                    title="Cerrar chat"
-                    className="grid h-7 w-7 place-items-center rounded-md border border-line text-sm text-mute transition-colors hover:border-brand hover:text-brand"
+                  <a
+                    href={liveWatchUrl(videoId)}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label="Abrir en YouTube"
+                    title="Abrir en YouTube"
+                    className="grid h-7 w-7 place-items-center rounded-md border border-line text-[11px] text-mute transition-colors hover:border-brand hover:text-brand"
                   >
-                    ×
-                  </button>
-                )}
-              </div>
-            </header>
+                    ↗
+                  </a>
+                  {docked && open && (
+                    <button
+                      type="button"
+                      onClick={dock}
+                      aria-label="Acoplar chat"
+                      title="Acoplar chat"
+                      className="grid h-7 w-7 place-items-center rounded-md border border-line text-mute transition-colors hover:border-brand hover:text-brand"
+                    >
+                      <DockIcon />
+                    </button>
+                  )}
+                  {!docked && (
+                    <button
+                      type="button"
+                      onClick={close}
+                      aria-label="Cerrar chat"
+                      title="Cerrar chat"
+                      className="grid h-7 w-7 place-items-center rounded-md border border-line text-sm text-mute transition-colors hover:border-brand hover:text-brand"
+                    >
+                      ×
+                    </button>
+                  )}
+                </div>
+              </header>
+            )}
 
             <div className="relative min-h-0 flex-1">
               <iframe
