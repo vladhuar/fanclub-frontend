@@ -129,6 +129,20 @@ export function LiveChatProvider({ children }: { children: ReactNode }) {
     const musicMini = playerMode === 'mini' && focused !== 'live'
     const hasMini = musicMini || liveMini
 
+    // Si hay reproductor mini y chat flotante en móvil (<768px), ajusta alturas para que quepan los dos.
+    // El chat ocupa la mayor parte y el reproductor se fija abajo a la derecha.
+    if (playerMode === 'mini' && !docked && window.innerWidth < 768) {
+      setShellStyle({
+        position: 'fixed',
+        right: '1rem',
+        bottom: 'calc(1.5rem + env(safe-area-inset-bottom, 0px))',
+        width: 'calc(100vw - 2rem)',
+        height: `min(${expanded ? EXPANDED_HEIGHT : COMPACT_HEIGHT}, calc(100dvh - 4.5rem))`,
+        zIndex: 65,
+      })
+      return
+    }
+
     setShellStyle({
       position: 'fixed',
       right: '0.75rem',

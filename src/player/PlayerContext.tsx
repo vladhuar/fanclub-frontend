@@ -92,8 +92,9 @@ const HIDDEN_STYLE: CSSProperties = {
 const MINI_STYLE: CSSProperties = {
   position: 'fixed',
   right: '0.75rem',
-  bottom: 'calc(0.75rem + env(safe-area-inset-bottom, 0px))',
+  bottom: 'calc(2.5rem + env(safe-area-inset-bottom, 0px))',
   width: 'min(24rem, calc(100vw - 1.5rem))',
+  height: 'calc(3rem)',
   zIndex: 60,
 }
 

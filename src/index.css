@@ -29,6 +29,8 @@ html {
   /* Evita que iOS agrande el texto al girar el dispositivo. */
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  /* Evita el scroll horizontal en móviles por elementos position: fixed fuera del viewport */
+  overflow-x: clip;
 }
 
 body {
