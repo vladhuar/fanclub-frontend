@@ -13,6 +13,7 @@ import {
 } from 'react'
 import { createPortal } from 'react-dom'
 import { useLocation } from 'react-router-dom'
+import { useFloatingCardHeight, useFloatingLayout } from '../lib/floatingLayout'
 import { blurPlayer, focusPlayer, useFocusedPlayer } from '../lib/mediaFocus'
 import { loadYouTubeApi, type YTPlayer, type YouTubeWindow } from '../lib/youtube'
 
@@ -92,9 +93,8 @@ const HIDDEN_STYLE: CSSProperties = {
 const MINI_STYLE: CSSProperties = {
   position: 'fixed',
   right: '0.75rem',
-  bottom: 'calc(2.5rem + env(safe-area-inset-bottom, 0px))',
+  bottom: 'calc(0.75rem + env(safe-area-inset-bottom, 0px))',
   width: 'min(24rem, calc(100vw - 1.5rem))',
-  height: 'calc(3rem)',
   zIndex: 60,
 }
 
@@ -584,8 +584,13 @@ function PlayerBar({
 
   const focused = useFocusedPlayer()
   const mini = mode === 'mini'
+  const { chatOpen, suppressMini } = useFloatingLayout()
+  const shellRef = useRef<HTMLDivElement>(null)
+  // La música sigue sonando aunque la card se oculte para dejar sitio al chat.
+  const hiddenByChat = mini && chatOpen && suppressMini
   // Con el directo en foco, la card de música se oculta (su audio queda pausado).
-  const visible = mode !== 'hidden' && !(mini && focused === 'live')
+  const visible = mode !== 'hidden' && !(mini && focused === 'live') && !hiddenByChat
+  useFloatingCardHeight('music', shellRef, mini && focused !== 'live')
 
   // Enlace de respaldo: el video actual o, en modo playlist, la lista.
   const watchUrl = current?.videoId
@@ -604,7 +609,7 @@ function PlayerBar({
     .join(' ')
 
   return (
-    <div style={shellStyle} aria-hidden={!visible} className={shellClasses}>
+    <div ref={shellRef} style={shellStyle} aria-hidden={!visible} className={shellClasses}>
       <div className={mini ? 'flex flex-col' : 'h-full w-full'}>
         {/* El iframe es el primer hijo en ambos modos: no se remonta al pasar
             de la tarjeta de la discografía a la card flotante. */}

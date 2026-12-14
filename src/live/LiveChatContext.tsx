@@ -12,24 +12,18 @@ import {
 } from 'react'
 import { createPortal } from 'react-dom'
 import { useLocation } from 'react-router-dom'
-import { useFocusedPlayer } from '../lib/mediaFocus'
+import {
+  CHAT_COMFORT_HEIGHT,
+  CHAT_MAX_HEIGHT,
+  layoutFloatingChat,
+  setFloatingChat,
+  useFloatingLayout,
+  useViewport,
+} from '../lib/floatingLayout'
 import { liveChatUrl, liveWatchUrl } from '../lib/live'
-import { usePlayer } from '../player/PlayerContext'
 import { useLiveConfig } from './useLiveConfig'
-import { useLiveStation } from './LiveStationContext'
 
 const DOCKED_PATH = '/en-vivo'
-
-/**
- * YouTube impone un mínimo de 320 px dentro del iframe del chat; la card suma
- * la cabecera, así que 24 rem garantizan que el campo de escritura se vea.
- */
-const COMPACT_HEIGHT = '24rem'
-/** Alto aproximado para ocho mensajes visibles. */
-const EXPANDED_HEIGHT = '34rem'
-const BASE_BOTTOM = '0.75rem + env(safe-area-inset-bottom, 0px)'
-/** Alto aproximado de la card mini de música o del directo (video 200 + pie). */
-const MINI_CARD_HEIGHT = '19.5rem'
 
 interface LiveChatContextValue {
   /** Hay un directo configurado y el chat está habilitado. */
@@ -61,10 +55,9 @@ const LiveChatContext = createContext<LiveChatContextValue | null>(null)
  */
 export function LiveChatProvider({ children }: { children: ReactNode }) {
   const location = useLocation()
-  const { mode: playerMode } = usePlayer()
-  const { mini: liveMini } = useLiveStation()
   const { data } = useLiveConfig()
-  const focused = useFocusedPlayer()
+  const { width: viewportWidth, height: viewportHeight } = useViewport()
+  const { miniHeight } = useFloatingLayout()
 
   const docked = location.pathname === DOCKED_PATH
   const available = Boolean(data?.enabled && data.chat && data.videoId)
@@ -102,6 +95,18 @@ export function LiveChatProvider({ children }: { children: ReactNode }) {
     setSlot(element)
   }, [])
 
+  // El chat no decide por su cuenta cuánto mide la card mini: se mide la real.
+  const layout = useMemo(
+    () =>
+      layoutFloatingChat({
+        viewportWidth,
+        viewportHeight,
+        miniHeight,
+        maxHeight: expanded ? CHAT_MAX_HEIGHT : CHAT_COMFORT_HEIGHT,
+      }),
+    [expanded, miniHeight, viewportHeight, viewportWidth],
+  )
+
   const recompute = useCallback(() => {
     if (!visible) {
       setShellStyle(null)
@@ -124,40 +129,29 @@ export function LiveChatProvider({ children }: { children: ReactNode }) {
       return
     }
 
-    // Solo hay una card mini visible: la del reproductor que tiene el foco
-    // (música o directo). El chat se apila encima de esa, no de las dos.
-    const musicMini = playerMode === 'mini' && focused !== 'live'
-    const hasMini = musicMini || liveMini
-
-    // Si hay reproductor mini y chat flotante en móvil (<768px), ajusta alturas para que quepan los dos.
-    // El chat ocupa la mayor parte y el reproductor se fija abajo a la derecha.
-    if (playerMode === 'mini' && !docked && window.innerWidth < 820) {
-      setShellStyle({
-        position: 'fixed',
-        right: '1rem',
-        bottom: 'calc(1.5rem + env(safe-area-inset-bottom, 0px))',
-        width: 'calc(100vw - 2rem)',
-        height: `min(${expanded ? EXPANDED_HEIGHT : COMPACT_HEIGHT}, calc(100dvh - 4.5rem))`,
-        zIndex: 65,
-      })
-      return
-    }
-
     setShellStyle({
       position: 'fixed',
-      right: '0.75rem',
-      bottom: `calc(${BASE_BOTTOM} + ${hasMini ? MINI_CARD_HEIGHT : '0rem'})`,
-      width: 'min(22rem, calc(100vw - 1.5rem))',
-      height: `min(${expanded ? EXPANDED_HEIGHT : COMPACT_HEIGHT}, calc(100vh - ${
-        hasMini ? '21rem' : '7rem'
-      }))`,
-      zIndex: 60,
+      right: layout.right,
+      bottom: layout.bottom,
+      width: layout.width,
+      height: layout.height,
+      zIndex: 62,
     })
-  }, [docked, expanded, focused, liveMini, open, playerMode, slot, visible])
+  }, [docked, layout, open, slot, visible])
 
   useLayoutEffect(() => {
     recompute()
   }, [recompute])
+
+  // El chat flotante comparte espacio con la card mini. Se publica su estado
+  // para que el reproductor se oculte solo cuando de verdad no cabe.
+  const floating = visible && !(docked && !open)
+
+  useEffect(() => {
+    setFloatingChat(floating, floating && layout.suppressMini)
+  }, [floating, layout.suppressMini])
+
+  useEffect(() => () => setFloatingChat(false, false), [])
 
   // El slot cambia de tamaño al colapsar/expandir o al redimensionar la
   // ventana; se vuelve a medir para mantener el iframe encima.

@@ -14,6 +14,7 @@ import {
 import { createPortal } from 'react-dom'
 import { Link, useLocation } from 'react-router-dom'
 import { livePlayerErrorMessage, liveWatchUrl } from '../lib/live'
+import { useFloatingCardHeight, useFloatingLayout } from '../lib/floatingLayout'
 import { blurPlayer, focusPlayer, useFocusedPlayer } from '../lib/mediaFocus'
 import {
   YT_PAUSED,
@@ -397,10 +398,15 @@ function LiveStationBar({
   title: string
 }) {
   const { docked, mini, playing, ready, error, toggle, stop } = useLiveStation()
+  const { chatOpen, suppressMini } = useFloatingLayout()
   // `mini` (del contexto) indica si la card flotante se ve; el diseño de la
   // card depende solo de la ruta, no del foco.
   const asMini = !docked
-  const visible = docked || mini
+  // El audio sigue sonando aunque la card se oculte para dejar sitio al chat.
+  const hiddenByChat = asMini && chatOpen && suppressMini
+  const visible = (docked || mini) && !hiddenByChat
+  const shellRef = useRef<HTMLDivElement>(null)
+  useFloatingCardHeight('live', shellRef, asMini && mini)
 
   const shellClasses = [
     asMini
@@ -414,6 +420,7 @@ function LiveStationBar({
   return (
     <div
       id={asMini ? 'liveStationMini' : 'liveStationPanel'}
+      ref={shellRef}
       style={shellStyle}
       aria-hidden={!visible}
       className={shellClasses}
