@@ -94,9 +94,10 @@ const MINI_STYLE: CSSProperties = {
   position: 'fixed',
   right: '0.75rem',
   bottom: 'calc(0.75rem + env(safe-area-inset-bottom, 0px))',
-  // Mismo ancho que el chat flotante: comparten columna, el chat encima.
+  // 24rem (igual que el chat): el video queda en 216 px y YouTube mantiene sus
+  // controles normales, no la barra compacta que aparece al ras de 200.
   // `100%` en un elemento fijo descuenta la barra de scroll (a diferencia de 100vw).
-  width: 'min(22rem, calc(100% - 1.5rem))',
+  width: 'min(24rem, calc(100% - 1.5rem))',
   zIndex: 60,
 }
 
@@ -577,6 +578,24 @@ function CloseIcon() {
   )
 }
 
+function ChevronIcon({ direction }: { direction: 'up' | 'down' }) {
+  return (
+    <svg
+      viewBox="0 0 20 20"
+      width="12"
+      height="12"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d={direction === 'up' ? 'M5 12l5-5 5 5' : 'M5 8l5 5 5-5'} />
+    </svg>
+  )
+}
+
 /**
  * El iframe se monta siempre en el mismo nodo: cambiar entre "acoplado" y
  * "card flotante" solo altera clases, así que el video no se recarga ni se
@@ -604,7 +623,7 @@ function PlayerBar({
 
   const focused = useFocusedPlayer()
   const mini = mode === 'mini'
-  const { chatOpen, suppressMini } = useFloatingLayout()
+  const { chatOpen, suppressMini, miniOffset } = useFloatingLayout()
   const shellRef = useRef<HTMLDivElement>(null)
   // Al abrir el chat la card se pliega a su barra de controles para dejarle el
   // alto; al cerrarlo vuelve a su tamaño completo. El video de YouTube nunca se
@@ -616,6 +635,9 @@ function PlayerBar({
   // Con el directo en foco, la card de música se oculta (su audio queda pausado).
   const visible = mode !== 'hidden' && !(mini && focused === 'live') && !hiddenByChat
   useFloatingCardHeight('music', shellRef, mini && focused !== 'live')
+  // En ventanas bajas el chat va a la derecha y la card se aparta a su izquierda.
+  const style: CSSProperties =
+    mini && miniOffset ? { ...shellStyle, right: `calc(0.75rem + ${miniOffset}px)` } : shellStyle
 
   // Enlace de respaldo: el video actual o, en modo playlist, la lista.
   const watchUrl = current?.videoId
@@ -634,7 +656,7 @@ function PlayerBar({
     .join(' ')
 
   return (
-    <div ref={shellRef} style={shellStyle} aria-hidden={!visible} className={shellClasses}>
+    <div ref={shellRef} style={style} aria-hidden={!visible} className={shellClasses}>
       <div className={mini ? 'flex flex-col' : 'h-full w-full'}>
         {/* El iframe es el primer hijo en ambos modos: no se remonta al pasar
             de la tarjeta de la discografía a la card flotante. */}
@@ -681,6 +703,15 @@ function PlayerBar({
               className={CONTROL_SM}
             >
               <SkipIcon direction="forward" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setCollapsed(false)}
+              aria-label="Mostrar todos los controles"
+              title="Mostrar todos los controles"
+              className={CONTROL_SM}
+            >
+              <ChevronIcon direction="up" />
             </button>
             <button
               type="button"
@@ -764,10 +795,20 @@ function PlayerBar({
 
               <button
                 type="button"
+                onClick={() => setCollapsed(true)}
+                aria-label="Ocultar controles"
+                title="Ocultar controles"
+                className={`${CONTROL} ml-auto`}
+              >
+                <ChevronIcon direction="down" />
+              </button>
+
+              <button
+                type="button"
                 onClick={stop}
                 aria-label="Cerrar reproductor"
                 title="Cerrar reproductor"
-                className={`${CONTROL} ml-auto`}
+                className={CONTROL}
               >
                 <CloseIcon />
               </button>

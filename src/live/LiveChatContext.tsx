@@ -148,8 +148,8 @@ export function LiveChatProvider({ children }: { children: ReactNode }) {
   const floating = visible && !(docked && !open)
 
   useEffect(() => {
-    setFloatingChat(floating, floating && layout.suppressMini)
-  }, [floating, layout.suppressMini])
+    setFloatingChat(floating, floating && layout.suppressMini, floating ? layout.miniOffset : 0)
+  }, [floating, layout.miniOffset, layout.suppressMini])
 
   useEffect(() => () => setFloatingChat(false, false), [])
 

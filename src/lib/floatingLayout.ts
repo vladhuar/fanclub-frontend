@@ -13,17 +13,27 @@ import { useEffect, useState, useSyncExternalStore, type RefObject } from 'react
 
 /** Separación entre cards y con los bordes de la ventana. */
 export const FLOATING_GAP = 12
-/** Ancho del chat flotante, el mismo de la card mini (22rem): van en columna. */
-export const CHAT_WIDTH = 352
+/**
+ * Ancho de la card mini (24rem). El video queda en 216 px, cómodo dentro del
+ * mínimo de 200x200 de YouTube: con menos se activa su barra compacta.
+ */
+export const MINI_CARD_WIDTH = 384
+/** Ancho del chat flotante en escritorio: el mismo de la card mini (24rem). */
+export const CHAT_WIDTH = 384
 /** Debajo de este ancho el chat es una hoja de ancho completo. */
 export const NARROW_VIEWPORT = 768
 /**
- * Alto mínimo del panel del chat para que YouTube pinte el campo de escritura.
- * Medido con iframes del chat real: a 300 px el campo se ve pero se corta la
- * línea legal, a 360 px ya se ve todo. 380 deja el input usable en ventanas
- * bajas sin renunciar a la card plegada.
+ * Ancho mínimo para poner la card a la izquierda del chat: card, separación,
+ * chat y los dos márgenes de la ventana.
  */
-export const CHAT_STACK_MIN = 380
+export const SIDE_BY_SIDE_MIN_WIDTH = MINI_CARD_WIDTH + CHAT_WIDTH + FLOATING_GAP * 3
+/**
+ * Alto mínimo del panel del chat para que YouTube pinte el campo de escritura
+ * y la línea legal completa. Medido con iframes del chat real: a 360 px de
+ * iframe ya se ve todo; por debajo de ~300 se corta la línea legal. 405 de
+ * panel deja el iframe en ~358 px, así que cuando se apila nunca se recorta.
+ */
+export const CHAT_STACK_MIN = 405
 /** Alto cómodo con el chat reducido. */
 export const CHAT_COMFORT_HEIGHT = 440
 /** Alto con el chat ampliado. */
@@ -38,6 +48,11 @@ interface FloatingSnapshot {
   chatOpen: boolean
   /** El chat necesita todo el alto: la card mini se oculta mientras esté abierto. */
   suppressMini: boolean
+  /**
+   * Cuánto se desplaza la card mini desde la derecha cuando el chat va a su
+   * lado (0 = comparten columna, el chat encima).
+   */
+  miniOffset: number
 }
 
 const EMPTY: FloatingSnapshot = {
@@ -45,12 +60,14 @@ const EMPTY: FloatingSnapshot = {
   miniVisible: false,
   chatOpen: false,
   suppressMini: false,
+  miniOffset: 0,
 }
 
 let snapshot: FloatingSnapshot = EMPTY
 const heights = new Map<string, number>()
 let chatOpen = false
 let suppressMini = false
+let miniOffset = 0
 const listeners = new Set<() => void>()
 
 function publish() {
@@ -63,12 +80,14 @@ function publish() {
     miniVisible: miniHeight > 0,
     chatOpen,
     suppressMini,
+    miniOffset,
   }
   if (
     next.miniHeight === snapshot.miniHeight &&
     next.miniVisible === snapshot.miniVisible &&
     next.chatOpen === snapshot.chatOpen &&
-    next.suppressMini === snapshot.suppressMini
+    next.suppressMini === snapshot.suppressMini &&
+    next.miniOffset === snapshot.miniOffset
   ) {
     return
   }
@@ -99,11 +118,13 @@ export function setFloatingCardHeight(source: string, height: number) {
   publish()
 }
 
-/** Publica el estado del chat flotante. */
-export function setFloatingChat(open: boolean, suppress: boolean) {
-  if (chatOpen === open && suppressMini === suppress) return
+/** Publica el estado del chat flotante y si la card se mueve a su izquierda. */
+export function setFloatingChat(open: boolean, suppress: boolean, offset = 0) {
+  const nextOffset = Math.max(0, Math.round(offset))
+  if (chatOpen === open && suppressMini === suppress && miniOffset === nextOffset) return
   chatOpen = open
   suppressMini = suppress
+  miniOffset = nextOffset
   publish()
 }
 
@@ -208,6 +229,10 @@ export interface FloatingChatLayout {
   height: number
   /** No cabe la card mini: se oculta (y su audio sigue) mientras el chat esté abierto. */
   suppressMini: boolean
+  /** La card mini va a la izquierda del chat: ventanas bajas y anchas. */
+  sideBySide: boolean
+  /** Desplazamiento extra desde la derecha para colocar la card mini (0 = columna). */
+  miniOffset: number
 }
 
 interface LayoutInput {
@@ -225,8 +250,14 @@ interface LayoutInput {
  * 1. Pantallas estrechas: hoja de ancho completo y la card mini se oculta.
  * 2. El chat se apila **encima** de la card mini, en la misma columna de la
  *    derecha, con la card plegada (solo su barra de controles).
- * 3. Si el hueco no llega al mínimo de YouTube, el chat toma todo el alto y la
- *    card se oculta mientras el chat esté abierto; el audio sigue sonando.
+ * 3. Si la ventana no da el alto necesario pero sí el ancho (1024x768 al 100 %
+ *    deja ~600 px útiles), la card se pone **a la izquierda** del chat: los dos
+ *    a tamaño completo y el chat sin recortar.
+ * 4. Si tampoco cabe así, el chat toma todo el alto y la card se oculta
+ *    mientras el chat esté abierto; el audio sigue sonando.
+ *
+ * El chat nunca se sale de la ventana: `bottom` y `height` salen del mismo
+ * `room`, así que `top` siempre es ≥ 12 px.
  */
 export function layoutFloatingChat({
   viewportWidth,
@@ -246,12 +277,15 @@ export function layoutFloatingChat({
       width: fullWidth,
       height: Math.min(maxHeight, room),
       suppressMini: miniHeight > 0,
+      sideBySide: false,
+      miniOffset: 0,
     }
   }
 
   const width = Math.min(CHAT_WIDTH, fullWidth)
   const stacked = viewportHeight - bottomGap - miniHeight - gap - gap
 
+  // 1. Cabe apilado: lo acordado para ventanas con alto.
   if (miniHeight > 0 && stacked >= CHAT_STACK_MIN) {
     return {
       right: gap,
@@ -259,14 +293,32 @@ export function layoutFloatingChat({
       width,
       height: Math.min(maxHeight, stacked),
       suppressMini: false,
+      sideBySide: false,
+      miniOffset: 0,
     }
   }
 
+  // 2. Falta alto pero sobra ancho: la card a la izquierda del chat.
+  if (miniHeight > 0 && viewportWidth >= SIDE_BY_SIDE_MIN_WIDTH && room >= CHAT_STACK_MIN) {
+    return {
+      right: gap,
+      bottom: bottomGap,
+      width,
+      height: Math.min(CHAT_MAX_HEIGHT, room),
+      suppressMini: false,
+      sideBySide: true,
+      miniOffset: width + gap,
+    }
+  }
+
+  // 3. Sin hueco: el chat toma el alto y la card se oculta mientras esté abierto.
   return {
     right: gap,
     bottom: bottomGap,
     width,
     height: Math.min(maxHeight, room),
     suppressMini: miniHeight > 0,
+    sideBySide: false,
+    miniOffset: 0,
   }
 }

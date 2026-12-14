@@ -283,8 +283,9 @@ export function LiveStationProvider({ children }: { children: ReactNode }) {
       position: 'fixed',
       right: '0.75rem',
       bottom: `calc(${BASE_BOTTOM})`,
-      // Mismo ancho que la card de música y el chat: comparten columna.
-      width: 'min(22rem, calc(100% - 1.5rem))',
+      // Mismo ancho que la card de música: el video se queda en 216 px y
+      // YouTube mantiene sus controles normales.
+      width: 'min(24rem, calc(100% - 1.5rem))',
       zIndex: 60,
     })
   }, [available, docked, focused, slot, started])
@@ -399,7 +400,7 @@ function LiveStationBar({
   title: string
 }) {
   const { docked, mini, playing, ready, error, toggle, stop } = useLiveStation()
-  const { chatOpen, suppressMini } = useFloatingLayout()
+  const { chatOpen, suppressMini, miniOffset } = useFloatingLayout()
   // `mini` (del contexto) indica si la card flotante se ve; el diseño de la
   // card depende solo de la ruta, no del foco.
   const asMini = !docked
@@ -408,6 +409,9 @@ function LiveStationBar({
   const visible = (docked || mini) && !hiddenByChat
   const shellRef = useRef<HTMLDivElement>(null)
   useFloatingCardHeight('live', shellRef, asMini && mini)
+  // En ventanas bajas el chat va a la derecha y la card se aparta a su izquierda.
+  const style: CSSProperties =
+    asMini && miniOffset ? { ...shellStyle, right: `calc(0.75rem + ${miniOffset}px)` } : shellStyle
 
   const shellClasses = [
     asMini
@@ -422,7 +426,7 @@ function LiveStationBar({
     <div
       id={asMini ? 'liveStationMini' : 'liveStationPanel'}
       ref={shellRef}
-      style={shellStyle}
+      style={style}
       aria-hidden={!visible}
       className={shellClasses}
     >
